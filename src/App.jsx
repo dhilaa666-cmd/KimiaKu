@@ -7,11 +7,11 @@ import SearchBar from './components/SearchBar'
 import FeaturesSection from './components/FeaturesSection'
 import KuisLajuReaksi from './components/KuisLajuReaksi'
 import KuisDiagnostik from './components/KuisDiagnostik'
+import SequentialLockModal from './components/SequentialLockModal'
 import PanelGuru from './components/PanelGuru'
 import ReferensiSection from './components/ReferensiSection'
 import LoginPage from './components/LoginPage'
 import OnboardingModal from './components/OnboardingModal'
-import KalkulatorWidget from './components/KalkulatorWidget'
 import { subscribeToAuth, isFirebaseConfigured, getFirebaseConfigStatus } from './lib/firebase'
 import { resetQuizStore } from './lib/localStore'
 import { checkIsTeacher } from './lib/authConfig'
@@ -22,6 +22,70 @@ import './App.css'
 const STORAGE_PROGRESS_KEY = 'kimiaku-progres'
 const STORAGE_QUIZ_KEY = 'kimiaku-kuis'
 const STORAGE_POE_KEY = 'kimiaku-poe'
+const STORAGE_PROGRESSION_PREFIX = 'kimiaku-progression-'
+
+/**
+ * Membaca progres tahapan berantai (Sequential Unlocking) per akun
+ */
+function getInitialProgression(accId = 'guest') {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return {
+        diagnostikDone: Boolean(parsed.diagnostikDone),
+        modul1Done: Boolean(parsed.modul1Done),
+        modul2Done: Boolean(parsed.modul2Done),
+        modul3Done: Boolean(parsed.modul3Done),
+        evaluasiDone: Boolean(parsed.evaluasiDone)
+      }
+    }
+  } catch (e) {
+    console.warn('Gagal membaca progression dari localStorage:', e)
+  }
+
+  // Fallback sinkronisasi dari riwayat tersimpan sebelumnya
+  let diagDone = false
+  try {
+    const diagFlag = localStorage.getItem(`kimiaku-diagnostik-completed-${accId}`)
+    const diagData = localStorage.getItem(`kimiaku-diagnostik-data-${accId}`)
+    diagDone = diagFlag === 'true' || Boolean(diagData && JSON.parse(diagData)?.isSubmitted)
+  } catch {}
+
+  let mod1Done = false
+  let mod2Done = false
+  let mod3Done = false
+  try {
+    const topicsRaw =
+      localStorage.getItem(`${STORAGE_PROGRESS_KEY}-${accId}`) ||
+      (accId === 'guest' ? localStorage.getItem(STORAGE_PROGRESS_KEY) : null)
+    if (topicsRaw) {
+      const topics = JSON.parse(topicsRaw)
+      mod1Done = topics.includes('faktor-laju')
+      mod2Done = topics.includes('teori-tumbukan')
+      mod3Done = topics.includes('makroskopis-fenomena')
+    }
+  } catch {}
+
+  let evalDone = false
+  try {
+    const quizRaw =
+      localStorage.getItem(`${STORAGE_QUIZ_KEY}-${accId}`) ||
+      (accId === 'guest' ? localStorage.getItem(STORAGE_QUIZ_KEY) : null)
+    if (quizRaw) {
+      const scores = JSON.parse(quizRaw)
+      evalDone = typeof scores['faktor-laju'] === 'number' && scores['faktor-laju'] > 0
+    }
+  } catch {}
+
+  return {
+    diagnostikDone: diagDone,
+    modul1Done: mod1Done,
+    modul2Done: mod2Done,
+    modul3Done: mod3Done,
+    evaluasiDone: evalDone
+  }
+}
 
 /**
  * Membaca rute aktif dari URL Hash (#/...) atau sessionStorage (Temuan 03-11)
@@ -158,6 +222,12 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false)
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false)
+
+  // State Penguncian Berantai (Strict Sequential Gating)
+  const [progression, setProgression] = useState(() => getInitialProgression('guest'))
+  const [isDemoUnlocked, setIsDemoUnlocked] = useState(false)
+  const [isSequentialLockModalOpen, setIsSequentialLockModalOpen] = useState(false)
+  const [lockedTargetStep, setLockedTargetStep] = useState(null)
   const [configBannerDismissed, setConfigBannerDismissed] = useState(() => {
     try {
       return sessionStorage.getItem('kimiaku-hide-config-banner') === 'true'
@@ -256,6 +326,12 @@ export default function App() {
       setPoeRecords([])
     }
 
+    try {
+      setProgression(getInitialProgression(accId))
+    } catch {
+      setProgression(getInitialProgression('guest'))
+    }
+
     setLoadedAccount(accId)
   }, [currentUser?.uid, isGuest])
 
@@ -303,6 +379,20 @@ export default function App() {
       console.warn('Gagal menyimpan data POE ke localStorage:', e)
     }
   }, [poeRecords, loadedAccount])
+
+  useEffect(() => {
+    const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+    if (loadedAccount !== accId) return
+
+    try {
+      localStorage.setItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`, JSON.stringify(progression))
+      if (accId === 'guest') {
+        localStorage.setItem(`${STORAGE_PROGRESSION_PREFIX}guest`, JSON.stringify(progression))
+      }
+    } catch (e) {
+      console.warn('Gagal menyimpan progression ke localStorage:', e)
+    }
+  }, [progression, loadedAccount])
 
   // Temuan 03-11: Sinkronisasi URL hash dan sessionStorage saat state rute berubah
   useEffect(() => {
@@ -357,6 +447,21 @@ export default function App() {
       setQuizScores({})
       setPoeRecords([])
       resetQuizStore(accId)
+      setProgression({
+        diagnostikDone: false,
+        modul1Done: false,
+        modul2Done: false,
+        modul3Done: false,
+        evaluasiDone: false
+      })
+      try {
+        localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}-${accId}`)
+        if (accId === 'guest') {
+          localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}guest`)
+        }
+      } catch (e) {
+        console.warn(e)
+      }
       try {
         localStorage.removeItem(`${STORAGE_PROGRESS_KEY}-${accId}`)
         localStorage.removeItem(`${STORAGE_QUIZ_KEY}-${accId}`)
@@ -630,6 +735,14 @@ export default function App() {
       }
     }
 
+    // Pengecekan Penguncian Berantai
+    const access = checkStepAccess(target)
+    if (!access.allowed) {
+      setLockedTargetStep(access.targetStep)
+      setIsSequentialLockModalOpen(true)
+      return
+    }
+
     setCurrentView(target)
     setActiveModuleId(null)
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -734,6 +847,8 @@ export default function App() {
         onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
         isCalculatorOpen={isCalculatorOpen}
         isTeacher={isTeacher}
+        isModulLocked={isModulLocked}
+        isEvaluasiLocked={isEvaluasiLocked}
       >
         {/* Temuan 03-01: Indikator Status Konfigurasi Firebase yang Ramah & Edukatif */}
         {!isFirebaseConfigured && !configBannerDismissed && (
@@ -790,6 +905,8 @@ export default function App() {
               onCompletePoe={handleCompletePoe}
               isPoeCompleted={poeRecords.includes(activeModule.id)}
               onOpenKuis={handleOpenKuis}
+              onFinishModuleAndNext={handleFinishModuleAndNext}
+              nextModuleName={getNextModuleName(activeModule.id)}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -808,18 +925,38 @@ export default function App() {
                 onOpenModule={handleOpenModule}
                 quizScores={quizScores}
                 poeRecords={poeRecords}
+                progression={progression}
+                onLockedClick={(module) => {
+                  const access = checkStepAccess(module.id)
+                  if (!access.allowed) {
+                    setLockedTargetStep(access.targetStep)
+                    setIsSequentialLockModalOpen(true)
+                  }
+                }}
               />
             </div>
           )
         ) : activeView === 'diagnostik' ? (
-          <div className="isolated-page-view kuis-page-view">
-            <KuisDiagnostik onBack={() => handleNavigate('dashboard')} />
+          <div className="isolated-page-view diagnostik-page-view">
+            <KuisDiagnostik
+              onBack={() => handleNavigate('dashboard')}
+              onCompleteScore={(score) => {
+                setProgression((prev) => ({ ...prev, diagnostikDone: true }))
+                handleSaveQuizScore('diagnostik', score)
+              }}
+              onNavigateModul={() => handleOpenModule('faktor-laju')}
+              currentUser={currentUser}
+              isGuest={isGuest}
+            />
           </div>
         ) : activeView === 'kuis' ? (
           <div className="isolated-page-view kuis-page-view">
             <KuisLajuReaksi
               onBack={() => handleNavigate('dashboard')}
-              onCompleteScore={(score) => handleSaveQuizScore('faktor-laju', score)}
+              onCompleteScore={(score) => {
+                setProgression((prev) => ({ ...prev, evaluasiDone: true }))
+                handleSaveQuizScore('faktor-laju', score)
+              }}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -876,9 +1013,8 @@ export default function App() {
         ) : (
           <div className="isolated-page-view dashboard-page-view">
             <HeroSection
-              onStartLearning={handleStartLearning}
-              onExplorePoe={() => handleOpenModule('faktor-laju', 'simulasi')}
-              onOpenKuis={handleOpenKuis}
+              progression={progression}
+              onOpenStep={handleOpenStep}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -914,10 +1050,26 @@ export default function App() {
         onClose={handleCloseOnboarding}
       />
 
-      <KalkulatorWidget
-        isOpen={isCalculatorOpen}
-        onToggle={() => setIsCalculatorOpen((prev) => !prev)}
-        onClose={() => setIsCalculatorOpen(false)}
+      {/* Modal Penguncian Berantai (Sequential Lock Modal) */}
+      <SequentialLockModal
+        isOpen={isSequentialLockModalOpen}
+        onClose={() => setIsSequentialLockModalOpen(false)}
+        targetStep={lockedTargetStep}
+        progression={progression}
+        onUnlockDemo={() => {
+          setIsDemoUnlocked(true)
+          setIsSequentialLockModalOpen(false)
+          setProgression({
+            diagnostikDone: true,
+            modul1Done: true,
+            modul2Done: true,
+            modul3Done: true,
+            evaluasiDone: true
+          })
+          if (lockedTargetStep?.id) {
+            handleOpenStep(lockedTargetStep.id)
+          }
+        }}
       />
     </>
   )
