@@ -6,7 +6,9 @@ import {
   Menu,
   X,
   ChevronDown,
-  HelpCircle
+  HelpCircle,
+  ClipboardCheck,
+  Lock
 } from 'lucide-react'
 import { MODULES_DATA } from '../data/modulesData'
 import GoogleAuthButton from './GoogleAuthButton'
@@ -19,9 +21,11 @@ export default function Navbar({
   onOpenSearch,
   onSelectModule,
   onOpenKuis,
+  onOpenDiagnostik,
   currentView = 'home',
   isGuest = false,
-  onLogout
+  onLogout,
+  isEvaluasiLocked = false
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [modulesDropdownOpen, setModulesDropdownOpen] = useState(false)
@@ -74,7 +78,7 @@ export default function Navbar({
         <nav className="navbar-links" aria-label="Navigasi Utama">
           <button
             type="button"
-            className={`nav-btn ${currentView === 'home' ? 'active' : ''}`}
+            className={`nav-btn ${currentView === 'home' || currentView === 'dashboard' ? 'active' : ''}`}
             onClick={() => {
               if (onSelectModule) onSelectModule('home')
               window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -83,33 +87,47 @@ export default function Navbar({
             Beranda
           </button>
 
-          {/* Akses Langsung Kuis Evaluasi (Bab 3) */}
+          {/* 2) Kuis Diagnostik Awal */}
           <button
             type="button"
-            className={`nav-btn nav-btn-kuis ${currentView === 'kuis' ? 'active' : ''}`}
+            className={`nav-btn nav-btn-diagnostik ${currentView === 'diagnostik' ? 'active' : ''}`}
             onClick={() => {
-              if (onOpenKuis) onOpenKuis()
+              if (onOpenDiagnostik) onOpenDiagnostik()
             }}
-            title="Kuis Evaluasi 10 Soal Laju Reaksi & Penyimpanan Local First"
+            title="Kuis Diagnostik 5 Soal Konsep & Miskonsepsi"
           >
-            <HelpCircle size={15} />
-            <span>Kuis Evaluasi</span>
+            <ClipboardCheck size={15} />
+            <span>Kuis Diagnostik</span>
           </button>
 
-          {/* Dropdown Akses Langsung Semua Modul */}
+          {/* 3) Dropdown Akses Langsung Modul POE */}
           <div className="nav-dropdown-wrapper">
             <button
               type="button"
-              className="nav-btn dropdown-toggle"
+              className={`nav-btn dropdown-toggle ${currentView === 'modul' ? 'active' : ''}`}
               onClick={() => setModulesDropdownOpen(!modulesDropdownOpen)}
               aria-expanded={modulesDropdownOpen}
             >
-              <span>Pilihan Modul</span>
+              <span>Modul POE</span>
               <ChevronDown size={14} className={`dropdown-chevron ${modulesDropdownOpen ? 'rotated' : ''}`} />
             </button>
 
             {modulesDropdownOpen && (
               <div className="nav-dropdown-menu">
+                <button
+                  type="button"
+                  className="dropdown-item mb-1 border-b border-gray-100 pb-2"
+                  onClick={() => {
+                    if (onSelectModule) onSelectModule('modul')
+                    setModulesDropdownOpen(false)
+                  }}
+                >
+                  <span className="dropdown-bullet bg-rose-500"></span>
+                  <div className="dropdown-item-info">
+                    <strong className="item-title">Semua Modul POE</strong>
+                    <small className="item-sub">Ikhtisar 3 Topik Faktor Laju</small>
+                  </div>
+                </button>
                 {MODULES_DATA.map((mod) => (
                   <button
                     key={mod.id}
@@ -143,12 +161,18 @@ export default function Navbar({
             ))}
           </div>
 
+          {/* 4) Akses Langsung Kuis Evaluasi (Bab 3) */}
           <button
             type="button"
-            className="nav-btn"
-            onClick={() => handleScrollTo('keunggulan')}
+            className={`nav-btn nav-btn-kuis ${currentView === 'kuis' ? 'active' : ''}`}
+            onClick={() => {
+              if (onOpenKuis) onOpenKuis()
+            }}
+            title={isEvaluasiLocked ? "Terkunci: selesaikan Kuis Diagnostik & Modul POE" : "Kuis Evaluasi 10 Soal Laju Reaksi"}
           >
-            Sintaks POE
+            <HelpCircle size={15} />
+            <span>Kuis Evaluasi</span>
+            {isEvaluasiLocked && <Lock size={12} className="ml-1 text-amber-500" />}
           </button>
         </nav>
 
@@ -215,7 +239,7 @@ export default function Navbar({
           <div className="mobile-nav-links">
             <button
               type="button"
-              className={`mobile-link ${currentView === 'home' ? 'active' : ''}`}
+              className={`mobile-link ${currentView === 'home' || currentView === 'dashboard' ? 'active' : ''}`}
               onClick={() => {
                 if (onSelectModule) onSelectModule('home')
                 window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -223,6 +247,18 @@ export default function Navbar({
               }}
             >
               Beranda
+            </button>
+
+            <button
+              type="button"
+              className={`mobile-link ${currentView === 'diagnostik' ? 'active' : ''}`}
+              onClick={() => {
+                if (onOpenDiagnostik) onOpenDiagnostik()
+                setMobileMenuOpen(false)
+              }}
+            >
+              <ClipboardCheck size={16} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+              <span>Kuis Diagnostik (5 Soal)</span>
             </button>
 
             <button
@@ -235,6 +271,7 @@ export default function Navbar({
             >
               <HelpCircle size={16} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
               <span>Kuis Evaluasi Bab 3 (10 Soal)</span>
+              {isEvaluasiLocked && <Lock size={13} className="ml-2 inline text-amber-500" />}
             </button>
 
             <div className="mobile-auth-wrapper">

@@ -1,43 +1,166 @@
 import React from 'react'
-import { ArrowRight, Sparkles, Atom, Flame, Eye, Activity, HelpCircle } from 'lucide-react'
+import {
+  ArrowRight,
+  Sparkles,
+  Atom,
+  Flame,
+  Activity,
+  CheckCircle2,
+  Lock,
+  Layers,
+  ClipboardCheck,
+  HelpCircle,
+  Play
+} from 'lucide-react'
 
-export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis, currentUser, isGuest }) {
-  const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || (isGuest ? 'Siswa Tamu' : 'Siswa')
-  const handleScrollToModules = () => {
-    if (onStartLearning) {
-      onStartLearning()
-    } else {
-      const el = document.getElementById('modul-belajar')
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-      }
+export default function HeroSection({
+  progression = {
+    diagnostikDone: false,
+    modul1Done: false,
+    modul2Done: false,
+    modul3Done: false,
+    evaluasiDone: false
+  },
+  onOpenStep, // (stepId: 'diagnostik' | 'faktor-laju' | 'teori-tumbukan' | 'makroskopis-fenomena' | 'kuis') => void
+  currentUser,
+  isGuest
+}) {
+  const displayName =
+    currentUser?.displayName ||
+    currentUser?.email?.split('@')[0] ||
+    (isGuest ? 'Siswa Tamu' : 'Siswa')
+
+  // Tentukan langkah aktif berikutnya untuk Primary CTA
+  let nextStep = {
+    id: 'diagnostik',
+    label: 'Mulai Langkah 1: Kuis Diagnostik',
+    sublabel: 'Ukur pemahaman awal & miskonsepsi (5 Soal)',
+    badge: 'Langkah 1 dari 5'
+  }
+
+  if (!progression.diagnostikDone) {
+    nextStep = {
+      id: 'diagnostik',
+      label: 'Mulai Langkah 1: Kuis Diagnostik',
+      sublabel: 'Uji pemahaman dasar & deteksi miskonsepsi (5 Soal)',
+      badge: 'Langkah 1 dari 5'
+    }
+  } else if (!progression.modul1Done) {
+    nextStep = {
+      id: 'faktor-laju',
+      label: 'Lanjut ke Modul POE 1: Faktor Laju',
+      sublabel: 'Pengaruh Suhu, Luas Permukaan, Konsentrasi & Katalis',
+      badge: 'Langkah 2 dari 5'
+    }
+  } else if (!progression.modul2Done) {
+    nextStep = {
+      id: 'teori-tumbukan',
+      label: 'Lanjut ke Modul POE 2: Teori Tumbukan',
+      sublabel: 'Orientasi Tumbukan & Energi Aktivasi (Ea)',
+      badge: 'Langkah 3 dari 5'
+    }
+  } else if (!progression.modul3Done) {
+    nextStep = {
+      id: 'makroskopis-fenomena',
+      label: 'Lanjut ke Modul POE 3: Fenomena Makroskopis',
+      sublabel: 'Eksperimen Produksi Gas & Perubahan Massa Nyata',
+      badge: 'Langkah 4 dari 5'
+    }
+  } else if (!progression.evaluasiDone) {
+    nextStep = {
+      id: 'kuis',
+      label: 'Lanjut ke Langkah 5: Kuis Evaluasi',
+      sublabel: 'Uji kompetensi kinetika kimia menyeluruh (10 Soal)',
+      badge: 'Langkah 5 dari 5'
+    }
+  } else {
+    nextStep = {
+      id: 'diagnostik',
+      label: 'Semua Tahapan Tuntas! Tinjau Hasil Belajar',
+      sublabel: 'Buka kembali materi POE atau ulangi kuis evaluasi',
+      badge: 'Alur Belajar Selesai ✓'
     }
   }
 
+  // 5 Tahapan Roadmap Berurutan
+  const roadmapSteps = [
+    {
+      id: 'diagnostik',
+      number: '01',
+      title: 'Kuis Diagnostik',
+      subtitle: '5 Soal Kesiapan Awal',
+      description: 'Mendeteksi pemahaman konsep dasar dan miskonsepsi teori tumbukan.',
+      icon: ClipboardCheck,
+      color: 'teal',
+      isUnlocked: true, // Selalu terbuka
+      isCompleted: progression.diagnostikDone,
+      isActive: !progression.diagnostikDone
+    },
+    {
+      id: 'faktor-laju',
+      number: '02',
+      title: 'Modul POE 1',
+      subtitle: 'Faktor-Faktor Laju',
+      description: 'Pengaruh konsentrasi, luas permukaan, suhu, dan katalis.',
+      icon: Flame,
+      color: 'emerald',
+      isUnlocked: progression.diagnostikDone,
+      isCompleted: progression.modul1Done,
+      isActive: progression.diagnostikDone && !progression.modul1Done,
+      lockRequirement: 'Selesaikan Kuis Diagnostik terlebih dahulu'
+    },
+    {
+      id: 'teori-tumbukan',
+      number: '03',
+      title: 'Modul POE 2',
+      subtitle: 'Teori Tumbukan',
+      description: 'Syarat tumbukan efektif, orientasi molekul, dan energi aktivasi (Ea).',
+      icon: Atom,
+      color: 'amber',
+      isUnlocked: progression.modul1Done,
+      isCompleted: progression.modul2Done,
+      isActive: progression.modul1Done && !progression.modul2Done,
+      lockRequirement: 'Selesaikan Modul POE 1 terlebih dahulu'
+    },
+    {
+      id: 'makroskopis-fenomena',
+      number: '04',
+      title: 'Modul POE 3',
+      subtitle: 'Makroskopis & Fenomena',
+      description: 'Observasi pembentukan gas CO₂, perubahan massa, dan reaksi nyata.',
+      icon: Layers,
+      color: 'indigo',
+      isUnlocked: progression.modul2Done,
+      isCompleted: progression.modul3Done,
+      isActive: progression.modul2Done && !progression.modul3Done,
+      lockRequirement: 'Selesaikan Modul POE 2 terlebih dahulu'
+    },
+    {
+      id: 'kuis',
+      number: '05',
+      title: 'Kuis Evaluasi',
+      subtitle: '10 Soal Evaluasi Akhir',
+      description: 'Ukur ketuntasan materi kinetika kimia lengkap dengan kunci & pembahasan.',
+      icon: HelpCircle,
+      color: 'coral',
+      isUnlocked: progression.modul3Done,
+      isCompleted: progression.evaluasiDone,
+      isActive: progression.modul3Done && !progression.evaluasiDone,
+      lockRequirement: 'Selesaikan seluruh Modul POE 1, 2, dan 3 terlebih dahulu'
+    }
+  ]
+
   return (
     <section className="hero-section">
+      {/* 1. BAGIAN UTAMA HERO (Sapaan Personal Ringkas & Dynamic Primary CTA) */}
       <div className="hero-grid">
-        {/* Kolom Kiri: Teks & Aksi */}
+        {/* Kolom Kiri: Teks & Dynamic Primary CTA */}
         <div className="hero-content">
-          {/* Dashboard Greeting Banner (Acuan Image 1 Hireism Dashboard) */}
-          <div className="hero-greeting-banner">
-            <div className="greeting-banner-text">
-              <span className="greeting-tag">Selamat Belajar, {displayName}! ✨</span>
-              <p className="greeting-sub">Kuasai konsep laju reaksi lewat pengamatan fenomena POE dan visualisasi tumbukan partikel.</p>
-            </div>
-            <button
-              type="button"
-              className="btn-greeting-action"
-              onClick={handleScrollToModules}
-            >
-              <span>Jelajahi Modul</span>
-              <ArrowRight size={14} />
-            </button>
-          </div>
-
-          <div className="hero-badge">
-            <Sparkles size={16} className="badge-sparkle-icon" />
-            <span>Platform Pembelajaran Kimia Fase F • SMA Kelas XI</span>
+          <div className="hero-greeting-pill">
+            <span className="greeting-wave">👋</span>
+            <span className="greeting-name">Halo, <strong>{displayName}</strong>!</span>
+            <span className="greeting-dot">•</span>
+            <span className="greeting-sub">Fase F Kelas XI SMA</span>
           </div>
 
           <h1 className="hero-title">
@@ -45,46 +168,32 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
           </h1>
 
           <p className="hero-description">
-            Siswa sering kesulitan membayangkan pengaruh suhu, katalis, luas permukaan, dan konsentrasi terhadap
-            tumbukan antarpartikel serta fenomena makroskopisnya. KimiaKu hadir dengan pendekatan{' '}
-            <strong>Predict – Observe – Explain (POE)</strong> agar kamu paham hakikat sains secara mendalam, bukan
-            sekadar menghafal rumus.
+            Pahami bagaimana suhu, konsentrasi, luas permukaan, dan katalis mengendalikan laju reaksi secara mikroskopis
+            dan makroskopis. Pelajari konsep secara mendalam dengan metode saintifik{' '}
+            <strong>Predict – Observe – Explain (POE)</strong>.
           </p>
 
-          <div className="hero-cta-group">
+          {/* Dynamic Single Primary CTA (Tidak bertumpuk banyak tombol) */}
+          <div className="hero-dynamic-cta-box">
             <button
               type="button"
-              className="btn-primary-hero"
-              onClick={handleScrollToModules}
-              id="btn-mulai-belajar"
+              className="btn-primary-dynamic-cta"
+              onClick={() => onOpenStep(nextStep.id)}
+              id="btn-hero-primary-action"
             >
-              <span>Mulai Belajar 3 Modul</span>
-              <ArrowRight size={18} />
+              <div className="btn-cta-icon-wrap">
+                <Play size={20} className="fill-current" />
+              </div>
+              <div className="btn-cta-text-wrap">
+                <span className="btn-cta-badge">{nextStep.badge}</span>
+                <strong className="btn-cta-label">{nextStep.label}</strong>
+                <small className="btn-cta-sub">{nextStep.sublabel}</small>
+              </div>
+              <ArrowRight size={20} className="btn-cta-arrow" />
             </button>
-
-            <button
-              type="button"
-              className="btn-secondary-hero"
-              onClick={onExplorePoe || handleScrollToModules}
-            >
-              <Eye size={18} />
-              <span>Coba Simulasi POE</span>
-            </button>
-
-            {onOpenKuis && (
-              <button
-                type="button"
-                className="btn-tertiary-hero"
-                onClick={onOpenKuis}
-                title="Buka Kuis Evaluasi 10 Soal Laju Reaksi"
-              >
-                <HelpCircle size={18} />
-                <span>Kuis Evaluasi (10 Soal)</span>
-              </button>
-            )}
           </div>
 
-          {/* Kartu Ringkas Karakteristik KimiaKu */}
+          {/* 3 Karakteristik Utama KimiaKu */}
           <div className="hero-highlights">
             <div className="highlight-item">
               <div className="highlight-icon-wrap emerald">
@@ -120,7 +229,7 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
           </div>
         </div>
 
-        {/* Kolom Kanan: Visualisasi Edukasi Sains Dinamis */}
+        {/* Kolom Kanan: Visualisasi Partikel & Molekuler Dinamis */}
         <div className="hero-visual-card">
           <div className="atom-visual-container">
             {/* Cincin Dinamika Partikel & Laju */}
@@ -140,42 +249,132 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
               <div className="nucleus-glow"></div>
             </div>
 
-            {/* Floating Formula Badges (Notasi Kimia Baku Sesuai AGENTS.md) */}
+            {/* Floating Formula Badges */}
             <div className="floating-formula formula-1">
               <span className="dot-indicator green"></span>
-              <span>
-                v = k [A]<sup>m</sup> [B]<sup>n</sup>
-              </span>
+              <span>v = k [A]<sup>m</sup> [B]<sup>n</sup></span>
             </div>
 
             <div className="floating-formula formula-2">
-              <span className="dot-indicator orange"></span>
-              <span>
-                E<sub>a(katalis)</sub> &lt; E<sub>a(tanpa)</sub>
-              </span>
+              <span className="dot-indicator blue"></span>
+              <span>E<sub>k</sub> ≥ E<sub>a</sub></span>
             </div>
 
             <div className="floating-formula formula-3">
-              <span className="dot-indicator blue"></span>
-              <span>
-                CaCO<sub>3(s)</sub> + 2HCl<sub>(aq)</sub> → CO<sub>2(g)</sub>
-              </span>
-            </div>
-
-            <div className="floating-formula formula-4">
-              <span className="dot-indicator purple"></span>
-              <span>
-                2H<sub>2</sub>O<sub>2(aq)</sub> → 2H<sub>2</sub>O<sub>(l)</sub> + O<sub>2(g)</sub>
-              </span>
+              <span className="dot-indicator orange"></span>
+              <span>ΔT = +10°C → v × 2</span>
             </div>
           </div>
 
-          <div className="visual-card-footer">
-            <div className="footer-status">
-              <span className="pulse-indicator"></span>
-              <span>Model Tumbukan Efektif & Makroskopis Siap Dieksplorasi</span>
+          <div className="visual-caption">
+            <span className="caption-tag">Representasi Partikulat 2D</span>
+            <p>Visualisasi tumbukan efektif antarpartikel reaktan sesuai Teori Maxwell-Boltzmann.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. PETA PERJALANAN BELAJAR (LEARNING ROADMAP) 5 TAHAPAN BERURUTAN */}
+      <div className="learning-roadmap-section" id="roadmap-belajar">
+        <div className="roadmap-header">
+          <div className="roadmap-title-row">
+            <div className="roadmap-icon-badge">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <h2 className="roadmap-title">Peta Perjalanan Belajar (Learning Roadmap)</h2>
+              <p className="roadmap-subtitle">
+                Ikuti alur belajar berurutan berikut untuk menguasai kinetika kimia dari konsep dasar hingga evaluasi tuntas.
+              </p>
             </div>
           </div>
+        </div>
+
+        <div className="roadmap-cards-grid">
+          {roadmapSteps.map((step, idx) => {
+            const IconComp = step.icon
+
+            let statusClass = 'is-locked'
+            let statusText = 'Terkunci'
+            if (step.isCompleted) {
+              statusClass = 'is-completed'
+              statusText = 'Selesai ✓'
+            } else if (step.isActive) {
+              statusClass = 'is-active'
+              statusText = 'Sedang Aktif'
+            } else if (step.isUnlocked) {
+              statusClass = 'is-ready'
+              statusText = 'Siap Dikerjakan'
+            }
+
+            return (
+              <div
+                key={step.id}
+                className={`roadmap-card ${statusClass}`}
+                onClick={() => onOpenStep(step.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onOpenStep(step.id)
+                  }
+                }}
+              >
+                {/* Header Kartu: Nomor & Status Badge */}
+                <div className="roadmap-card-header">
+                  <span className="roadmap-step-num">{step.number}</span>
+                  <div className={`roadmap-status-pill ${statusClass}`}>
+                    {step.isCompleted ? (
+                      <>
+                        <CheckCircle2 size={13} />
+                        <span>{statusText}</span>
+                      </>
+                    ) : step.isUnlocked ? (
+                      <>
+                        <span className="status-live-dot" />
+                        <span>{statusText}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock size={12} />
+                        <span>{statusText}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Ikon & Judul Tahapan */}
+                <div className="roadmap-card-body">
+                  <div className={`roadmap-icon-wrap ${step.color}`}>
+                    <IconComp size={22} />
+                  </div>
+                  <h3 className="roadmap-card-title">{step.title}</h3>
+                  <strong className="roadmap-card-subtitle">{step.subtitle}</strong>
+                  <p className="roadmap-card-desc">{step.description}</p>
+                </div>
+
+                {/* Footer Kartu: Keterangan / Tombol Aksi */}
+                <div className="roadmap-card-footer">
+                  {step.isCompleted ? (
+                    <span className="roadmap-link-done">
+                      <span>Buka Ulang</span>
+                      <ArrowRight size={13} />
+                    </span>
+                  ) : step.isUnlocked ? (
+                    <span className="roadmap-link-active">
+                      <span>Mulai Tahap Ini</span>
+                      <ArrowRight size={14} />
+                    </span>
+                  ) : (
+                    <span className="roadmap-lock-note">
+                      <Lock size={11} />
+                      <span>{step.lockRequirement}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

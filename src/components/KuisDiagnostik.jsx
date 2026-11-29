@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ClipboardCheck,
   CheckCircle2,
@@ -7,28 +7,112 @@ import {
   Send,
   Award,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   AlertCircle,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
-  Lightbulb
+  Lightbulb,
+  Sparkles
 } from 'lucide-react'
-import { DIAGNOSTIK_SOAL, getDiagnosticCategory } from '../data/kuisDiagnostikData'
+import confetti from 'canvas-confetti'
+import { kuisDiagnostik5Soal, getDiagnosticCategory } from '../data/kuisDiagnostikData'
+import { resolveAccountKey } from '../utils/storage'
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E']
 
-export default function KuisDiagnostik({ onBack }) {
-  const soalList = DIAGNOSTIK_SOAL
+export default function KuisDiagnostik({
+  onBack,
+  onCompleteScore,
+  onNavigateModul,
+  currentUser = null,
+  isGuest = false
+}) {
+  const soalList = kuisDiagnostik5Soal || []
   const totalQuestions = soalList.length
+  const accountKey = resolveAccountKey(currentUser?.uid)
+  const storageKey = `kimiaku-diagnostik-data-${accountKey}`
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  const [answers, setAnswers] = useState({})
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [score, setScore] = useState(null)
-  const [correctCount, setCorrectCount] = useState(0)
 
-  const totalAnswered = Object.keys(answers).length
+  // State awal dari localStorage per akun
+  const [answers, setAnswers] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        return parsed?.answers || {}
+      }
+    } catch (e) {
+      console.warn(e)
+    }
+    return {}
+  })
+
+  const [isSubmitted, setIsSubmitted] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        return Boolean(parsed?.isSubmitted)
+      }
+    } catch (e) {
+      console.warn(e)
+    }
+    return false
+  })
+
+  const [score, setScore] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        return typeof parsed?.score === 'number' ? parsed.score : null
+      }
+    } catch (e) {
+      console.warn(e)
+    }
+    return null
+  })
+
+  const [correctCount, setCorrectCount] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        return typeof parsed?.correctCount === 'number' ? parsed.correctCount : 0
+      }
+    } catch {
+      return 0
+    }
+  })
+
+  // Sinkronisasi saat akun berganti
+  useEffect(() => {
+    const accKey = resolveAccountKey(currentUser?.uid)
+    const key = `kimiaku-diagnostik-data-${accKey}`
+    try {
+      const saved = localStorage.getItem(key)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        setAnswers(parsed?.answers || {})
+        setIsSubmitted(Boolean(parsed?.isSubmitted))
+        setScore(typeof parsed?.score === 'number' ? parsed.score : null)
+        setCorrectCount(typeof parsed?.correctCount === 'number' ? parsed.correctCount : 0)
+      } else {
+        setAnswers({})
+        setIsSubmitted(false)
+        setScore(null)
+        setCorrectCount(0)
+      }
+    } catch (e) {
+      console.warn(e)
+    }
+    setCurrentQuestionIndex(0)
+  }, [currentUser?.uid, isGuest])
+
+  const totalAnswered = Object.keys(answers).filter((k) => Boolean(answers[k])).length
   const allAnswered = totalAnswered === totalQuestions
   const activeSoal = soalList[currentQuestionIndex]
   const activeAnswer = activeSoal ? answers[activeSoal.id] : null
@@ -43,21 +127,42 @@ export default function KuisDiagnostik({ onBack }) {
 
   const handleSelectOption = (soalId, optionKey) => {
     if (isSubmitted) return
-    setAnswers((prev) => ({
-      ...prev,
+    const updated = {
+      ...answers,
       [soalId]: optionKey
-    }))
+    }
+    setAnswers(updated)
+
+    // Simpan draf
+    try {
+      const accKey = resolveAccountKey(currentUser?.uid)
+      const key = `kimiaku-diagnostik-data-${accKey}`
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          answers: updated,
+          isSubmitted: false,
+          score: null,
+          correctCount: 0,
+          updatedAt: new Date().toISOString()
+        })
+      )
+    } catch (e) {
+      console.warn(e)
+    }
   }
 
   const handlePrev = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex((prev) => prev - 1)
+      scrollToTop()
     }
   }
 
   const handleNext = () => {
     if (!activeAnswer || isLastQuestion) return
     setCurrentQuestionIndex((prev) => prev + 1)
+    scrollToTop()
   }
 
   const handleSubmit = () => {
@@ -65,7 +170,8 @@ export default function KuisDiagnostik({ onBack }) {
 
     let correct = 0
     soalList.forEach((soal) => {
-      if (answers[soal.id] === soal.jawabanBenar) {
+      const targetKey = soal.jawabanBenar || soal.kunci
+      if (answers[soal.id] === targetKey) {
         correct += 1
       }
     })
@@ -74,16 +180,61 @@ export default function KuisDiagnostik({ onBack }) {
     setCorrectCount(correct)
     setScore(finalScore)
     setIsSubmitted(true)
+
+    // Simpan hasil submit permanen
+    try {
+      const accKey = resolveAccountKey(currentUser?.uid)
+      const key = `kimiaku-diagnostik-data-${accKey}`
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          answers,
+          isSubmitted: true,
+          score: finalScore,
+          correctCount: correct,
+          totalQuestions,
+          submittedAt: new Date().toISOString()
+        })
+      )
+      localStorage.setItem(`kimiaku-diagnostik-completed-${accKey}`, 'true')
+    } catch (e) {
+      console.warn(e)
+    }
+
+    if (onCompleteScore) {
+      onCompleteScore(finalScore)
+    }
+
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 }
+      })
+    } catch {
+      // Abaikan jika tidak tersedia
+    }
+
     scrollToTop()
   }
 
   const handleReset = () => {
-    setAnswers({})
-    setIsSubmitted(false)
-    setScore(null)
-    setCorrectCount(0)
-    setCurrentQuestionIndex(0)
-    scrollToTop()
+    if (window.confirm('Apakah Anda yakin ingin mengulang Kuis Diagnostik? Jawaban akan dikosongkan kembali.')) {
+      setAnswers({})
+      setIsSubmitted(false)
+      setScore(null)
+      setCorrectCount(0)
+      setCurrentQuestionIndex(0)
+
+      try {
+        const accKey = resolveAccountKey(currentUser?.uid)
+        const key = `kimiaku-diagnostik-data-${accKey}`
+        localStorage.removeItem(key)
+      } catch (e) {
+        console.warn(e)
+      }
+      scrollToTop()
+    }
   }
 
   const diagnostic = score !== null ? getDiagnosticCategory(score) : null
@@ -93,7 +244,7 @@ export default function KuisDiagnostik({ onBack }) {
       {/* Header Atas Kuis Diagnostik */}
       <div className="kuis-top-bar">
         {onBack && (
-          <button type="button" className="btn-back-kuis" onClick={onBack}>
+          <button type="button" className="btn-back-home" onClick={onBack}>
             <ArrowLeft size={16} />
             <span>Kembali ke Beranda</span>
           </button>
@@ -104,9 +255,9 @@ export default function KuisDiagnostik({ onBack }) {
             <ClipboardCheck size={15} />
             <span>Kuis Diagnostik • Laju Reaksi Fase F</span>
           </div>
-          <h1 className="kuis-main-heading">Kuis Diagnostik Konsep & Miskonsepsi</h1>
+          <h1 className="kuis-main-heading">Kuis Diagnostik: Kesiapan Belajar Laju Reaksi</h1>
           <p className="kuis-main-subheading">
-            Kerjakan 5 soal pilihan ganda (A–E) secara bertahap untuk mendeteksi pemahaman dasar serta miskonsepsi umum mengenai teori tumbukan dan faktor laju reaksi.
+            Kerjakan 5 soal pilihan ganda (A–E) secara bertahap satu per satu untuk mendeteksi pemahaman awal serta miskonsepsi umum mengenai teori tumbukan dan faktor kinetika reaksi.
           </p>
         </div>
 
@@ -121,7 +272,7 @@ export default function KuisDiagnostik({ onBack }) {
         </div>
       </div>
 
-      {/* MODE PENGERJAAN BERTAHAP 2 KOLOM: Soal Aktif (Kiri) + Peta Pertanyaan & Petunjuk (Kanan) */}
+      {/* MODE PENGERJAAN BERTAHAP 1 SOAL PER LAYAR (2 KOLOM: Soal Kiri + Peta Kanan) */}
       {!isSubmitted && activeSoal && (
         <div className="quiz-workspace-grid">
           <div className="quiz-main-question-col">
@@ -159,8 +310,9 @@ export default function KuisDiagnostik({ onBack }) {
 
               {/* Pilihan Ganda A - E */}
               <div className="opsi-list-grid">
-                {activeSoal.opsi.map((opsiTeks, optIdx) => {
-                  const letter = OPTION_LETTERS[optIdx]
+                {activeSoal.opsi.map((opsiItem, optIdx) => {
+                  const letter = typeof opsiItem === 'object' ? opsiItem.key : OPTION_LETTERS[optIdx]
+                  const text = typeof opsiItem === 'object' ? opsiItem.text : opsiItem
                   const isThisSelected = activeAnswer === letter
 
                   return (
@@ -171,7 +323,7 @@ export default function KuisDiagnostik({ onBack }) {
                       onClick={() => handleSelectOption(activeSoal.id, letter)}
                     >
                       <div className="opsi-letter-box">{letter}</div>
-                      <div className="opsi-content-text">{opsiTeks}</div>
+                      <div className="opsi-content-text">{text}</div>
                     </button>
                   )
                 })}
@@ -180,14 +332,15 @@ export default function KuisDiagnostik({ onBack }) {
               {!activeAnswer && (
                 <p className="unanswered-warning diag-warning-inline step-validation-note">
                   <AlertCircle size={16} />
-                  <span>Pilih salah satu jawaban (A–E) terlebih dahulu untuk melanjutkan.</span>
+                  <span>Pilih salah satu jawaban (A–E) terlebih dahulu untuk melanjutkan ke soal berikutnya.</span>
                 </p>
               )}
+
               {isLastQuestion && activeAnswer && !allAnswered && (
                 <p className="unanswered-warning diag-warning-inline step-validation-note">
                   <AlertCircle size={16} />
                   <span>
-                    Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Klik nomor pada Peta Pertanyaan untuk melengkapinya sebelum Submit Kuis.
+                    Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Klik nomor pada Peta Pertanyaan di sebelah kanan untuk melengkapinya sebelum Submit Kuis.
                   </span>
                 </p>
               )}
@@ -210,7 +363,7 @@ export default function KuisDiagnostik({ onBack }) {
                     onClick={handleNext}
                     disabled={!activeAnswer}
                   >
-                    <span>Selanjutnya</span>
+                    <span>Selanjutnya (Next)</span>
                     <ChevronRight size={18} />
                   </button>
                 ) : (
@@ -221,7 +374,7 @@ export default function KuisDiagnostik({ onBack }) {
                     disabled={!allAnswered}
                   >
                     <Send size={18} />
-                    <span>Submit Kuis</span>
+                    <span>Submit Kuis Diagnostik</span>
                   </button>
                 )}
               </div>
@@ -252,7 +405,10 @@ export default function KuisDiagnostik({ onBack }) {
                       className={`quiz-map-num-btn ${isCurrent ? 'is-current' : ''} ${
                         isAnswered ? 'is-answered' : ''
                       }`}
-                      onClick={() => setCurrentQuestionIndex(idx)}
+                      onClick={() => {
+                        setCurrentQuestionIndex(idx)
+                        scrollToTop()
+                      }}
                       aria-label={`Buka Soal ${idx + 1}`}
                       aria-current={isCurrent ? 'step' : undefined}
                     >
@@ -282,13 +438,16 @@ export default function KuisDiagnostik({ onBack }) {
               </div>
               <ul className="quiz-tips-list">
                 <li>
-                  Pilih salah satu opsi jawaban untuk mengaktifkan tombol <strong>Selanjutnya</strong>.
+                  Tiap halaman menampilkan <strong>1 soal saja</strong> agar fokus belajar lebih terjaga.
                 </li>
                 <li>
-                  Gunakan kotak nomor di <strong>Peta Pertanyaan</strong> untuk berpindah atau meninjau ulang soal.
+                  Pilih salah satu opsi jawaban (A–E) untuk mengaktifkan tombol <strong>Selanjutnya (Next)</strong>.
                 </li>
                 <li>
-                  Kunci jawaban dan pembahasan lengkap terbuka otomatis setelah ke-5 soal di-<strong>Submit</strong>.
+                  Gunakan tombol nomor di <strong>Peta Pertanyaan</strong> untuk melompat atau meninjau kembali soal.
+                </li>
+                <li>
+                  Seluruh 5 soal wajib dijawab sebelum tombol <strong>Submit Kuis</strong> aktif di nomor ke-5.
                 </li>
               </ul>
             </div>
@@ -296,7 +455,7 @@ export default function KuisDiagnostik({ onBack }) {
         </div>
       )}
 
-      {/* MODE HASIL & ULASAN LENGKAP (Hanya muncul setelah Submit Kuis) */}
+      {/* MODE HASIL & ULASAN LENGKAP (Tampil setelah Submit Kuis) */}
       {isSubmitted && score !== null && diagnostic && (
         <>
           <div className="kuis-score-banner diag-score-banner">
@@ -306,10 +465,10 @@ export default function KuisDiagnostik({ onBack }) {
               </div>
               <div className="score-text-info">
                 <span className={`diag-category-badge tone-${diagnostic.tone}`}>
-                  {diagnostic.label}
+                  {diagnostic.label || diagnostic.badge}
                 </span>
                 <h2 className="score-headline">
-                  Skor Anda: {score} / 100 ({correctCount} dari {totalQuestions} Benar)
+                  Skor Anda: {score} / 100 ({correctCount} dari {totalQuestions} Soal Benar)
                 </h2>
                 <p className="score-feedback">{diagnostic.description}</p>
               </div>
@@ -320,15 +479,36 @@ export default function KuisDiagnostik({ onBack }) {
                 <RotateCcw size={16} />
                 <span>Ulangi Kuis</span>
               </button>
+
+              {onNavigateModul && (
+                <button
+                  type="button"
+                  className="btn-next-module"
+                  onClick={onNavigateModul}
+                >
+                  <BookOpen size={16} />
+                  <span>Lanjut ke Modul POE</span>
+                  <ArrowRight size={16} />
+                </button>
+              )}
             </div>
           </div>
 
           <div className="kuis-questions-list">
             {soalList.map((soal, idx) => {
+              const correctKey = soal.jawabanBenar || soal.kunci
               const selectedLetter = answers[soal.id]
-              const isCorrect = selectedLetter === soal.jawabanBenar
-              const selectedOptionIndex = selectedLetter ? OPTION_LETTERS.indexOf(selectedLetter) : -1
-              const correctOptionIndex = OPTION_LETTERS.indexOf(soal.jawabanBenar)
+              const isCorrect = selectedLetter === correctKey
+
+              // Temukan teks opsi yang dipilih dan kunci
+              let selectedText = ''
+              let correctText = ''
+              soal.opsi.forEach((optItem, optIdx) => {
+                const letter = typeof optItem === 'object' ? optItem.key : OPTION_LETTERS[optIdx]
+                const text = typeof optItem === 'object' ? optItem.text : optItem
+                if (letter === selectedLetter) selectedText = text
+                if (letter === correctKey) correctText = text
+              })
 
               return (
                 <div
@@ -363,10 +543,11 @@ export default function KuisDiagnostik({ onBack }) {
                   <p className="soal-pertanyaan-text">{soal.pertanyaan}</p>
 
                   <div className="opsi-list-grid">
-                    {soal.opsi.map((opsiTeks, optIdx) => {
-                      const letter = OPTION_LETTERS[optIdx]
+                    {soal.opsi.map((optItem, optIdx) => {
+                      const letter = typeof optItem === 'object' ? optItem.key : OPTION_LETTERS[optIdx]
+                      const text = typeof optItem === 'object' ? optItem.text : optItem
                       const isThisSelected = selectedLetter === letter
-                      const isThisCorrect = soal.jawabanBenar === letter
+                      const isThisCorrect = correctKey === letter
 
                       let btnClass = 'opsi-item-btn'
                       if (isThisCorrect) {
@@ -385,7 +566,7 @@ export default function KuisDiagnostik({ onBack }) {
                           disabled
                         >
                           <div className="opsi-letter-box">{letter}</div>
-                          <div className="opsi-content-text">{opsiTeks}</div>
+                          <div className="opsi-content-text">{text}</div>
                           {isThisCorrect && (
                             <CheckCircle2 size={18} className="opsi-status-icon text-emerald" />
                           )}
@@ -408,19 +589,26 @@ export default function KuisDiagnostik({ onBack }) {
                         <span>Jawaban Anda:</span>
                         <strong>
                           Opsi {selectedLetter}
-                          {selectedOptionIndex >= 0 ? ` — ${soal.opsi[selectedOptionIndex]}` : ''}
+                          {selectedText ? ` — ${selectedText}` : ''}
                         </strong>
                       </div>
                       <div className="diag-meta-row is-key">
                         <span>Kunci Jawaban:</span>
                         <strong>
-                          Opsi {soal.jawabanBenar}
-                          {correctOptionIndex >= 0 ? ` — ${soal.opsi[correctOptionIndex]}` : ''}
+                          Opsi {correctKey}
+                          {correctText ? ` — ${correctText}` : ''}
                         </strong>
                       </div>
                     </div>
 
                     <p className="pembahasan-text">{soal.pembahasan}</p>
+
+                    {soal.miskonsepsi && (
+                      <p className="text-xs text-amber-800/90 font-medium pt-2 mt-2 border-t border-amber-200/60 flex items-start gap-1.5">
+                        <span>⚠️</span>
+                        <em>{soal.miskonsepsi}</em>
+                      </p>
+                    )}
                   </div>
                 </div>
               )
@@ -437,6 +625,18 @@ export default function KuisDiagnostik({ onBack }) {
                 <RotateCcw size={16} />
                 <span>Ulangi Kuis</span>
               </button>
+
+              {onNavigateModul && (
+                <button
+                  type="button"
+                  className="btn-submit-kuis"
+                  onClick={onNavigateModul}
+                >
+                  <BookOpen size={16} />
+                  <span>Lanjut Belajar Modul POE</span>
+                  <ArrowRight size={16} />
+                </button>
+              )}
             </div>
           </div>
         </>

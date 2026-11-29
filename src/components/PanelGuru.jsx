@@ -16,7 +16,9 @@ import {
   ShieldAlert,
   RotateCw,
   Cloud,
-  Database
+  Database,
+  Unlock,
+  Check
 } from 'lucide-react'
 import {
   fetchClassQuizSubmissions,
@@ -30,7 +32,13 @@ import { checkIsTeacher } from '../lib/authConfig'
 
 export { getStudentIdentity }
 
-export default function PanelGuru({ onBackToDashboard, currentUser, isGuest }) {
+export default function PanelGuru({
+  onBackToDashboard,
+  currentUser,
+  isGuest,
+  onUnlockAllModules,
+  isTeacherUnlocked = false
+}) {
   const [activeTab, setActiveTab] = useState('quiz') // 'quiz' | 'poe'
   const [quizList, setQuizList] = useState([])
   const [poeList, setPoeList] = useState([])
@@ -38,6 +46,7 @@ export default function PanelGuru({ onBackToDashboard, currentUser, isGuest }) {
   const [isLoading, setIsLoading] = useState(true)
   const [selectedQuizAttemptId, setSelectedQuizAttemptId] = useState(null)
   const [selectedPoeIndex, setSelectedPoeIndex] = useState(0)
+  const [hasUnlockedNotice, setHasUnlockedNotice] = useState(false)
 
   const isTeacher = checkIsTeacher(currentUser)
 
@@ -133,6 +142,32 @@ export default function PanelGuru({ onBackToDashboard, currentUser, isGuest }) {
         </button>
 
         <div className="topbar-right-cluster">
+          {/* Tombol Buka Semua Kunci (Mode Preview Guru) */}
+          <button
+            type="button"
+            className="btn-guru-unlock-all"
+            onClick={() => {
+              if (onUnlockAllModules) {
+                onUnlockAllModules()
+                setHasUnlockedNotice(true)
+                setTimeout(() => setHasUnlockedNotice(false), 3500)
+              }
+            }}
+            title="Buka seluruh tahapan (Modul 1, 2, 3 dan Kuis Evaluasi) untuk presentasi/preview guru"
+          >
+            {isTeacherUnlocked || hasUnlockedNotice ? (
+              <>
+                <Check size={14} className="text-emerald" />
+                <span>Seluruh Kunci Terbuka ✓</span>
+              </>
+            ) : (
+              <>
+                <Unlock size={14} />
+                <span>Buka Semua Kunci (Mode Preview Guru)</span>
+              </>
+            )}
+          </button>
+
           <div className={`guru-source-pill ${dataSource === 'cloud' ? 'cloud' : 'local'}`}>
             {dataSource === 'cloud' ? (
               <>

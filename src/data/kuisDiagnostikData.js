@@ -1,93 +1,115 @@
 /**
- * Data Soal Kuis Diagnostik Laju Reaksi (SMA Kelas XI Fase F)
- * Menguji 5 konsep dasar dan miskonsepsi umum laju reaksi:
- * 1. Konsep tumbukan efektif
- * 2. Pengaruh luas permukaan
- * 3. Pengaruh konsentrasi
- * 4. Pengaruh suhu
- * 5. Pengaruh katalis
+ * Data 5 Soal Kuis Diagnostik KimiaKu
+ * Khusus menguji konsep dasar dan miskonsepsi Laju Reaksi:
+ * 1. Teori Tumbukan Efektif
+ * 2. Pengaruh Luas Permukaan Bidang Sentuh
+ * 3. Pengaruh Konsentrasi Pereaksi
+ * 4. Pengaruh Suhu Sistem
+ * 5. Pengaruh Katalis
+ *
+ * Setiap soal memiliki opsi A, B, C, D, E beserta kunci dan pembahasan.
  */
 
-export const DIAGNOSTIK_SOAL = [
+export const kuisDiagnostik5Soal = [
   {
     id: 'diag-1',
-    topik: 'Konsep Tumbukan Efektif',
+    topik: 'Teori Tumbukan Efektif',
+    indikator: 'Menganalisis syarat terjadinya tumbukan efektif antarpartikel pereaksi',
     pertanyaan:
-      'Menurut teori tumbukan, tidak semua tumbukan antarpartikel pereaksi dapat menghasilkan zat produk. Syarat utama terjadinya tumbukan efektif adalah...',
+      'Menurut Teori Tumbukan (Collision Theory), tidak semua benturan antarpartikel pereaksi menghasilkan zat hasil reaksi (produk). Syarat mutlak agar suatu tumbukan dapat menghasilkan reaksi kimia (tumbukan efektif) adalah...',
     opsi: [
-      'Partikel pereaksi harus memiliki massa jenis yang sama besar saat bertumbukan.',
-      'Partikel pereaksi harus bertumbukan dengan energi kinetik minimal sebesar energi aktivasi (Ea) dan memiliki orientasi yang tepat.',
-      'Reaksi harus berlangsung pada suhu tinggi dan selalu menggunakan bantuan katalis.',
-      'Semua partikel pereaksi harus berada dalam fase gas agar dapat bergerak bebas.',
-      'Energi kinetik partikel harus lebih kecil daripada energi aktivasi agar tumbukan tidak merusak ikatan.'
+      { key: 'A', text: 'Partikel pereaksi harus berada dalam wujud gas murni dengan tekanan sangat tinggi.' },
+      { key: 'B', text: 'Partikel bertumbukan dengan orientasi/arah ruang yang tepat serta memiliki energi kinetik minimal sebesar energi aktivasi (E ≥ Ea).' },
+      { key: 'C', text: 'Partikel bertumbukan dengan kecepatan maksimum mendekati kecepatan cahaya tanpa hambatan wadah.' },
+      { key: 'D', text: 'Reaksi harus melepaskan seluruh energi ikatan dalam bentuk percikan cahaya atau kalor eksoterm.' },
+      { key: 'E', text: 'Jumlah mol partikel zat pereaksi harus sama persis dengan jumlah mol zat produk yang dihasilkan.' }
     ],
+    kunci: 'B',
     jawabanBenar: 'B',
+    kunciIndex: 1,
+    miskonsepsi: 'Siswa sering menganggap bahwa setiap tumbukan yang keras pasti menghasilkan reaksi kimia.',
     pembahasan:
-      'Tumbukan efektif hanya terjadi apabila partikel pereaksi bertumbukan dengan arah/orientasi ruang yang tepat serta memiliki energi kinetik minimal sama dengan atau lebih besar daripada energi aktivasi (Ea) untuk memutus ikatan lama dan membentuk ikatan baru.'
+      'Dua syarat mutlak tumbukan efektif adalah: (1) Syarat Energi: partikel memiliki energi kinetik yang cukup untuk melampaui bukit energi aktivasi (E ≥ Ea). (2) Syarat Orientasi/Geometri: partikel bertumbukan dengan arah atau orientasi ruang yang tepat agar ikatan kimia lama dapat terputus dan ikatan baru dapat terbentuk.'
   },
   {
     id: 'diag-2',
-    topik: 'Pengaruh Luas Permukaan',
+    topik: 'Luas Permukaan Bidang Sentuh',
+    indikator: 'Menjelaskan pengaruh ukuran partikel terhadap laju reaksi secara sub-mikroskopis',
     pertanyaan:
-      'Sebanyak 5 gram serbuk batu kapur (CaCO3) dan 5 gram kepingan batu kapur masing-masing direaksikan dengan larutan HCl 1 M berlebih pada suhu kamar. Manakah pernyataan yang paling tepat mengenai laju kedua reaksi tersebut?',
+      'Dua buah cangkang telur dengan massa masing-masing 2 gram direaksikan dengan 20 mL larutan HCl 1 M. Cangkang A dibiarkan berupa kepingan besar, sedangkan Cangkang B dihaluskan menjadi serbuk halus. Cangkang B bereaksi jauh lebih cepat dan menghasilkan gelembung CO₂ lebih lebat karena...',
     opsi: [
-      'Keduanya bereaksi dengan laju yang sama karena massa CaCO3 dan konsentrasi HCl sama.',
-      'Kepingan CaCO3 bereaksi lebih cepat karena strukturnya lebih padat sehingga tumbukan lebih kuat.',
-      'Serbuk CaCO3 bereaksi lebih cepat karena memiliki luas permukaan bidang sentuh lebih besar sehingga frekuensi tumbukan meningkat.',
-      'Serbuk CaCO3 bereaksi lebih cepat karena energi aktivasi reaksi serbuk lebih rendah daripada kepingan.',
-      'Keduanya tidak menghasilkan perbedaan laju karena jumlah mol CaCO3 yang bereaksi identik.'
+      { key: 'A', text: 'Serbuk cangkang telur memiliki massa jenis yang lebih kecil sehingga mengapung di larutan.' },
+      { key: 'B', text: 'Bentuk serbuk dapat menurunkan energi aktivasi reaksi penguraian kalsium karbonat.' },
+      { key: 'C', text: 'Bentuk serbuk memiliki total luas bidang sentuh yang jauh lebih besar sehingga frekuensi tumbukan antarpartikel meningkat.' },
+      { key: 'D', text: 'Bentuk serbuk meningkatkan energi kinetik rata-rata ion H⁺ di dalam larutan asam.' },
+      { key: 'E', text: 'Bentuk serbuk menghasilkan kalor reaksi yang jauh lebih tinggi daripada kepingan besar.' }
     ],
+    kunci: 'C',
     jawabanBenar: 'C',
+    kunciIndex: 2,
+    miskonsepsi: 'Miskonsepsi umum: mengira membagi zat menjadi serbuk akan menurunkan energi aktivasi (Ea) atau mengubah energi kinetik.',
     pembahasan:
-      'Memperkecil ukuran zat padat menjadi serbuk akan memperluas permukaan bidang sentuh antara partikel CaCO3 dan larutan HCl. Akibatnya, frekuensi tumbukan antarpartikel meningkat sehingga laju reaksi menjadi lebih cepat, meskipun energi aktivasi dan jumlah mol zat sama.'
+      'Pada reaksi heterogen (padat-cair), reaksi hanya terjadi pada permukaan zat padat yang bersentuhan dengan cairan. Memperkecil ukuran partikel menjadi serbuk memperluas total luas permukaan bidang sentuh yang terpapar langsung ke zat pereaksi, sehingga frekuensi terjadinya tumbukan efektif per satuan waktu meningkat drastis.'
   },
   {
     id: 'diag-3',
-    topik: 'Pengaruh Konsentrasi',
+    topik: 'Konsentrasi Pereaksi',
+    indikator: 'Menghubungkan kerapatan partikel per satuan volume dengan frekuensi tumbukan',
     pertanyaan:
-      'Ketika konsentrasi larutan pereaksi dinaikkan dari 0,5 M menjadi 2,0 M pada suhu tetap, laju reaksi meningkat secara signifikan. Penjelasan sub-mikroskopis yang tepat untuk peristiwa ini adalah...',
+      'Pita magnesium (Mg) dengan panjang dan massa yang sama dimasukkan ke dalam dua tabung reaksi: Tabung 1 berisi HCl 0,5 M dan Tabung 2 berisi HCl 2,0 M. Reaksi pada Tabung 2 berlangsung jauh lebih cepat. Alasan sub-mikroskopis yang paling tepat adalah...',
     opsi: [
-      'Kenaikan konsentrasi menurunkan energi aktivasi reaksi sehingga lebih banyak produk terbentuk.',
-      'Kenaikan konsentrasi memperbesar energi kinetik rata-rata setiap partikel pereaksi.',
-      'Kenaikan konsentrasi memperbesar ukuran molekul pereaksi sehingga mudah bertumbukan.',
-      'Kenaikan konsentrasi memperbanyak jumlah partikel per satuan volume sehingga peluang terjadinya tumbukan efektif meningkat.',
-      'Kenaikan konsentrasi mengubah reaksi endotermik menjadi eksotermik secara spontan.'
+      { key: 'A', text: 'Larutan HCl 2,0 M memiliki kerapatan partikel ion H⁺ per satuan volume yang lebih besar sehingga frekuensi tumbukan antarpartikel meningkat.' },
+      { key: 'B', text: 'Konsentrasi yang lebih tinggi membuat partikel ion H⁺ bergerak dengan kecepatan dua kali lipat lebih cepat.' },
+      { key: 'C', text: 'Peningkatan konsentrasi menurunkan bukit energi aktivasi reaksi pembentukan gas H₂.' },
+      { key: 'D', text: 'Konsentrasi yang lebih tinggi mengubah nilai perubahan entalpi (ΔH) reaksi menjadi lebih eksotermik.' },
+      { key: 'E', text: 'Pita magnesium larut lebih cepat karena asam pekat merusak struktur inti atom magnesium.' }
     ],
-    jawabanBenar: 'D',
+    kunci: 'A',
+    jawabanBenar: 'A',
+    kunciIndex: 0,
+    miskonsepsi: 'Miskonsepsi umum: mengira kenaikan konsentrasi mempercepat gerak partikel (kecepatan partikel ditentukan oleh suhu, bukan konsentrasi).',
     pembahasan:
-      'Peningkatan konsentrasi berarti jumlah partikel zat terlarut per satuan volume bertambah rapat. Jarak antarpartikel menjadi lebih dekat sehingga frekuensi tumbukan (termasuk tumbukan efektif) meningkat dan reaksi berlangsung lebih cepat.'
+      'Peningkatan konsentrasi berarti memperbanyak jumlah partikel zat terlarut (ion H⁺) di dalam volume larutan yang sama (kerapatan meningkat). Akibatnya, jarak antarpartikel semakin dekat dan kemungkinan terjadinya tumbukan antarpartikel per detik menjadi lebih sering, memperbesar peluang tumbukan efektif. Konsentrasi TIDAK mengubah kecepatan gerak partikel (energi kinetik) dan TIDAK menurunkan energi aktivasi (Ea).'
   },
   {
     id: 'diag-4',
-    topik: 'Pengaruh Suhu',
+    topik: 'Pengaruh Suhu Sistem',
+    indikator: 'Menganalisis kaitan suhu, energi kinetik rata-rata, dan fraksi partikel berenergi ≥ Ea',
     pertanyaan:
-      'Mengapa kenaikan suhu sistem reaksi umumnya mempercepat laju reaksi kimia secara drastis?',
+      'Kenaikan suhu sebesar 10 °C pada reaksi kimia umumnya menyebabkan laju reaksi meningkat menjadi dua hingga tiga kali lipat lebih cepat. Penyebab utama peningkatan laju reaksi akibat kenaikan temperatur ini adalah...',
     opsi: [
-      'Suhu tinggi menurunkan nilai energi aktivasi (Ea) reaksi menjadi mendekati nol.',
-      'Suhu tinggi meningkatkan energi kinetik rata-rata partikel sehingga proporsi partikel yang melampaui energi aktivasi (Ea) bertambah banyak.',
-      'Suhu tinggi mengurangi jumlah tumbukan antarpartikel agar hanya tumbukan searah yang terjadi.',
-      'Suhu tinggi bertindak sebagai katalis yang ikut bereaksi membentuk produk akhir.',
-      'Suhu tinggi memperbesar luas permukaan zat cair dan gas di dalam wadah reaksi.'
+      { key: 'A', text: 'Kenaikan suhu menurunkan nilai energi aktivasi (Ea) sehingga reaksi lebih mudah melompati rintangan energi.' },
+      { key: 'B', text: 'Kenaikan suhu menaikkan energi kinetik rata-rata partikel sehingga persentase (fraksi) partikel dengan energi ≥ Ea melonjak drastis.' },
+      { key: 'C', text: 'Kenaikan suhu memperbesar ukuran volume wadah sehingga partikel lebih leluasa bergerak.' },
+      { key: 'D', text: 'Kenaikan suhu mengubah reaksi endotermik secara instan menjadi reaksi eksotermik murni.' },
+      { key: 'E', text: 'Kenaikan suhu menghilangkan gaya tolak elektrostatik antarawan elektron partikel saat bertumbukan.' }
     ],
+    kunci: 'B',
     jawabanBenar: 'B',
+    kunciIndex: 1,
+    miskonsepsi: 'Miskonsepsi terpopuler: mengira kenaikan suhu menurunkan energi aktivasi (Ea). Nilai Ea reaksi adalah konstan tanpa katalis!',
     pembahasan:
-      'Kenaikan suhu TIDAK menurunkan energi aktivasi (Ea). Pemanasan meningkatkan energi kinetik rata-rata partikel sehingga lebih banyak partikel memiliki energi >= Ea. Hal ini menyebabkan jumlah tumbukan efektif meningkat tajam.'
+      'Suhu adalah ukuran energi kinetik rata-rata partikel. Berdasarkan kurva distribusi Maxwell-Boltzmann, peningkatan suhu menggeser kurva energi ke kanan, sehingga jumlah (fraksi) partikel yang memiliki energi kinetik sama dengan atau melebihi energi aktivasi (E ≥ Ea) bertambah secara eksponensial. Faktor fraksi partikel berenergi cukup inilah pemicu utama melipatgandanya laju reaksi. Energi aktivasi (Ea) nilainya tetap konstan dan tidak dipengaruhi suhu.'
   },
   {
     id: 'diag-5',
     topik: 'Pengaruh Katalis',
+    indikator: 'Menjelaskan mekanisme kerja katalis dalam menurunkan energi aktivasi reaksi',
     pertanyaan:
-      'Pernyataan yang paling tepat mengenai cara kerja katalis dalam mempercepat laju reaksi adalah...',
+      'Larutan hidrogen peroksida (H₂O₂) pada suhu kamar terurai sangat lambat. Namun saat ditambahkan sedikit serbuk MnO₂ atau larutan FeCl₃, timbul buih gelembung gas O₂ yang sangat lebat seketika tanpa perlu dipanaskan. Peran katalis dalam fenomena tersebut adalah...',
     opsi: [
-      'Katalis ikut bereaksi dan habis terpakai menjadi bagian permanen dari produk.',
-      'Katalis menaikkan suhu campuran reaksi sehingga partikel bergerak lebih cepat.',
-      'Katalis memperbanyak jumlah partikel pereaksi dengan cara menaikkan konsentrasi larutan.',
-      'Katalis mengubah posisi kesetimbangan kimia agar produk yang dihasilkan lebih banyak.',
-      'Katalis menyediakan jalur reaksi alternatif dengan energi aktivasi (Ea) yang lebih rendah dan terbentuk kembali di akhir reaksi.'
+      { key: 'A', text: 'Menaikkan suhu larutan secara tiba-tiba sehingga molekul H₂O₂ terurai dengan spontan.' },
+      { key: 'B', text: 'Bertindak sebagai reaktan utama yang habis terkonsumsi untuk menghasilkan oksigen tambahan.' },
+      { key: 'C', text: 'Menyediakan rute/mekanisme reaksi alternatif yang membutuhkan energi aktivasi (Ea) lebih rendah.' },
+      { key: 'D', text: 'Mempercepat gerak molekul pereaksi sehingga energi kinetik rata-rata molekul meningkat setara pemanasan.' },
+      { key: 'E', text: 'Mengubah nilai entalpi reaksi (ΔH) sehingga posisi kesetimbangan bergeser ke arah produk.' }
     ],
-    jawabanBenar: 'E',
+    kunci: 'C',
+    jawabanBenar: 'C',
+    kunciIndex: 2,
+    miskonsepsi: 'Miskonsepsi umum: mengira katalis bekerja dengan cara menambah panas, menambah energi kinetik, atau habis bereaksi.',
     pembahasan:
-      'Katalis mempercepat laju reaksi dengan menyediakan mekanisme atau jalur reaksi alternatif yang memiliki energi aktivasi (Ea) lebih rendah. Katalis dapat terlibat dalam tahap antara, namun akan diperoleh kembali secara utuh pada akhir reaksi tanpa ikut habis.'
+      'Katalis mempercepat reaksi dengan cara menyediakan jalur atau mekanisme reaksi alternatif (sering kali membentuk senyawa perantara/kompleks teraktivasi baru) yang memiliki energi aktivasi (Ea) lebih rendah daripada jalur reaksi tanpa katalis. Dengan rintangan energi yang lebih rendah pada suhu yang sama, persentase partikel yang mampu bertumbukan efektif menjadi jauh lebih banyak. Katalis tidak terkonsumsi permanen, tidak mengubah energi kinetik, dan tidak mengubah entalpi reaksi (ΔH).'
   }
 ]
 
@@ -95,27 +117,45 @@ export function getDiagnosticCategory(score) {
   if (score === 100) {
     return {
       label: 'Pemahaman Sangat Baik',
+      badge: 'Pemahaman Sangat Baik',
       description: 'Selamat! Anda menguasai seluruh konsep dasar tumbukan dan faktor laju reaksi tanpa miskonsepsi.',
-      tone: 'excellent'
+      tone: 'excellent',
+      color: '#059669',
+      bgColor: '#ecfdf5',
+      borderColor: '#a7f3d0'
     }
   }
   if (score >= 80) {
     return {
       label: 'Pemahaman Baik',
+      badge: 'Pemahaman Baik',
       description: 'Pemahaman Anda sudah kuat. Tinjau kembali satu konsep yang masih keliru pada ulasan di bawah.',
-      tone: 'good'
+      tone: 'good',
+      color: '#059669',
+      bgColor: '#ecfdf5',
+      borderColor: '#a7f3d0'
     }
   }
   if (score >= 60) {
     return {
       label: 'Cukup Baik — Perlu Penguatan',
+      badge: 'Pemahaman Cukup / Moderat',
       description: 'Sebagian konsep dasar sudah dipahami, namun masih ada miskonsepsi yang perlu diperkuat.',
-      tone: 'moderate'
+      tone: 'moderate',
+      color: '#d97706',
+      bgColor: '#fffbeb',
+      borderColor: '#fde68a'
     }
   }
   return {
     label: 'Perlu Penguatan Konsep',
+    badge: 'Perlu Penguatan Konsep',
     description: 'Disarankan mempelajari ulang Modul POE (tumbukan, luas permukaan, konsentrasi, suhu, dan katalis) lalu ulangi kuis.',
-    tone: 'needs-work'
+    tone: 'needs-work',
+    color: '#e11d48',
+    bgColor: '#fff1f2',
+    borderColor: '#fecdd3'
   }
 }
+
+export default kuisDiagnostik5Soal

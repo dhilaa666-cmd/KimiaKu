@@ -7,28 +7,28 @@ const TOUR_STEPS = [
         selector: '[data-tour-id="nav-dashboard"], .mobile-brand-row',
         title: '1. Dashboard / Beranda',
         description:
-            'Halaman utama untuk melihat ringkasan materi Laju Reaksi Fase F, tombol pintas simulasi POE, serta keunggulan metode pembelajaran di KimiaKu.',
+            'Halaman utama untuk melihat ringkasan materi Laju Reaksi Fase F, tombol pintas simulasi POE, serta alur belajar berurutan di KimiaKu.',
+        preferredPlacement: 'right'
+    },
+    {
+        selector: '[data-tour-id="nav-diagnostik"], .nav-btn-diagnostik',
+        title: '2. Kuis Diagnostik (5 Soal Awal)',
+        description:
+            'Mulailah dengan 5 soal diagnostik awal untuk mengukur pemahaman konsep dasar dan mendeteksi miskonsepsi sebelum masuk ke materi inti.',
         preferredPlacement: 'right'
     },
     {
         selector: '[data-tour-id="nav-modul"], .navbar-links .dropdown-toggle',
-        title: '2. Modul POE (Predict – Observe – Explain)',
+        title: '3. Modul POE (Predict – Observe – Explain)',
         description:
             'Pelajari 3 modul faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain dan simulasi partikel 2D.',
-        preferredPlacement: 'right'
-    },
-    {
-        selector: '[data-tour-id="nav-diagnostik"]',
-        title: '3. Kuis Diagnostik (5 Soal Awal)',
-        description:
-            'Kerjakan 5 soal pilihan ganda awal sebelum belajar untuk mendeteksi pemahaman dasar serta mengidentifikasi miskonsepsi umum konsep Laju Reaksi.',
         preferredPlacement: 'right'
     },
     {
         selector: '[data-tour-id="nav-kuis"], .nav-btn-kuis',
         title: '4. Kuis Evaluasi (10 Soal Akhir)',
         description:
-            'Setelah mempelajari modul POE, kerjakan 10 soal evaluasi akhir bertahap untuk mengukur ketuntasan belajar lengkap dengan kunci jawaban dan pembahasan ilmiah.',
+            'Setelah menyelesaikan diagnostik dan membuka modul POE, kerjakan 10 soal evaluasi akhir untuk mengukur ketuntasan belajar lengkap dengan kunci jawaban.',
         preferredPlacement: 'right'
     },
     {
@@ -39,10 +39,10 @@ const TOUR_STEPS = [
         preferredPlacement: 'right'
     },
     {
-        selector: '[data-tour-id="btn-header-tour"], .mobile-tour-btn, .sidebar-petunjuk-tour-btn',
-        title: '6. Tombol Tur Fitur',
+        selector: '[data-tour-id="btn-header-tour"], .mobile-tour-btn, .sidebar-petunjuk-tour-btn, .btn-reopen-onboarding',
+        title: '6. Tombol Tur Panduan Fitur',
         description:
-            'Ingin mengulang tur ini? Klik tombol "Tur Fitur" (ikon tanda tanya) di header atas atau tombol "Mulai Tur Panduan" di Sidebar kiri kapan saja.',
+            'Ingin mengulang tur ini? Klik tombol "Tur Fitur" di header atas atau tombol panduan di Sidebar kiri dan footer kapan saja.',
         preferredPlacement: 'bottom'
     }
 ]
