@@ -5115,6 +5115,8 @@ button.badge-chip.clickable:hover {
   flex-direction: column;
   justify-content: space-between;
   padding: 24px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   z-index: 40;
   box-shadow: 2px 0 12px rgba(45, 55, 72, 0.03);
 }
@@ -6071,6 +6073,28 @@ button.badge-chip.clickable:hover {
 .referensi-card-footer {
   padding-top: 10px;
   border-top: 1px solid rgba(223, 235, 235, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.referensi-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0D9488;
+  background: rgba(168, 209, 209, 0.35);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.referensi-status-badge.unavailable {
+  color: var(--text-dim);
+  background: rgba(203, 213, 225, 0.35);
 }
 
 .referensi-link-btn {
@@ -10081,4 +10105,377 @@ button.badge-chip.clickable:hover {
   line-height: 1.45;
   color: #134E4A;
   margin: 0;
+}
+
+/* --------------------------------------------------------
+   KUIS DIAGNOSTIK LAJU REAKSI (5 SOAL KONSEP & MISKONSEPSI)
+   -------------------------------------------------------- */
+.diag-category-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.diag-category-badge.tone-excellent {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.diag-category-badge.tone-good {
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+}
+
+.diag-category-badge.tone-moderate {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+.diag-category-badge.tone-needs-work {
+  background: rgba(239, 68, 68, 0.14);
+  color: #B91C1C;
+}
+
+.diag-review-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.diag-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.84rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.diag-meta-row.is-ok {
+  background: rgba(16, 185, 129, 0.1);
+  color: #065F46;
+}
+
+.diag-meta-row.is-wrong {
+  background: rgba(239, 68, 68, 0.08);
+  color: #991B1B;
+}
+
+.diag-meta-row.is-key {
+  background: rgba(13, 148, 136, 0.09);
+  color: #115E59;
+}
+
+.diag-warning-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Step-by-step Quiz Navigation (Kuis Diagnostik & Kuis Evaluasi) */
+.step-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.step-pill-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.step-pill-btn:hover {
+  border-color: #9EA1D4;
+  color: #2D3748;
+}
+
+.step-pill-btn.is-answered {
+  background: rgba(168, 209, 209, 0.35);
+  border-color: #0D9488;
+  color: #0F766E;
+}
+
+.step-pill-btn.is-current {
+  background: #FD8A8A;
+  border-color: #FD8A8A;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(253, 138, 138, 0.35);
+}
+
+.step-validation-note {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.step-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(223, 235, 235, 0.7);
+}
+
+.btn-step-prev,
+.btn-step-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-step-prev {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-main);
+}
+
+.btn-step-prev:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: #9EA1D4;
+}
+
+.btn-step-prev:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-step-next {
+  background: #0D9488;
+  border: none;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+}
+
+.btn-step-next:hover:not(:disabled) {
+  background: #0F766E;
+  transform: translateY(-1px);
+}
+
+.btn-step-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-step-submit {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 600px) {
+  .step-nav-actions {
+    gap: 10px;
+  }
+
+  .btn-step-prev,
+  .btn-step-next,
+  .btn-step-submit {
+    flex: 1;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+  }
+}
+
+/* --------------------------------------------------------
+   SIDEBAR: KARTU PETUNJUK PENGGUNAAN (KOMPAK & ACCORDION)
+   -------------------------------------------------------- */
+.sidebar-petunjuk-card {
+  background: #F8FAFC;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-petunjuk-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.sidebar-petunjuk-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #2D3748;
+  min-width: 0;
+}
+
+.sidebar-petunjuk-title-wrap strong {
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-petunjuk-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0D9488;
+  flex-shrink: 0;
+}
+
+.sidebar-petunjuk-chevron {
+  transition: transform 0.2s ease;
+}
+
+.sidebar-petunjuk-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.sidebar-petunjuk-hint {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.sidebar-petunjuk-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid rgba(223, 235, 235, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-petunjuk-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #FFFFFF;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sidebar-petunjuk-item:hover {
+  border-color: #9EA1D4;
+  background: rgba(223, 235, 235, 0.28);
+  transform: translateX(2px);
+}
+
+.sidebar-petunjuk-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
+.sidebar-petunjuk-num.tone-coral {
+  background: rgba(255, 203, 203, 0.5);
+  color: #E11D48;
+}
+
+.sidebar-petunjuk-num.tone-teal {
+  background: rgba(168, 209, 209, 0.45);
+  color: #0D9488;
+}
+
+.sidebar-petunjuk-num.tone-indigo {
+  background: rgba(158, 161, 212, 0.35);
+  color: #4F46E5;
+}
+
+.sidebar-petunjuk-num.tone-amber {
+  background: rgba(241, 247, 181, 0.8);
+  color: #B45309;
+}
+
+.sidebar-petunjuk-num.tone-purple {
+  background: rgba(196, 181, 253, 0.4);
+  color: #7C3AED;
+}
+
+.sidebar-petunjuk-item-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sidebar-petunjuk-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #2D3748;
+}
+
+.sidebar-petunjuk-item-desc {
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.sidebar-petunjuk-arrow {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--text-dim);
+  transition: color 0.18s ease;
+}
+
+.sidebar-petunjuk-item:hover .sidebar-petunjuk-arrow {
+  color: #0D9488;
 }

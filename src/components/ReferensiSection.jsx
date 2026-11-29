@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, ExternalLink, Bookmark, Sparkles, GraduationCap, Atom, Layers } from 'lucide-react'
+import { BookOpen, ExternalLink, Bookmark, Sparkles, GraduationCap, Atom, Layers, CheckCircle2 } from 'lucide-react'
 
 const REFERENSI_ITEMS = [
   {
@@ -12,7 +12,8 @@ const REFERENSI_ITEMS = [
       'Materi Bab 3 Kinetika Kimia: Konsep laju reaksi, pengaruh konsentrasi, luas permukaan, suhu sistem, dan katalis terhadap kecepatan reaksi kimia.',
     icon: BookOpen,
     badgeColor: 'teal',
-    tautan: 'https://buku.kemdikbud.go.id'
+    statusTautan: 'Tersedia Online',
+    tautan: 'https://buku.kemendikdasmen.go.id/katalog/kimia-untuk-smama-kelas-xi'
   },
   {
     id: 'teori-tumbukan',
@@ -24,6 +25,7 @@ const REFERENSI_ITEMS = [
       'Persamaan Arrhenius k = A · e^(-Ea/RT), hubungan energi kinetik partikel Maxwell-Boltzmann dengan ambang energi aktivasi (Ea), dan syarat orientasi tumbukan efektif.',
     icon: Atom,
     badgeColor: 'amber',
+    statusTautan: 'Tersedia Online',
     tautan: 'https://goldbook.iupac.org'
   },
   {
@@ -36,6 +38,7 @@ const REFERENSI_ITEMS = [
       'Visualisasi komputasi tumbukan atom dan molekul dalam ruang reaksi mikro, kurva energi potensial reaksi eksotermik/endotermik, serta peran kompleks teraktivasi.',
     icon: Layers,
     badgeColor: 'indigo',
+    statusTautan: 'Tersedia Online',
     tautan: 'https://phet.colorado.edu'
   },
   {
@@ -48,6 +51,7 @@ const REFERENSI_ITEMS = [
       'Kaidah baku penulisan notasi rumus kimia, hukum laju reaksi r = k[A]^m[B]^n, subskrip spesi larutan (aq, s, l, g), dan penetapan satuan kinetika laju reaksi.',
     icon: GraduationCap,
     badgeColor: 'coral',
+    statusTautan: 'Tersedia Online',
     tautan: 'https://iupac.org'
   }
 ]
@@ -90,16 +94,28 @@ export default function ReferensiSection() {
               </div>
 
               <div className="referensi-card-footer">
-                <a
-                  href={item.tautan}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="referensi-link-btn"
-                  title={`Buka rujukan ${item.judul}`}
-                >
-                  <span>Kunjungi Sumber Rujukan</span>
-                  <ExternalLink size={14} />
-                </a>
+                {item.tautan ? (
+                  <>
+                    <span className="referensi-status-badge">
+                      <CheckCircle2 size={13} />
+                      <span>{item.statusTautan || 'Tersedia Online'}</span>
+                    </span>
+                    <a
+                      href={item.tautan}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="referensi-link-btn"
+                      title={`Buka rujukan ${item.judul}`}
+                    >
+                      <span>Buka Sumber</span>
+                      <ExternalLink size={14} />
+                    </a>
+                  </>
+                ) : (
+                  <span className="referensi-status-badge unavailable">
+                    <span>Tautan Belum Tersedia</span>
+                  </span>
+                )}
               </div>
             </div>
           )

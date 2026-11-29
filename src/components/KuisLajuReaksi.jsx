@@ -12,7 +12,10 @@ import {
   AlertTriangle,
   X,
   History,
-  Clock
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle
 } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { kuisDiagnostik } from '../data/lajuReaksiData'
@@ -44,6 +47,7 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
   const [storageWarning, setStorageWarning] = useState(null)
   const [quizHistory, setQuizHistory] = useState(() => getQuizHistory(currentUid))
   const [showHistoryModal, setShowHistoryModal] = useState(false)
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
 
   // Temuan 03-02: Reload data kuis saat akun berubah (Akun A logout -> Akun B login)
   // Memastikan Akun B tidak melihat jawaban atau skor milik Akun A
@@ -55,6 +59,7 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
     setScore(typeof userStore?.score === 'number' ? userStore.score : null)
     setQuizHistory(getQuizHistory(uid))
     setStorageWarning(null)
+    setCurrentQuestionIndex(0)
   }, [currentUser?.uid, isGuest])
 
   // Handler memilih opsi jawaban
@@ -156,14 +161,33 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
       setIsSubmitted(false)
       setScore(null)
       setShowConfirmSubmit(false)
+      setCurrentQuestionIndex(0)
       setQuizHistory(res?.history || getQuizHistory(uid))
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
-  // Menghitung berapa soal yang telah dijawab
+  // Menghitung berapa soal yang telah dijawab & status soal aktif
   const totalAnswered = Object.keys(answers).length
   const totalQuestions = soalList.length
+  const allAnswered = totalQuestions > 0 && totalAnswered === totalQuestions
+  const safeQuestionIndex = Math.min(currentQuestionIndex, Math.max(totalQuestions - 1, 0))
+  const activeSoal = soalList[safeQuestionIndex]
+  const activeAnswer = activeSoal ? answers[activeSoal.id] : null
+  const isLastQuestion = safeQuestionIndex === totalQuestions - 1
+  const stepProgressPercent =
+    totalQuestions > 0 ? Math.round(((safeQuestionIndex + 1) / totalQuestions) * 100) : 0
+
+  const handlePrevQuestion = () => {
+    if (safeQuestionIndex > 0) {
+      setCurrentQuestionIndex(safeQuestionIndex - 1)
+    }
+  }
+
+  const handleNextQuestion = () => {
+    if (!activeAnswer || isLastQuestion) return
+    setCurrentQuestionIndex(safeQuestionIndex + 1)
+  }
 
   // Helper render notasi kimia dengan subskrip/superskrip
   const formatChemicalText = (text) => {
@@ -292,176 +316,256 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
         </div>
       )}
 
-      {/* Info Progres Pengerjaan jika belum disubmit */}
-      {!isSubmitted && (
-        <div className="kuis-progress-banner">
-          <div className="progress-info-text">
-            <strong>Progres Pengerjaan:</strong> {totalAnswered} dari {totalQuestions} soal terjawab
-          </div>
-          <div className="progress-bar-wrap">
-            <div
-              className="progress-bar-fill-kuis"
-              style={{ width: `${(totalAnswered / totalQuestions) * 100}%` }}
-            ></div>
-          </div>
-        </div>
-      )}
-
-      {/* Daftar 10 Soal Kuis Evaluasi */}
-      <div className="soal-list-wrapper">
-        {soalList.map((soal, idx) => {
-          const selectedAnswer = answers[soal.id]
-          const isCorrect = selectedAnswer === soal.jawabanBenar
-          const optionLetters = ['A', 'B', 'C', 'D', 'E']
-
-          return (
-            <div
-              key={soal.id}
-              className={`soal-card ${
-                isSubmitted
-                  ? isCorrect
-                    ? 'card-correct'
-                    : 'card-incorrect'
-                  : ''
-              }`}
-            >
-              <div className="soal-card-header">
-                <div className="soal-number-pill">
-                  <span>Nomor {idx + 1}</span>
-                  <span className="soal-tag-faktor">{soal.faktor}</span>
-                </div>
-
-                {isSubmitted && (
-                  <div
-                    className={`status-result-pill ${
-                      isCorrect ? 'status-correct' : 'status-incorrect'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <>
-                        <CheckCircle2 size={16} />
-                        <span>Jawaban Benar (+{Math.round(100 / (soalList.length || 10))} Poin)</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle size={16} />
-                        <span>Jawaban Salah (0 Poin)</span>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Teks Pertanyaan */}
-              <p className="soal-pertanyaan-text">
-                {formatChemicalText(soal.pertanyaan)}
-              </p>
-
-              {/* Pilihan Ganda (A, B, C, D) */}
-              <div className="opsi-list-grid">
-                {soal.opsi.map((opsiTeks, optIdx) => {
-                  const letter = optionLetters[optIdx]
-                  const isThisSelected = selectedAnswer === letter
-                  const isThisCorrectAnswer = soal.jawabanBenar === letter
-
-                  let btnClass = 'opsi-item-btn'
-                  if (isSubmitted) {
-                    if (isThisCorrectAnswer) {
-                      btnClass += ' is-correct-answer'
-                    } else if (isThisSelected && !isCorrect) {
-                      btnClass += ' is-wrong-selected'
-                    } else {
-                      btnClass += ' is-dimmed'
-                    }
-                  } else if (isThisSelected) {
-                    btnClass += ' is-selected'
-                  }
-
-                  return (
-                    <button
-                      key={letter}
-                      type="button"
-                      className={btnClass}
-                      onClick={() => handleSelectOption(soal.id, letter)}
-                      disabled={isSubmitted}
-                    >
-                      <div className="opsi-letter-box">{letter}</div>
-                      <div className="opsi-content-text">
-                        {formatChemicalText(opsiTeks)}
-                      </div>
-                      {isSubmitted && isThisCorrectAnswer && (
-                        <CheckCircle2 size={18} className="opsi-status-icon text-emerald" />
-                      )}
-                      {isSubmitted && isThisSelected && !isThisCorrectAnswer && (
-                        <XCircle size={18} className="opsi-status-icon text-red" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Pembahasan Ilmiah Detail (Muncul saat Kuis telah disubmit) */}
-              {isSubmitted && (
-                <div className="pembahasan-box">
-                  <div className="pembahasan-header">
-                    <BookOpen size={16} />
-                    <span>Pembahasan Ilmiah:</span>
-                  </div>
-                  <div className="pembahasan-answer-key">
-                    Kunci Jawaban: <strong>Opsi {soal.jawabanBenar}</strong>
-                  </div>
-                  <p className="pembahasan-text">
-                    {formatChemicalText(soal.pembahasan)}
-                  </p>
-                </div>
-              )}
+      {/* MODE PENGERJAAN BERTAHAP: 1 Soal per Layar */}
+      {!isSubmitted && activeSoal && (
+        <>
+          <div className="kuis-progress-banner">
+            <div className="progress-info-row">
+              <span>
+                <strong>Soal {safeQuestionIndex + 1} dari {totalQuestions}</strong> • {activeSoal.faktor}
+              </span>
+              <strong>
+                Terjawab {totalAnswered} / {totalQuestions} ({stepProgressPercent}%)
+              </strong>
             </div>
-          )
-        })}
-      </div>
+            <div className="progress-bar-wrap">
+              <div
+                className="progress-bar-fill-kuis"
+                style={{ width: `${stepProgressPercent}%` }}
+              ></div>
+            </div>
+            <div className="step-quick-pills" role="navigation" aria-label="Navigasi Nomor Soal Evaluasi">
+              {soalList.map((s, idx) => {
+                const isCurrent = idx === safeQuestionIndex
+                const isAnswered = Boolean(answers[s.id])
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`step-pill-btn ${isCurrent ? 'is-current' : ''} ${
+                      isAnswered ? 'is-answered' : ''
+                    }`}
+                    onClick={() => setCurrentQuestionIndex(idx)}
+                    aria-label={`Buka Soal ${idx + 1}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                  >
+                    {idx + 1}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
-      {/* Bagian Bawah: Tombol Submit / Reset */}
-      <div className="kuis-footer-actions">
-        {!isSubmitted ? (
-          <div className="submit-action-box">
-            {totalAnswered < totalQuestions && (
-              <p className="unanswered-warning">
-                Catatan: Masih ada {totalQuestions - totalAnswered} soal yang belum Anda jawab. Anda tetap dapat mengirim kuis atau melengkapinya terlebih dahulu.
+          <div className="soal-card">
+            <div className="soal-card-header">
+              <div className="soal-number-pill">
+                <span>
+                  Soal {safeQuestionIndex + 1} dari {totalQuestions}
+                </span>
+                <span className="soal-tag-faktor">{activeSoal.faktor}</span>
+              </div>
+            </div>
+
+            <p className="soal-pertanyaan-text">
+              {formatChemicalText(activeSoal.pertanyaan)}
+            </p>
+
+            <div className="opsi-list-grid">
+              {activeSoal.opsi.map((opsiTeks, optIdx) => {
+                const letter = ['A', 'B', 'C', 'D', 'E'][optIdx]
+                const isThisSelected = activeAnswer === letter
+
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    className={`opsi-item-btn ${isThisSelected ? 'is-selected' : ''}`}
+                    onClick={() => handleSelectOption(activeSoal.id, letter)}
+                  >
+                    <div className="opsi-letter-box">{letter}</div>
+                    <div className="opsi-content-text">
+                      {formatChemicalText(opsiTeks)}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {!activeAnswer && (
+              <p className="unanswered-warning diag-warning-inline step-validation-note">
+                <AlertCircle size={16} />
+                <span>Pilih salah satu jawaban terlebih dahulu untuk melanjutkan.</span>
+              </p>
+            )}
+            {isLastQuestion && activeAnswer && !allAnswered && (
+              <p className="unanswered-warning diag-warning-inline step-validation-note">
+                <AlertCircle size={16} />
+                <span>
+                  Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Gunakan tombol nomor di atas untuk melengkapinya sebelum Submit Kuis.
+                </span>
               </p>
             )}
 
-            <button
-              type="button"
-              className="btn-submit-kuis"
-              onClick={() => setShowConfirmSubmit(true)}
-              disabled={totalAnswered === 0}
-            >
-              <Send size={18} />
-              <span>Kirim Jawaban Kuis</span>
-            </button>
-          </div>
-        ) : (
-          <div className="completed-action-box">
-            <button
-              type="button"
-              className="btn-history-kuis-bottom"
-              onClick={() => setShowHistoryModal(true)}
-            >
-              <History size={16} />
-              <span>Lihat Riwayat Skor ({quizHistory.length})</span>
-            </button>
+            <div className="step-nav-actions">
+              <button
+                type="button"
+                className="btn-step-prev"
+                onClick={handlePrevQuestion}
+                disabled={safeQuestionIndex === 0}
+              >
+                <ChevronLeft size={18} />
+                <span>Sebelumnya</span>
+              </button>
 
-            <button
-              type="button"
-              className="btn-reset-kuis-bottom"
-              onClick={handleResetQuiz}
-            >
-              <RotateCcw size={16} />
-              <span>Atur Ulang / Kerjakan Kuis Baru</span>
-            </button>
+              {!isLastQuestion ? (
+                <button
+                  type="button"
+                  className="btn-step-next"
+                  onClick={handleNextQuestion}
+                  disabled={!activeAnswer}
+                >
+                  <span>Selanjutnya</span>
+                  <ChevronRight size={18} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-submit-kuis btn-step-submit"
+                  onClick={() => setShowConfirmSubmit(true)}
+                  disabled={!allAnswered}
+                >
+                  <Send size={18} />
+                  <span>Submit Kuis</span>
+                </button>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </>
+      )}
+
+      {/* MODE ULASAN LENGKAP (Muncul hanya setelah Kuis disubmit) */}
+      {isSubmitted && (
+        <>
+          <div className="soal-list-wrapper">
+            {soalList.map((soal, idx) => {
+              const selectedAnswer = answers[soal.id]
+              const isCorrect = selectedAnswer === soal.jawabanBenar
+              const optionLetters = ['A', 'B', 'C', 'D', 'E']
+
+              return (
+                <div
+                  key={soal.id}
+                  className={`soal-card ${isCorrect ? 'card-correct' : 'card-incorrect'}`}
+                >
+                  <div className="soal-card-header">
+                    <div className="soal-number-pill">
+                      <span>Nomor {idx + 1}</span>
+                      <span className="soal-tag-faktor">{soal.faktor}</span>
+                    </div>
+
+                    <div
+                      className={`status-result-pill ${
+                        isCorrect ? 'status-correct' : 'status-incorrect'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <>
+                          <CheckCircle2 size={16} />
+                          <span>Jawaban Benar (+{Math.round(100 / (soalList.length || 10))} Poin)</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle size={16} />
+                          <span>Jawaban Salah (0 Poin)</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Teks Pertanyaan */}
+                  <p className="soal-pertanyaan-text">
+                    {formatChemicalText(soal.pertanyaan)}
+                  </p>
+
+                  {/* Pilihan Ganda */}
+                  <div className="opsi-list-grid">
+                    {soal.opsi.map((opsiTeks, optIdx) => {
+                      const letter = optionLetters[optIdx]
+                      const isThisSelected = selectedAnswer === letter
+                      const isThisCorrectAnswer = soal.jawabanBenar === letter
+
+                      let btnClass = 'opsi-item-btn'
+                      if (isThisCorrectAnswer) {
+                        btnClass += ' is-correct-answer'
+                      } else if (isThisSelected && !isCorrect) {
+                        btnClass += ' is-wrong-selected'
+                      } else {
+                        btnClass += ' is-dimmed'
+                      }
+
+                      return (
+                        <button
+                          key={letter}
+                          type="button"
+                          className={btnClass}
+                          disabled
+                        >
+                          <div className="opsi-letter-box">{letter}</div>
+                          <div className="opsi-content-text">
+                            {formatChemicalText(opsiTeks)}
+                          </div>
+                          {isThisCorrectAnswer && (
+                            <CheckCircle2 size={18} className="opsi-status-icon text-emerald" />
+                          )}
+                          {isThisSelected && !isThisCorrectAnswer && (
+                            <XCircle size={18} className="opsi-status-icon text-red" />
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {/* Pembahasan Ilmiah Detail */}
+                  <div className="pembahasan-box">
+                    <div className="pembahasan-header">
+                      <BookOpen size={16} />
+                      <span>Pembahasan Ilmiah:</span>
+                    </div>
+                    <div className="pembahasan-answer-key">
+                      Kunci Jawaban: <strong>Opsi {soal.jawabanBenar}</strong>
+                    </div>
+                    <p className="pembahasan-text">
+                      {formatChemicalText(soal.pembahasan)}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="kuis-footer-actions">
+            <div className="completed-action-box">
+              <button
+                type="button"
+                className="btn-history-kuis-bottom"
+                onClick={() => setShowHistoryModal(true)}
+              >
+                <History size={16} />
+                <span>Lihat Riwayat Skor ({quizHistory.length})</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-reset-kuis-bottom"
+                onClick={handleResetQuiz}
+              >
+                <RotateCcw size={16} />
+                <span>Ulangi Kuis</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Modal Riwayat Skor Percobaan Kuis Siswa (Temuan 03-04) */}
       {showHistoryModal && (

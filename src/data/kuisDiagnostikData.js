@@ -25,6 +25,7 @@ export const kuisDiagnostik5Soal = [
       { key: 'E', text: 'Jumlah mol partikel zat pereaksi harus sama persis dengan jumlah mol zat produk yang dihasilkan.' }
     ],
     kunci: 'B',
+    jawabanBenar: 'B',
     kunciIndex: 1,
     miskonsepsi: 'Siswa sering menganggap bahwa setiap tumbukan yang keras pasti menghasilkan reaksi kimia.',
     pembahasan:
@@ -44,6 +45,7 @@ export const kuisDiagnostik5Soal = [
       { key: 'E', text: 'Bentuk serbuk menghasilkan kalor reaksi yang jauh lebih tinggi daripada kepingan besar.' }
     ],
     kunci: 'C',
+    jawabanBenar: 'C',
     kunciIndex: 2,
     miskonsepsi: 'Miskonsepsi umum: mengira membagi zat menjadi serbuk akan menurunkan energi aktivasi (Ea) atau mengubah energi kinetik.',
     pembahasan:
@@ -63,6 +65,7 @@ export const kuisDiagnostik5Soal = [
       { key: 'E', text: 'Pita magnesium larut lebih cepat karena asam pekat merusak struktur inti atom magnesium.' }
     ],
     kunci: 'A',
+    jawabanBenar: 'A',
     kunciIndex: 0,
     miskonsepsi: 'Miskonsepsi umum: mengira kenaikan konsentrasi mempercepat gerak partikel (kecepatan partikel ditentukan oleh suhu, bukan konsentrasi).',
     pembahasan:
@@ -82,6 +85,7 @@ export const kuisDiagnostik5Soal = [
       { key: 'E', text: 'Kenaikan suhu menghilangkan gaya tolak elektrostatik antarawan elektron partikel saat bertumbukan.' }
     ],
     kunci: 'B',
+    jawabanBenar: 'B',
     kunciIndex: 1,
     miskonsepsi: 'Miskonsepsi terpopuler: mengira kenaikan suhu menurunkan energi aktivasi (Ea). Nilai Ea reaksi adalah konstan tanpa katalis!',
     pembahasan:
@@ -101,11 +105,57 @@ export const kuisDiagnostik5Soal = [
       { key: 'E', text: 'Mengubah nilai entalpi reaksi (ΔH) sehingga posisi kesetimbangan bergeser ke arah produk.' }
     ],
     kunci: 'C',
+    jawabanBenar: 'C',
     kunciIndex: 2,
     miskonsepsi: 'Miskonsepsi umum: mengira katalis bekerja dengan cara menambah panas, menambah energi kinetik, atau habis bereaksi.',
     pembahasan:
       'Katalis mempercepat reaksi dengan cara menyediakan jalur atau mekanisme reaksi alternatif (sering kali membentuk senyawa perantara/kompleks teraktivasi baru) yang memiliki energi aktivasi (Ea) lebih rendah daripada jalur reaksi tanpa katalis. Dengan rintangan energi yang lebih rendah pada suhu yang sama, persentase partikel yang mampu bertumbukan efektif menjadi jauh lebih banyak. Katalis tidak terkonsumsi permanen, tidak mengubah energi kinetik, dan tidak mengubah entalpi reaksi (ΔH).'
   }
 ]
+
+export function getDiagnosticCategory(score) {
+  if (score === 100) {
+    return {
+      label: 'Pemahaman Sangat Baik',
+      badge: 'Pemahaman Sangat Baik',
+      description: 'Selamat! Anda menguasai seluruh konsep dasar tumbukan dan faktor laju reaksi tanpa miskonsepsi.',
+      tone: 'excellent',
+      color: '#059669',
+      bgColor: '#ecfdf5',
+      borderColor: '#a7f3d0'
+    }
+  }
+  if (score >= 80) {
+    return {
+      label: 'Pemahaman Baik',
+      badge: 'Pemahaman Baik',
+      description: 'Pemahaman Anda sudah kuat. Tinjau kembali satu konsep yang masih keliru pada ulasan di bawah.',
+      tone: 'good',
+      color: '#059669',
+      bgColor: '#ecfdf5',
+      borderColor: '#a7f3d0'
+    }
+  }
+  if (score >= 60) {
+    return {
+      label: 'Cukup Baik — Perlu Penguatan',
+      badge: 'Pemahaman Cukup / Moderat',
+      description: 'Sebagian konsep dasar sudah dipahami, namun masih ada miskonsepsi yang perlu diperkuat.',
+      tone: 'moderate',
+      color: '#d97706',
+      bgColor: '#fffbeb',
+      borderColor: '#fde68a'
+    }
+  }
+  return {
+    label: 'Perlu Penguatan Konsep',
+    badge: 'Perlu Penguatan Konsep',
+    description: 'Disarankan mempelajari ulang Modul POE (tumbukan, luas permukaan, konsentrasi, suhu, dan katalis) lalu ulangi kuis.',
+    tone: 'needs-work',
+    color: '#e11d48',
+    bgColor: '#fff1f2',
+    borderColor: '#fecdd3'
+  }
+}
 
 export default kuisDiagnostik5Soal

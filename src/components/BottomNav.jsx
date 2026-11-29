@@ -2,10 +2,10 @@ import React from 'react'
 import {
   Home,
   BookOpen,
+  ClipboardCheck,
   HelpCircle,
   GraduationCap,
   Bookmark,
-  ClipboardCheck,
   Lock
 } from 'lucide-react'
 
@@ -25,6 +25,11 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false, 
       id: 'modul',
       label: 'Modul',
       icon: BookOpen
+    },
+    {
+      id: 'diagnostik',
+      label: 'Diagnostik',
+      icon: ClipboardCheck
     },
     {
       id: 'kuis',

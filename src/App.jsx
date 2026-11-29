@@ -662,6 +662,10 @@ export default function App() {
               />
             </div>
           )
+        ) : activeView === 'diagnostik' ? (
+          <div className="isolated-page-view kuis-page-view">
+            <KuisDiagnostik onBack={() => handleNavigate('dashboard')} />
+          </div>
         ) : activeView === 'kuis' ? (
           <div className="isolated-page-view kuis-page-view">
             <KuisLajuReaksi

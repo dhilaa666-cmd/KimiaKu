@@ -146,7 +146,8 @@ export default function KuisDiagnostik({
     // Hitung skor (5 soal, tiap soal 20 poin)
     let correctCount = 0
     soalList.forEach((s) => {
-      if (answers[s.id] === s.kunci) {
+      const correctKey = s.kunci || s.jawabanBenar
+      if (answers[s.id] === correctKey) {
         correctCount++
       }
     })
@@ -205,7 +206,6 @@ export default function KuisDiagnostik({
         const accKey = resolveAccountKey(currentUser?.uid)
         const key = `kimiaku-diagnostik-data-${accKey}`
         localStorage.removeItem(key)
-        // Catatan: kita tidak menghapus `kimiaku-diagnostik-completed-${accKey}` agar prasyarat modul tidak terkunci kembali
       } catch (e) {
         console.warn(e)
       }
@@ -383,8 +383,18 @@ export default function KuisDiagnostik({
       <div className="space-y-6">
         {soalList.map((item, index) => {
           const userChoice = answers[item.id]
-          const isCorrect = userChoice === item.kunci
+          const correctKey = item.kunci || item.jawabanBenar
+          const isCorrect = userChoice === correctKey
           const isAnswered = Boolean(userChoice)
+
+          // Konversi opsi jika berbentuk string array atau object array
+          const renderedOptions = item.opsi.map((opt, optIdx) => {
+            if (typeof opt === 'string') {
+              const letter = String.fromCharCode(65 + optIdx)
+              return { key: letter, text: opt }
+            }
+            return opt
+          })
 
           return (
             <div
@@ -434,9 +444,9 @@ export default function KuisDiagnostik({
 
               {/* Pilihan Ganda (A, B, C, D, E) */}
               <div className="space-y-2.5 mb-4">
-                {item.opsi.map((opt) => {
+                {renderedOptions.map((opt) => {
                   const isSelected = userChoice === opt.key
-                  const isKunci = item.kunci === opt.key
+                  const isKunci = correctKey === opt.key
 
                   let optionClasses = 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                   let badgeClasses = 'bg-gray-100 text-gray-700 border-gray-300'
@@ -506,7 +516,7 @@ export default function KuisDiagnostik({
 
                   <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900 leading-relaxed">
                     <p className="mb-2">
-                      <strong className="font-bold">Kunci Jawaban: {item.kunci}</strong>. {item.pembahasan}
+                      <strong className="font-bold">Kunci Jawaban: {correctKey}</strong>. {item.pembahasan}
                     </p>
                     {item.miskonsepsi && (
                       <p className="text-xs text-amber-800/90 font-medium pt-2 border-t border-amber-200/60">
