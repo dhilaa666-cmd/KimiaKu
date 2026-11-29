@@ -15,6 +15,7 @@ import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
 import GoogleAuthButton from './GoogleAuthButton'
 import KalkulatorWidget from './KalkulatorWidget'
+import AiTutorWidget from './AiTutorWidget'
 import { checkIsTeacher } from '../lib/authConfig'
 
 export default function ResponsiveLayout({
@@ -352,6 +353,9 @@ export default function ResponsiveLayout({
         onToggle={toggleCalculator}
         onClose={() => (onToggleCalculator ? onToggleCalculator() : setLocalCalculatorOpen(false))}
       />
+
+      {/* Widget Asisten Belajar TanyaKimia AI */}
+      <AiTutorWidget />
     </div>
   )
 }
