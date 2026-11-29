@@ -9,7 +9,8 @@ import {
   Circle,
   BookOpen,
   ChevronRight,
-  HelpCircle
+  HelpCircle,
+  Lock
 } from 'lucide-react'
 import { MODULES_DATA } from '../data/modulesData'
 
@@ -18,8 +19,35 @@ export default function TopicCards({
   onToggleTopicProgress,
   onOpenModule,
   quizScores = {},
-  poeRecords = []
+  poeRecords = [],
+  progression = {
+    diagnostikDone: false,
+    modul1Done: false,
+    modul2Done: false,
+    modul3Done: false,
+    evaluasiDone: false
+  },
+  onLockedClick
 }) {
+  const isModuleLocked = (moduleId) => {
+    if (moduleId === 'faktor-laju') {
+      return !progression.diagnostikDone
+    }
+    if (moduleId === 'teori-tumbukan') {
+      return !progression.modul1Done
+    }
+    if (moduleId === 'makroskopis-fenomena') {
+      return !progression.modul2Done
+    }
+    return false
+  }
+
+  const getLockNotice = (moduleId) => {
+    if (moduleId === 'faktor-laju') return 'Selesaikan Kuis Diagnostik terlebih dahulu'
+    if (moduleId === 'teori-tumbukan') return 'Selesaikan Modul POE 1 terlebih dahulu'
+    if (moduleId === 'makroskopis-fenomena') return 'Selesaikan Modul POE 2 terlebih dahulu'
+    return 'Langkah masih terkunci'
+  }
   const getTopicIcon = (id) => {
     switch (id) {
       case 'faktor-laju':
@@ -107,36 +135,56 @@ export default function TopicCards({
           const isCompleted = completedTopics.includes(module.id)
           const quizScore = quizScores[module.id]
           const isPoeDone = poeRecords.includes(module.id)
+          const locked = isModuleLocked(module.id)
+
+          const handleCardAction = (tab) => {
+            if (locked) {
+              if (onLockedClick) {
+                onLockedClick(module.id, module.title)
+              } else {
+                alert(`Modul Terkunci: ${getLockNotice(module.id)}`)
+              }
+              return
+            }
+            onOpenModule(module.id, tab)
+          }
 
           return (
             <article
               key={module.id}
-              className={`topic-card card-${module.accentColor} ${isCompleted ? 'is-completed' : ''}`}
+              className={`topic-card card-${module.accentColor} ${isCompleted ? 'is-completed' : ''} ${locked ? 'is-locked-module' : ''}`}
             >
               <div className="card-top">
                 <div className="card-badge-row">
                   <span className={`category-tag ${module.accentColor}`}>
                     {module.badge} • {module.category}
                   </span>
-                  <button
-                    type="button"
-                    className={`status-toggle-btn ${isCompleted ? 'completed' : 'pending'}`}
-                    onClick={() => onToggleTopicProgress(module.id)}
-                    title={isCompleted ? 'Klik untuk tandai belum selesai' : 'Klik untuk tandai selesai'}
-                    aria-label={`Status modul ${module.title}`}
-                  >
-                    {isCompleted ? (
-                      <>
-                        <CheckCircle2 size={16} className="status-icon completed" />
-                        <span>Selesai</span>
-                      </>
-                    ) : (
-                      <>
-                        <Circle size={16} className="status-icon pending" />
-                        <span>Belum Selesai</span>
-                      </>
-                    )}
-                  </button>
+                  {locked ? (
+                    <span className="module-locked-pill">
+                      <Lock size={12} />
+                      <span>Terkunci</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`status-toggle-btn ${isCompleted ? 'completed' : 'pending'}`}
+                      onClick={() => onToggleTopicProgress(module.id)}
+                      title={isCompleted ? 'Klik untuk tandai belum selesai' : 'Klik untuk tandai selesai'}
+                      aria-label={`Status modul ${module.title}`}
+                    >
+                      {isCompleted ? (
+                        <>
+                          <CheckCircle2 size={16} className="status-icon completed" />
+                          <span>Selesai</span>
+                        </>
+                      ) : (
+                        <>
+                          <Circle size={16} className="status-icon pending" />
+                          <span>Belum Selesai</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
 
                 <div className="card-title-row">
@@ -181,7 +229,7 @@ export default function TopicCards({
                   <button
                     type="button"
                     className="badge-chip quiz-done clickable"
-                    onClick={() => onOpenModule(module.id, 'kuis')}
+                    onClick={() => handleCardAction('kuis')}
                     title="Buka Kuis Evaluasi (Lihat Skor & Pembahasan)"
                   >
                     <CheckCircle2 size={12} />
@@ -191,7 +239,7 @@ export default function TopicCards({
                   <button
                     type="button"
                     className="badge-chip quiz-pending clickable"
-                    onClick={() => onOpenModule(module.id, 'kuis')}
+                    onClick={() => handleCardAction('kuis')}
                     title="Kerjakan Kuis Evaluasi 10 Soal"
                   >
                     <HelpCircle size={12} />
@@ -217,20 +265,20 @@ export default function TopicCards({
                   <button
                     type="button"
                     className="btn-card-quick-poe"
-                    onClick={() => onOpenModule(module.id, 'simulasi')}
+                    onClick={() => handleCardAction('simulasi')}
                     title="Buka simulasi interaktif POE"
                   >
-                    <Atom size={15} />
-                    <span>Uji POE</span>
+                    {locked ? <Lock size={13} /> : <Atom size={15} />}
+                    <span>{locked ? 'Terkunci' : 'Uji POE'}</span>
                   </button>
 
                   <button
                     type="button"
                     className={`btn-explore ${module.accentColor}`}
-                    onClick={() => onOpenModule(module.id, 'materi')}
+                    onClick={() => handleCardAction('materi')}
                   >
-                    <span>Buka Materi</span>
-                    <ChevronRight size={17} />
+                    <span>{locked ? 'Terkunci' : 'Buka Materi'}</span>
+                    {locked ? <Lock size={13} /> : <ChevronRight size={17} />}
                   </button>
                 </div>
               </div>

@@ -23,6 +23,7 @@ export default function Sidebar({
   completedTopicsCount = 0,
   totalTopicsCount = 3,
   isTeacher,
+  isModulLocked = false,
   isEvaluasiLocked = false,
   onOpenTour
 }) {
@@ -58,7 +59,8 @@ export default function Sidebar({
       id: 'modul',
       label: 'Modul POE',
       sublabel: '3 Modul Laju Reaksi',
-      icon: Layers
+      icon: Layers,
+      isLocked: isModulLocked && !verifiedTeacher
     },
     {
       id: 'kuis',

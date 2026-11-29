@@ -10763,3 +10763,538 @@ button.badge-chip.clickable:hover {
     position: static;
   }
 }
+
+/* ========================================================
+   MODERN DASHBOARD HERO & SEQUENTIAL LEARNING ROADMAP
+   ======================================================== */
+
+.hero-greeting-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: fit-content;
+}
+
+.hero-greeting-pill .greeting-wave {
+  font-size: 1rem;
+  display: inline-block;
+  animation: waveHand 2s infinite ease-in-out;
+}
+
+.hero-greeting-pill .greeting-name {
+  color: var(--text-main);
+}
+
+.hero-greeting-pill .greeting-name strong {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.hero-greeting-pill .greeting-dot {
+  color: #cbd5e1;
+}
+
+.hero-greeting-pill .greeting-sub {
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+@keyframes waveHand {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 60% { transform: rotate(14deg); }
+  40%, 80% { transform: rotate(-10deg); }
+}
+
+.hero-dynamic-cta-box {
+  margin: 10px 0 6px;
+  max-width: 540px;
+}
+
+.btn-primary-dynamic-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.32);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary-dynamic-cta::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transition: 0.5s;
+}
+
+.btn-primary-dynamic-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.42);
+}
+
+.btn-primary-dynamic-cta:hover::before {
+  left: 100%;
+}
+
+.btn-cta-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+}
+
+.btn-cta-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.btn-cta-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #bae6fd;
+}
+
+.btn-cta-label {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.btn-cta-sub {
+  font-size: 0.78rem;
+  color: #e0f2fe;
+  line-height: 1.35;
+}
+
+.btn-cta-arrow {
+  color: #ffffff;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-primary-dynamic-cta:hover .btn-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* Learning Roadmap Section */
+.learning-roadmap-section {
+  margin-top: 56px;
+  padding: 32px 28px;
+  background: #ffffff;
+  border-radius: 28px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.roadmap-header {
+  margin-bottom: 24px;
+}
+
+.roadmap-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.roadmap-icon-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #16a34a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #bbf7d0;
+}
+
+.roadmap-title {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.roadmap-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.roadmap-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 1200px) {
+  .roadmap-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .roadmap-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .learning-roadmap-section {
+    padding: 20px 16px;
+    margin-top: 36px;
+  }
+}
+
+.roadmap-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  position: relative;
+  text-align: left;
+}
+
+.roadmap-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.roadmap-card.is-completed {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.roadmap-card.is-completed:hover {
+  border-color: #4ade80;
+}
+
+.roadmap-card.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.roadmap-card.is-ready {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.roadmap-card.is-locked {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  opacity: 0.78;
+}
+
+.roadmap-card.is-locked:hover {
+  opacity: 0.95;
+  border-color: #f59e0b;
+}
+
+.roadmap-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.roadmap-step-num {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #94a3b8;
+  font-family: monospace;
+}
+
+.roadmap-card.is-completed .roadmap-step-num {
+  color: #16a34a;
+}
+
+.roadmap-card.is-active .roadmap-step-num {
+  color: #2563eb;
+}
+
+.roadmap-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.roadmap-status-pill.is-completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.roadmap-status-pill.is-active {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.roadmap-status-pill.is-ready {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.roadmap-status-pill.is-locked {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.status-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563eb;
+  animation: pulseDot 1.5s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.roadmap-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.roadmap-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.roadmap-icon-wrap.teal {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.roadmap-icon-wrap.emerald {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.roadmap-icon-wrap.amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.roadmap-icon-wrap.indigo {
+  background: #e0e7ff;
+  color: #4f46e5;
+}
+
+.roadmap-icon-wrap.coral {
+  background: #ffe4e6;
+  color: #e11d48;
+}
+
+.roadmap-card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.roadmap-card-subtitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.roadmap-card-desc {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #64748b;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.roadmap-card-footer {
+  padding-top: 10px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.roadmap-link-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #16a34a;
+}
+
+.roadmap-link-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #2563eb;
+}
+
+.roadmap-lock-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Module Sequential Finish Banner */
+.module-finish-banner {
+  margin-top: 28px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 1.5px solid #a7f3d0;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
+}
+
+@media (max-width: 768px) {
+  .module-finish-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+}
+
+.finish-banner-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.finish-banner-info h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.finish-banner-info p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #047857;
+  line-height: 1.45;
+}
+
+.btn-finish-and-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-finish-and-next:hover {
+  background: #047857;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.38);
+}
+
+/* Panel Guru Unlock All Button */
+.btn-guru-unlock-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-guru-unlock-all:hover {
+  background: #fde68a;
+  color: #78350f;
+}
+
+/* Topic Card Lock State */
+.topic-card.is-locked-module {
+  opacity: 0.85;
+  border-color: #e2e8f0;
+}
+
+.module-locked-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+}

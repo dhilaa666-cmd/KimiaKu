@@ -7,7 +7,7 @@ import SearchBar from './components/SearchBar'
 import FeaturesSection from './components/FeaturesSection'
 import KuisLajuReaksi from './components/KuisLajuReaksi'
 import KuisDiagnostik from './components/KuisDiagnostik'
-import LockedEvaluasiModal from './components/LockedEvaluasiModal'
+import SequentialLockModal from './components/SequentialLockModal'
 import PanelGuru from './components/PanelGuru'
 import ReferensiSection from './components/ReferensiSection'
 import LoginPage from './components/LoginPage'
@@ -22,6 +22,70 @@ import './App.css'
 const STORAGE_PROGRESS_KEY = 'kimiaku-progres'
 const STORAGE_QUIZ_KEY = 'kimiaku-kuis'
 const STORAGE_POE_KEY = 'kimiaku-poe'
+const STORAGE_PROGRESSION_PREFIX = 'kimiaku-progression-'
+
+/**
+ * Membaca progres tahapan berantai (Sequential Unlocking) per akun
+ */
+function getInitialProgression(accId = 'guest') {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      return {
+        diagnostikDone: Boolean(parsed.diagnostikDone),
+        modul1Done: Boolean(parsed.modul1Done),
+        modul2Done: Boolean(parsed.modul2Done),
+        modul3Done: Boolean(parsed.modul3Done),
+        evaluasiDone: Boolean(parsed.evaluasiDone)
+      }
+    }
+  } catch (e) {
+    console.warn('Gagal membaca progression dari localStorage:', e)
+  }
+
+  // Fallback sinkronisasi dari riwayat tersimpan sebelumnya
+  let diagDone = false
+  try {
+    const diagFlag = localStorage.getItem(`kimiaku-diagnostik-completed-${accId}`)
+    const diagData = localStorage.getItem(`kimiaku-diagnostik-data-${accId}`)
+    diagDone = diagFlag === 'true' || Boolean(diagData && JSON.parse(diagData)?.isSubmitted)
+  } catch {}
+
+  let mod1Done = false
+  let mod2Done = false
+  let mod3Done = false
+  try {
+    const topicsRaw =
+      localStorage.getItem(`${STORAGE_PROGRESS_KEY}-${accId}`) ||
+      (accId === 'guest' ? localStorage.getItem(STORAGE_PROGRESS_KEY) : null)
+    if (topicsRaw) {
+      const topics = JSON.parse(topicsRaw)
+      mod1Done = topics.includes('faktor-laju')
+      mod2Done = topics.includes('teori-tumbukan')
+      mod3Done = topics.includes('makroskopis-fenomena')
+    }
+  } catch {}
+
+  let evalDone = false
+  try {
+    const quizRaw =
+      localStorage.getItem(`${STORAGE_QUIZ_KEY}-${accId}`) ||
+      (accId === 'guest' ? localStorage.getItem(STORAGE_QUIZ_KEY) : null)
+    if (quizRaw) {
+      const scores = JSON.parse(quizRaw)
+      evalDone = typeof scores['faktor-laju'] === 'number' && scores['faktor-laju'] > 0
+    }
+  } catch {}
+
+  return {
+    diagnostikDone: diagDone,
+    modul1Done: mod1Done,
+    modul2Done: mod2Done,
+    modul3Done: mod3Done,
+    evaluasiDone: evalDone
+  }
+}
 
 /**
  * Membaca rute aktif dari URL Hash (#/...) atau sessionStorage (Temuan 03-11)
@@ -165,32 +229,11 @@ export default function App() {
     }
   })
 
-  // State Penguncian Kuis Evaluasi (Sistem Bertahap)
-  // Prasyarat 1: Sudah submit Kuis Diagnostik
-  // Prasyarat 2: Sudah membuka/mengakses Modul POE
-  const [hasCompletedDiagnostik, setHasCompletedDiagnostik] = useState(() => {
-    try {
-      const accKey = currentUser?.uid || (isGuest ? 'guest' : 'guest')
-      const flag = localStorage.getItem(`kimiaku-diagnostik-completed-${accKey}`)
-      if (flag === 'true') return true
-      const data = localStorage.getItem(`kimiaku-diagnostik-data-${accKey}`)
-      return Boolean(data && JSON.parse(data)?.isSubmitted)
-    } catch {
-      return false
-    }
-  })
-
-  const [hasAccessedPoe, setHasAccessedPoe] = useState(() => {
-    try {
-      const accKey = currentUser?.uid || (isGuest ? 'guest' : 'guest')
-      return localStorage.getItem(`kimiaku-poe-accessed-${accKey}`) === 'true'
-    } catch {
-      return false
-    }
-  })
-
+  // State Penguncian Berantai (Strict Sequential Gating)
+  const [progression, setProgression] = useState(() => getInitialProgression('guest'))
   const [isDemoUnlocked, setIsDemoUnlocked] = useState(false)
-  const [isLockedModalOpen, setIsLockedModalOpen] = useState(false)
+  const [isSequentialLockModalOpen, setIsSequentialLockModalOpen] = useState(false)
+  const [lockedTargetStep, setLockedTargetStep] = useState(null)
 
   const isTeacher = checkIsTeacher(currentUser)
   const activeView = (currentView === 'guru' && !isTeacher) ? 'dashboard' : currentView
@@ -284,24 +327,8 @@ export default function App() {
 
     setLoadedAccount(accId)
 
-    // Muat status diagnostik & akses modul per akun
-    try {
-      const diagFlag = localStorage.getItem(`kimiaku-diagnostik-completed-${accId}`)
-      if (diagFlag === 'true') {
-        setHasCompletedDiagnostik(true)
-      } else {
-        const diagData = localStorage.getItem(`kimiaku-diagnostik-data-${accId}`)
-        setHasCompletedDiagnostik(Boolean(diagData && JSON.parse(diagData)?.isSubmitted))
-      }
-    } catch {
-      setHasCompletedDiagnostik(false)
-    }
-
-    try {
-      setHasAccessedPoe(localStorage.getItem(`kimiaku-poe-accessed-${accId}`) === 'true')
-    } catch {
-      setHasAccessedPoe(false)
-    }
+    // Muat progres penguncian berantai akun ini
+    setProgression(getInitialProgression(accId))
   }, [currentUser?.uid, isGuest])
 
   useEffect(() => {
@@ -348,6 +375,20 @@ export default function App() {
       console.warn('Gagal menyimpan data POE ke localStorage:', e)
     }
   }, [poeRecords, loadedAccount])
+
+  useEffect(() => {
+    const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+    if (loadedAccount !== accId) return
+
+    try {
+      localStorage.setItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`, JSON.stringify(progression))
+      if (accId === 'guest') {
+        localStorage.setItem(`${STORAGE_PROGRESSION_PREFIX}guest`, JSON.stringify(progression))
+      }
+    } catch (e) {
+      console.warn('Gagal menyimpan progres penguncian ke localStorage:', e)
+    }
+  }, [progression, loadedAccount])
 
   // Temuan 03-11: Sinkronisasi URL hash dan sessionStorage saat state rute berubah
   useEffect(() => {
@@ -401,15 +442,27 @@ export default function App() {
       setCompletedTopics([])
       setQuizScores({})
       setPoeRecords([])
+      setProgression({
+        diagnostikDone: false,
+        modul1Done: false,
+        modul2Done: false,
+        modul3Done: false,
+        evaluasiDone: false
+      })
+      setIsDemoUnlocked(false)
       resetQuizStore(accId)
       try {
         localStorage.removeItem(`${STORAGE_PROGRESS_KEY}-${accId}`)
         localStorage.removeItem(`${STORAGE_QUIZ_KEY}-${accId}`)
         localStorage.removeItem(`${STORAGE_POE_KEY}-${accId}`)
+        localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`)
+        localStorage.removeItem(`kimiaku-diagnostik-completed-${accId}`)
+        localStorage.removeItem(`kimiaku-diagnostik-data-${accId}`)
         if (accId === 'guest') {
           localStorage.removeItem(STORAGE_PROGRESS_KEY)
           localStorage.removeItem(STORAGE_QUIZ_KEY)
           localStorage.removeItem(STORAGE_POE_KEY)
+          localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}guest`)
         }
       } catch (e) {
         console.warn('Gagal membersihkan data:', e)
@@ -417,8 +470,249 @@ export default function App() {
     }
   }
 
-  // Evaluasi terkunci jika bukan Guru, belum demo unlock, dan belum memenuhi 2 syarat
-  const isEvaluasiLocked = !isTeacher && !isDemoUnlocked && (!hasCompletedDiagnostik || !hasAccessedPoe)
+  const isModulLocked = !isTeacher && !isDemoUnlocked && !progression.diagnostikDone
+  const isEvaluasiLocked =
+    !isTeacher &&
+    !isDemoUnlocked &&
+    (!progression.diagnostikDone || !progression.modul1Done || !progression.modul2Done || !progression.modul3Done)
+
+  // Pengecekan Akses Penguncian Berantai (Strict Sequential Gating)
+  const checkStepAccess = (stepId) => {
+    if (isTeacher || isDemoUnlocked) {
+      return { allowed: true }
+    }
+
+    if (['dashboard', 'home', 'diagnostik', 'referensi', 'profil'].includes(stepId)) {
+      return { allowed: true }
+    }
+
+    // Jika klik 'modul' secara umum (daftar modul POE)
+    if (stepId === 'modul') {
+      if (!progression.diagnostikDone) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-1',
+            title: 'Modul POE 1: Faktor Laju Reaksi',
+            requiredStepName: 'Kuis Diagnostik',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleNavigate('diagnostik')
+            }
+          }
+        }
+      }
+      return { allowed: true }
+    }
+
+    // Modul POE 1 (Faktor Laju)
+    if (stepId === 'faktor-laju' || stepId === 'modul-1') {
+      if (!progression.diagnostikDone) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-1',
+            title: 'Modul POE 1: Faktor Laju Reaksi',
+            requiredStepName: 'Kuis Diagnostik',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleNavigate('diagnostik')
+            }
+          }
+        }
+      }
+      return { allowed: true }
+    }
+
+    // Modul POE 2 (Teori Tumbukan)
+    if (stepId === 'teori-tumbukan' || stepId === 'modul-2') {
+      if (!progression.diagnostikDone) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-2',
+            title: 'Modul POE 2: Teori Tumbukan',
+            requiredStepName: 'Kuis Diagnostik',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleNavigate('diagnostik')
+            }
+          }
+        }
+      }
+      if (!progression.modul1Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-2',
+            title: 'Modul POE 2: Teori Tumbukan',
+            requiredStepName: 'Modul POE 1: Faktor Laju Reaksi',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('faktor-laju')
+            }
+          }
+        }
+      }
+      return { allowed: true }
+    }
+
+    // Modul POE 3 (Fenomena Makroskopis)
+    if (stepId === 'makroskopis-fenomena' || stepId === 'modul-3') {
+      if (!progression.diagnostikDone) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-3',
+            title: 'Modul POE 3: Fenomena Makroskopis',
+            requiredStepName: 'Kuis Diagnostik',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleNavigate('diagnostik')
+            }
+          }
+        }
+      }
+      if (!progression.modul1Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-3',
+            title: 'Modul POE 3: Fenomena Makroskopis',
+            requiredStepName: 'Modul POE 1: Faktor Laju Reaksi',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('faktor-laju')
+            }
+          }
+        }
+      }
+      if (!progression.modul2Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'modul-3',
+            title: 'Modul POE 3: Fenomena Makroskopis',
+            requiredStepName: 'Modul POE 2: Teori Tumbukan',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('teori-tumbukan')
+            }
+          }
+        }
+      }
+      return { allowed: true }
+    }
+
+    // Kuis Evaluasi
+    if (stepId === 'kuis' || stepId === 'evaluasi') {
+      if (!progression.diagnostikDone) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'kuis',
+            title: 'Kuis Evaluasi Akhir',
+            requiredStepName: 'Kuis Diagnostik',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleNavigate('diagnostik')
+            }
+          }
+        }
+      }
+      if (!progression.modul1Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'kuis',
+            title: 'Kuis Evaluasi Akhir',
+            requiredStepName: 'Modul POE 1: Faktor Laju Reaksi',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('faktor-laju')
+            }
+          }
+        }
+      }
+      if (!progression.modul2Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'kuis',
+            title: 'Kuis Evaluasi Akhir',
+            requiredStepName: 'Modul POE 2: Teori Tumbukan',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('teori-tumbukan')
+            }
+          }
+        }
+      }
+      if (!progression.modul3Done) {
+        return {
+          allowed: false,
+          targetStep: {
+            id: 'kuis',
+            title: 'Kuis Evaluasi Akhir',
+            requiredStepName: 'Modul POE 3: Fenomena Makroskopis',
+            requiredStepAction: () => {
+              setIsSequentialLockModalOpen(false)
+              handleOpenModule('makroskopis-fenomena')
+            }
+          }
+        }
+      }
+      return { allowed: true }
+    }
+
+    return { allowed: true }
+  }
+
+  const handleOpenStep = (stepId) => {
+    const access = checkStepAccess(stepId)
+    if (!access.allowed) {
+      setLockedTargetStep(access.targetStep)
+      setIsSequentialLockModalOpen(true)
+      return
+    }
+
+    if (stepId === 'diagnostik') {
+      handleNavigate('diagnostik')
+    } else if (stepId === 'faktor-laju' || stepId === 'teori-tumbukan' || stepId === 'makroskopis-fenomena') {
+      handleOpenModule(stepId)
+    } else if (stepId === 'kuis') {
+      handleNavigate('kuis')
+    } else {
+      handleNavigate(stepId)
+    }
+  }
+
+  const handleFinishModuleAndNext = (moduleId) => {
+    if (!completedTopics.includes(moduleId)) {
+      setCompletedTopics((prev) => [...prev, moduleId])
+    }
+    if (!poeRecords.includes(moduleId)) {
+      setPoeRecords((prev) => [...prev, moduleId])
+    }
+
+    if (moduleId === 'faktor-laju') {
+      setProgression((prev) => ({ ...prev, modul1Done: true }))
+      handleOpenModule('teori-tumbukan', 'materi')
+    } else if (moduleId === 'teori-tumbukan') {
+      setProgression((prev) => ({ ...prev, modul2Done: true }))
+      handleOpenModule('makroskopis-fenomena', 'materi')
+    } else if (moduleId === 'makroskopis-fenomena') {
+      setProgression((prev) => ({ ...prev, modul3Done: true }))
+      handleNavigate('kuis')
+    }
+  }
+
+  const getNextModuleName = (moduleId) => {
+    if (moduleId === 'faktor-laju') return 'Modul POE 2 (Teori Tumbukan)'
+    if (moduleId === 'teori-tumbukan') return 'Modul POE 3 (Makroskopis & Fenomena)'
+    if (moduleId === 'makroskopis-fenomena') return 'Kuis Evaluasi Akhir'
+    return null
+  }
 
   const handleNavigate = (viewId) => {
     const target = viewId === 'home' ? 'dashboard' : viewId
@@ -433,23 +727,12 @@ export default function App() {
       }
     }
 
-    // Pengecekan Penguncian Bertahap pada Kuis Evaluasi
-    if (target === 'kuis' || target === 'evaluasi') {
-      if (isEvaluasiLocked) {
-        setIsLockedModalOpen(true)
-        return
-      }
-    }
-
-    // Catat jika siswa membuka Modul POE (Syarat 2 Terpenuhi)
-    if (target === 'modul') {
-      const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
-      setHasAccessedPoe(true)
-      try {
-        localStorage.setItem(`kimiaku-poe-accessed-${accId}`, 'true')
-      } catch (e) {
-        console.warn(e)
-      }
+    // Pengecekan Penguncian Berantai
+    const access = checkStepAccess(target)
+    if (!access.allowed) {
+      setLockedTargetStep(access.targetStep)
+      setIsSequentialLockModalOpen(true)
+      return
     }
 
     setCurrentView(target)
@@ -475,13 +758,12 @@ export default function App() {
       return
     }
 
-    // Membuka modul juga mencentang syarat akses Modul POE
-    const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
-    setHasAccessedPoe(true)
-    try {
-      localStorage.setItem(`kimiaku-poe-accessed-${accId}`, 'true')
-    } catch (e) {
-      console.warn(e)
+    // Pengecekan Penguncian Berantai pada Modul Tertentu
+    const access = checkStepAccess(moduleId)
+    if (!access.allowed) {
+      setLockedTargetStep(access.targetStep)
+      setIsSequentialLockModalOpen(true)
+      return
     }
 
     setCurrentView('modul')
@@ -572,6 +854,7 @@ export default function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenTour={() => setIsOnboardingOpen(true)}
         isTeacher={isTeacher}
+        isModulLocked={isModulLocked}
         isEvaluasiLocked={isEvaluasiLocked}
       >
         {/* Temuan 03-01: Indikator Status Konfigurasi Firebase yang Ramah & Edukatif */}
@@ -615,10 +898,10 @@ export default function App() {
             <KuisDiagnostik
               onBack={() => handleNavigate('dashboard')}
               onCompleteScore={(score) => {
-                setHasCompletedDiagnostik(true)
+                setProgression((prev) => ({ ...prev, diagnostikDone: true }))
                 handleSaveQuizScore('diagnostik', score)
               }}
-              onNavigateModul={() => handleNavigate('modul')}
+              onNavigateModul={() => handleOpenModule('faktor-laju')}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -642,6 +925,8 @@ export default function App() {
               onCompletePoe={handleCompletePoe}
               isPoeCompleted={poeRecords.includes(activeModule.id)}
               onOpenKuis={handleOpenKuis}
+              onFinishModuleAndNext={handleFinishModuleAndNext}
+              nextModuleName={getNextModuleName(activeModule.id)}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -660,18 +945,25 @@ export default function App() {
                 onOpenModule={handleOpenModule}
                 quizScores={quizScores}
                 poeRecords={poeRecords}
+                progression={progression}
+                onLockedClick={(module) => {
+                  const access = checkStepAccess(module.id)
+                  if (!access.allowed) {
+                    setLockedTargetStep(access.targetStep)
+                    setIsSequentialLockModalOpen(true)
+                  }
+                }}
               />
             </div>
           )
-        ) : activeView === 'diagnostik' ? (
-          <div className="isolated-page-view kuis-page-view">
-            <KuisDiagnostik onBack={() => handleNavigate('dashboard')} />
-          </div>
         ) : activeView === 'kuis' ? (
           <div className="isolated-page-view kuis-page-view">
             <KuisLajuReaksi
               onBack={() => handleNavigate('dashboard')}
-              onCompleteScore={(score) => handleSaveQuizScore('faktor-laju', score)}
+              onCompleteScore={(score) => {
+                setProgression((prev) => ({ ...prev, evaluasiDone: true }))
+                handleSaveQuizScore('faktor-laju', score)
+              }}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -683,6 +975,17 @@ export default function App() {
                 onBackToDashboard={() => handleNavigate('dashboard')}
                 currentUser={currentUser}
                 isGuest={isGuest}
+                onUnlockAllModules={() => {
+                  setIsDemoUnlocked(true)
+                  setProgression({
+                    diagnostikDone: true,
+                    modul1Done: true,
+                    modul2Done: true,
+                    modul3Done: true,
+                    evaluasiDone: true
+                  })
+                }}
+                isTeacherUnlocked={isDemoUnlocked}
               />
             </div>
           ) : (
@@ -712,12 +1015,8 @@ export default function App() {
         ) : (
           <div className="isolated-page-view dashboard-page-view">
             <HeroSection
-              onStartLearning={handleStartLearning}
-              onExplorePoe={() => handleOpenModule('faktor-laju', 'simulasi')}
-              onOpenKuis={handleOpenKuis}
-              onOpenDiagnostik={handleOpenDiagnostik}
-              isEvaluasiLocked={isEvaluasiLocked}
-              hasCompletedDiagnostik={hasCompletedDiagnostik}
+              progression={progression}
+              onOpenStep={handleOpenStep}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -754,26 +1053,25 @@ export default function App() {
         onClose={handleCloseOnboarding}
       />
 
-      {/* Modal Notifikasi Prasyarat Kuis Evaluasi (Terkunci) */}
-      <LockedEvaluasiModal
-        isOpen={isLockedModalOpen}
-        onClose={() => setIsLockedModalOpen(false)}
-        hasCompletedDiagnostik={hasCompletedDiagnostik}
-        hasAccessedPoe={hasAccessedPoe}
-        onGoToDiagnostik={() => {
-          setIsLockedModalOpen(false)
-          handleNavigate('diagnostik')
-        }}
-        onGoToPoe={() => {
-          setIsLockedModalOpen(false)
-          handleNavigate('modul')
-        }}
+      {/* Modal Penguncian Berantai (Sequential Lock Modal) */}
+      <SequentialLockModal
+        isOpen={isSequentialLockModalOpen}
+        onClose={() => setIsSequentialLockModalOpen(false)}
+        targetStep={lockedTargetStep}
+        progression={progression}
         onUnlockDemo={() => {
           setIsDemoUnlocked(true)
-          setIsLockedModalOpen(false)
-          setCurrentView('kuis')
-          setActiveModuleId(null)
-          window.scrollTo({ top: 0, behavior: 'instant' })
+          setIsSequentialLockModalOpen(false)
+          setProgression({
+            diagnostikDone: true,
+            modul1Done: true,
+            modul2Done: true,
+            modul3Done: true,
+            evaluasiDone: true
+          })
+          if (lockedTargetStep?.id) {
+            handleOpenStep(lockedTargetStep.id)
+          }
         }}
       />
     </>

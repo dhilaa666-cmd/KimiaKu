@@ -9,7 +9,7 @@ import {
   Lock
 } from 'lucide-react'
 
-export default function BottomNav({ currentView, onNavigate, isTeacher = false, isEvaluasiLocked = false }) {
+export default function BottomNav({ currentView, onNavigate, isTeacher = false, isModulLocked = false, isEvaluasiLocked = false }) {
   const allNavItems = [
     {
       id: 'dashboard',
@@ -24,12 +24,8 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false, 
     {
       id: 'modul',
       label: 'Modul',
-      icon: BookOpen
-    },
-    {
-      id: 'diagnostik',
-      label: 'Diagnostik',
-      icon: ClipboardCheck
+      icon: BookOpen,
+      isLocked: isModulLocked && !isTeacher
     },
     {
       id: 'kuis',

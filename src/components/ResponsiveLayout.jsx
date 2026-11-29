@@ -29,6 +29,7 @@ export default function ResponsiveLayout({
   onOpenSearch,
   onOpenTour,
   isTeacher,
+  isModulLocked = false,
   isEvaluasiLocked = false
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
@@ -65,6 +66,7 @@ export default function ResponsiveLayout({
         completedTopicsCount={completedTopicsCount}
         totalTopicsCount={totalTopicsCount}
         isTeacher={verifiedTeacher}
+        isModulLocked={isModulLocked}
         isEvaluasiLocked={isEvaluasiLocked}
         onOpenTour={onOpenTour}
       />
@@ -239,6 +241,7 @@ export default function ResponsiveLayout({
         currentView={currentView}
         onNavigate={handleNavClick}
         isTeacher={verifiedTeacher}
+        isModulLocked={isModulLocked}
         isEvaluasiLocked={isEvaluasiLocked}
       />
 

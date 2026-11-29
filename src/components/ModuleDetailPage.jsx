@@ -30,6 +30,8 @@ export default function ModuleDetailPage({
   onCompletePoe,
   isPoeCompleted = false,
   onOpenKuis,
+  onFinishModuleAndNext,
+  nextModuleName = null,
   currentUser,
   isGuest
 }) {
@@ -435,6 +437,42 @@ export default function ModuleDetailPage({
                 currentUser={currentUser}
                 isGuest={isGuest}
               />
+
+              {/* Tombol Selesaikan Modul & Lanjut ke Tahap Berikutnya (Strict Sequential Gating) */}
+              <div className="module-finish-banner">
+                <div className="finish-banner-info">
+                  <CheckCircle2 size={24} className="text-emerald" />
+                  <div>
+                    <h4>Selesaikan Tahapan Modul Ini</h4>
+                    <p>
+                      Pastikan Anda telah mengisi analisis pada tahap Explain dan klik tombol di bawah untuk mencatat modul ini selesai dan membuka kunci modul selanjutnya.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-finish-and-next"
+                  onClick={() => {
+                    if (onToggleComplete && !isCompleted) {
+                      onToggleComplete(module.id)
+                    }
+                    if (onCompletePoe && !isPoeCompleted) {
+                      onCompletePoe(module.id)
+                    }
+                    if (onFinishModuleAndNext) {
+                      onFinishModuleAndNext(module.id)
+                    } else if (onBack) {
+                      onBack()
+                    }
+                  }}
+                >
+                  <Sparkles size={16} />
+                  <span>
+                    {nextModuleName ? `Selesaikan Modul & Lanjut ke ${nextModuleName}` : 'Selesaikan Modul & Lanjut ke Kuis Evaluasi'}
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+              </div>
             </div>
           )
         })()}
