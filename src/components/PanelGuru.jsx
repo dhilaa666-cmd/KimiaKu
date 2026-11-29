@@ -26,25 +26,28 @@ const evalBank = Array.isArray(kuisEvaluasi10Soal) ? kuisEvaluasi10Soal : []
 
 function getQuizCategory(quiz) {
   if (!quiz) return 'evaluasi'
-  const explicit = String(
-    quiz.quizType || quiz.type || quiz.kind || quiz.activityId || quiz.moduleId || ''
-  ).toLowerCase()
-  if (explicit.includes('diag')) return 'diagnostik'
-  if (explicit.includes('eval')) return 'evaluasi'
 
-  const idStr = String(quiz.id || '').toLowerCase()
-  const titleStr = String(quiz.activity || quiz.quizTitle || quiz.title || '').toLowerCase()
-  if (idStr.includes('diag') || titleStr.includes('diagnostik')) return 'diagnostik'
-  if (idStr.includes('eval') || titleStr.includes('evaluasi')) return 'evaluasi'
-
+  // 1. Cek jumlah jawaban dulu: lebih dari 5 soal pasti Kuis Evaluasi (10 soal)
   if (quiz.answers && typeof quiz.answers === 'object') {
     const keys = Object.keys(quiz.answers)
     if (keys.length > 5) return 'evaluasi'
-    const diagIds = new Set(diagBank.map((s) => String(s.id)))
-    if (keys.length > 0 && keys.every((k) => diagIds.has(String(k)))) return 'diagnostik'
+    if (keys.some((k) => /^kuis-([6-9]|10)$/.test(String(k)))) return 'evaluasi'
   }
+  if (Number(quiz.totalQuestions) > 5) return 'evaluasi'
 
-  if (quiz.totalQuestions === 5) return 'diagnostik'
+  // 2. Baru cek label eksplisit
+  const explicit = String(
+    quiz.quizType || quiz.type || quiz.kind || quiz.activityId || quiz.moduleId || ''
+  ).toLowerCase()
+  if (explicit.includes('eval')) return 'evaluasi'
+  if (explicit.includes('diag')) return 'diagnostik'
+
+  const idStr = String(quiz.id || '').toLowerCase()
+  const titleStr = String(quiz.activity || quiz.quizTitle || quiz.title || '').toLowerCase()
+  if (idStr.includes('eval') || titleStr.includes('evaluasi')) return 'evaluasi'
+  if (idStr.includes('diag') || titleStr.includes('diagnostik')) return 'diagnostik'
+
+  if (Number(quiz.totalQuestions) === 5) return 'diagnostik'
   return 'evaluasi'
 }
 
