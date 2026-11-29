@@ -11541,3 +11541,27 @@ button.badge-chip.clickable:hover {
   box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
   background: linear-gradient(135deg, #34d399 0%, #059669 100%);
 }
+
+.module-finish-banner.is-locked {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.module-finish-banner.is-locked .finish-banner-info h4 {
+  color: #334155;
+}
+
+.module-finish-banner.is-locked .finish-banner-info p {
+  color: #64748b;
+}
+
+.btn-finish-and-next:disabled,
+.btn-finish-and-next.is-locked {
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.9;
+}

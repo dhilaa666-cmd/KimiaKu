@@ -26,6 +26,7 @@ export default function PoeInteractiveSection({
   module,
   onCompletePoe,
   onToggleComplete,
+  onExplainSubmitted,
   isCompleted = false,
   currentUser,
   isGuest,
@@ -236,7 +237,10 @@ export default function PoeInteractiveSection({
     let finalStatus = saved.syncStatus
     setSyncStatus(finalStatus)
 
-    // Tandai penyelesaian di modul agar progres bertambah
+    // Tandai penyelesaian di modul agar progres bertambah dan status modul otomatis selesai
+    if (onExplainSubmitted) {
+      onExplainSubmitted(module.id)
+    }
     if (onCompletePoe) {
       onCompletePoe(module.id)
     }

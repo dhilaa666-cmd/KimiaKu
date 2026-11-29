@@ -10,7 +10,8 @@ import {
   ChevronRight,
   FlaskConical,
   GitMerge,
-  BookMarked
+  BookMarked,
+  Lock
 } from 'lucide-react'
 import PoeInteractiveSection from './PoeInteractiveSection'
 import RealLifeVideoLab from './RealLifeVideoLab'
@@ -38,6 +39,31 @@ export default function ModuleDetailPage({
   const [activeTab, setActiveTab] = useState(initialTab) // 'materi' | 'simulasi' | 'lab-video' | 'mindmap'
   const [poeStep, setPoeStep] = useState('predict') // 'predict' | 'observe' | 'explain'
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false)
+
+  const currentUid = currentUser?.uid || 'guest'
+  const [isExplainCompleted, setIsExplainCompleted] = useState(() => {
+    const poeData = getStoredPoeData(module?.id, currentUid)
+    return Boolean(poeData?.isSubmitted) || (poeData?.explainText || '').trim().length >= 20 || isCompleted
+  })
+
+  // Sinkronisasi status penyelesaian explain saat modul, akun, atau isCompleted berubah
+  useEffect(() => {
+    const poeData = getStoredPoeData(module?.id, currentUid)
+    setIsExplainCompleted(
+      Boolean(poeData?.isSubmitted) || (poeData?.explainText || '').trim().length >= 20 || isCompleted
+    )
+  }, [module?.id, currentUid, isCompleted])
+
+  const handleExplainSubmitted = (moduleId) => {
+    setIsExplainCompleted(true)
+    const targetId = moduleId || module?.id
+    if (onToggleComplete && !isCompleted) {
+      onToggleComplete(targetId)
+    }
+    if (onCompletePoe && !isPoeCompleted) {
+      onCompletePoe(targetId)
+    }
+  }
 
   // Sinkronisasi tab jika initialTab berubah dari hash URL / parent state
   useEffect(() => {
@@ -379,7 +405,7 @@ export default function ModuleDetailPage({
           const poeData = getStoredPoeData(module.id, currentUid)
           const isPredictDone = (poeData?.predictText || '').trim().length >= 20
           const isObserveDone = (poeData?.observeNotes || '').trim().length >= 20
-          const isExplainDone = Boolean(poeData?.isSubmitted) || (poeData?.explainText || '').trim().length >= 20
+          const isExplainDone = isExplainCompleted || Boolean(poeData?.isSubmitted) || (poeData?.explainText || '').trim().length >= 20
 
           return (
             <div className="tab-pane-poe">
@@ -433,26 +459,36 @@ export default function ModuleDetailPage({
                 setPoeStep={setPoeStep}
                 onCompletePoe={onCompletePoe}
                 onToggleComplete={onToggleComplete}
+                onExplainSubmitted={handleExplainSubmitted}
                 isCompleted={isCompleted}
                 currentUser={currentUser}
                 isGuest={isGuest}
               />
 
               {/* Tombol Selesaikan Modul & Lanjut ke Tahap Berikutnya (Strict Sequential Gating) */}
-              <div className="module-finish-banner">
+              <div className={`module-finish-banner ${!isExplainCompleted ? 'is-locked' : ''}`}>
                 <div className="finish-banner-info">
-                  <CheckCircle2 size={24} className="text-emerald" />
+                  {isExplainCompleted ? (
+                    <CheckCircle2 size={24} className="text-emerald" />
+                  ) : (
+                    <Lock size={24} className="text-amber-500" />
+                  )}
                   <div>
-                    <h4>Selesaikan Tahapan Modul Ini</h4>
+                    <h4>{isExplainCompleted ? 'Tahapan Modul Selesai ✓' : 'Selesaikan Tahapan Modul Ini'}</h4>
                     <p>
-                      Pastikan Anda telah mengisi analisis pada tahap Explain dan klik tombol di bawah untuk mencatat modul ini selesai dan membuka kunci modul selanjutnya.
+                      {isExplainCompleted
+                        ? 'Analisis Explain telah terkirim dan tersimpan. Anda dapat membaca kembali Mekanisme Sains Resmi di atas atau langsung lanjut ke tahapan berikutnya.'
+                        : 'Pastikan Anda telah mengisi dan mengirimkan analisis pada tahap Explain (minimal 20 karakter) untuk membuka modul berikutnya.'}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="btn-finish-and-next"
+                  className={`btn-finish-and-next ${!isExplainCompleted ? 'is-locked' : ''}`}
+                  disabled={!isExplainCompleted}
+                  title={!isExplainCompleted ? 'Kirim jawaban Explain terlebih dahulu untuk membuka modul berikutnya' : (nextModuleName ? `Lanjut ke ${nextModuleName}` : 'Lanjut ke Kuis Evaluasi')}
                   onClick={() => {
+                    if (!isExplainCompleted) return
                     if (onToggleComplete && !isCompleted) {
                       onToggleComplete(module.id)
                     }
@@ -466,11 +502,20 @@ export default function ModuleDetailPage({
                     }
                   }}
                 >
-                  <Sparkles size={16} />
-                  <span>
-                    {nextModuleName ? `Selesaikan Modul & Lanjut ke ${nextModuleName}` : 'Selesaikan Modul & Lanjut ke Kuis Evaluasi'}
-                  </span>
-                  <ChevronRight size={17} />
+                  {isExplainCompleted ? (
+                    <>
+                      <span>
+                        {nextModuleName
+                          ? `Lanjut ke ${nextModuleName} >`
+                          : 'Lanjut ke Kuis Evaluasi >'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock size={15} />
+                      <span>Kirim Jawaban Explain Terlebih Dahulu untuk Membuka Modul Berikutnya</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

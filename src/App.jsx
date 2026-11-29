@@ -416,6 +416,9 @@ export default function App() {
       if (prev.includes(topicId)) {
         return prev.filter((id) => id !== topicId)
       } else {
+        if (topicId === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
+        if (topicId === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
+        if (topicId === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
         return [...prev, topicId]
       }
     })
@@ -434,6 +437,9 @@ export default function App() {
   const handleCompletePoe = (moduleId) => {
     setPoeRecords((prev) => {
       if (!prev.includes(moduleId)) {
+        if (moduleId === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
+        if (moduleId === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
+        if (moduleId === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
         return [...prev, moduleId]
       }
       return prev
