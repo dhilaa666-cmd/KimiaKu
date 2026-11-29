@@ -26,7 +26,8 @@ export default function ResponsiveLayout({
   quizScores = {},
   onResetProgress,
   onOpenSearch,
-  isTeacher
+  isTeacher,
+  isEvaluasiLocked = false
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
@@ -62,6 +63,7 @@ export default function ResponsiveLayout({
         completedTopicsCount={completedTopicsCount}
         totalTopicsCount={totalTopicsCount}
         isTeacher={verifiedTeacher}
+        isEvaluasiLocked={isEvaluasiLocked}
       />
 
       {/* ========================================================
@@ -209,6 +211,7 @@ export default function ResponsiveLayout({
         currentView={currentView}
         onNavigate={handleNavClick}
         isTeacher={verifiedTeacher}
+        isEvaluasiLocked={isEvaluasiLocked}
       />
 
       {/* MODAL PROFIL PENGGUNA UNTUK MOBILE HP */}

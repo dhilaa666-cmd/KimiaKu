@@ -4,36 +4,43 @@ import './OnboardingModal.css'
 
 const TOUR_STEPS = [
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(2), .navbar-links .dropdown-toggle',
-        title: '1. Eksplorasi Modul POE',
+        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(2), .nav-btn-diagnostik',
+        title: '1. Kuis Diagnostik Awal',
+        description:
+            'Mulailah dengan Kuis Diagnostik 5 soal konseptual untuk memetakan pemahaman awal dan miskonsepsi mengenai kinetika kimia sebelum masuk ke materi inti.',
+        preferredPlacement: 'right'
+    },
+    {
+        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(3), .navbar-links .dropdown-toggle',
+        title: '2. Eksplorasi Modul POE',
         description:
             'Klik menu Modul POE untuk mempelajari 3 faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain serta simulasi tumbukan partikel.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(3), .nav-btn-kuis',
-        title: '2. Kuis Interaktif & Evaluasi',
+        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(4), .nav-btn-kuis',
+        title: '3. Kuis Evaluasi (10 Soal)',
         description:
-            'Uji pemahamanmu di menu Kuis Interaktif setelah mencoba simulasi. Sistem akan mengevaluasi penguasaan konsep sekaligus mendeteksi miskonsepsi.',
+            'Setelah menyelesaikan diagnostik dan membuka modul, akses Kuis Evaluasi akan otomatis terbuka untuk mengukur ketuntasan belajar Anda secara mendalam.',
         preferredPlacement: 'right'
     },
     {
         selector: '.sidebar-progress-card, .progress-pill',
-        title: '3. Pantau Progres Belajarmu',
+        title: '4. Pantau Progres Belajarmu',
         description:
             'Setiap modul dan kuis yang berhasil diselesaikan akan tercatat otomatis di kartu Progres Modul ini sehingga kamu tahu sejauh mana pencapaianmu.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.navbar-search-btn, .sidebar-nav-list .sidebar-nav-item:last-of-type',
-        title: '4. Pencarian Cepat & Pustaka',
+        selector: '.navbar-search-btn, .sidebar-nav-list .sidebar-nav-item:nth-of-type(5)',
+        title: '5. Pencarian Cepat & Pustaka',
         description:
             'Gunakan fitur pencarian cepat atau menu Referensi & Pustaka untuk menemukan istilah kinetika kimia, rumus laju reaksi, dan sumber belajar pendukung.',
         preferredPlacement: 'bottom'
     },
     {
         selector: '.btn-reopen-onboarding',
-        title: '5. Buka Ulang Panduan Kapan Saja',
+        title: '6. Buka Ulang Panduan Kapan Saja',
         description:
             'Panduan ini hanya muncul otomatis 1 kali saat akun pertama kali masuk. Jika suatu saat butuh bantuan lagi, cukup klik tombol di bagian paling bawah halaman ini.',
         preferredPlacement: 'top'

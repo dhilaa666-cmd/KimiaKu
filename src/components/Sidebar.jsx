@@ -7,7 +7,9 @@ import {
   Bookmark,
   LogOut,
   FlaskConical,
-  Sparkles
+  Sparkles,
+  ClipboardCheck,
+  Lock
 } from 'lucide-react'
 import { checkIsTeacher } from '../lib/authConfig'
 
@@ -19,7 +21,8 @@ export default function Sidebar({
   onLogout,
   completedTopicsCount = 0,
   totalTopicsCount = 3,
-  isTeacher
+  isTeacher,
+  isEvaluasiLocked = false
 }) {
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
   const percent = Math.round((completedTopicsCount / totalTopicsCount) * 100)
@@ -29,12 +32,25 @@ export default function Sidebar({
     (isGuest ? 'Siswa Tamu' : 'Siswa')
   const email = currentUser?.email || 'Mode Tamu Lokal'
 
+  // Urutan Menu Sesuai Permintaan:
+  // 1) Dashboard
+  // 2) Kuis Diagnostik
+  // 3) Modul POE
+  // 4) Kuis Evaluasi
+  // 5) Referensi
+  // 6) Panel Guru (dengan garis pemisah)
   const allMenuItems = [
     {
       id: 'dashboard',
       label: 'Dashboard / Beranda',
       sublabel: 'Ikhtisar & Pengantar',
       icon: LayoutDashboard
+    },
+    {
+      id: 'diagnostik',
+      label: 'Kuis Diagnostik',
+      sublabel: '5 Soal Kesiapan Awal',
+      icon: ClipboardCheck
     },
     {
       id: 'modul',
@@ -46,20 +62,22 @@ export default function Sidebar({
       id: 'kuis',
       label: 'Kuis Evaluasi',
       sublabel: '10 Soal Evaluasi',
-      icon: HelpCircle
-    },
-    {
-      id: 'guru',
-      label: 'Panel Guru',
-      sublabel: 'Hasil & Evaluasi Kelas',
-      icon: GraduationCap,
-      teacherOnly: true
+      icon: HelpCircle,
+      isLocked: isEvaluasiLocked && !verifiedTeacher
     },
     {
       id: 'referensi',
       label: 'Referensi & Pustaka',
       sublabel: 'Buku & Sumber Belajar',
       icon: Bookmark
+    },
+    {
+      id: 'guru',
+      label: 'Panel Guru',
+      sublabel: 'Hasil & Evaluasi Kelas',
+      icon: GraduationCap,
+      teacherOnly: true,
+      hasDividerAbove: true
     }
   ]
 
@@ -89,25 +107,40 @@ export default function Sidebar({
           const isActive = item.id === 'dashboard' ? isHomeActive : currentView === item.id
 
           return (
-            <button
-              key={item.id}
-              type="button"
-              className={`sidebar-nav-item transition-all duration-200 ${
-                isActive
-                  ? 'active bg-rose-50 text-rose-600 font-semibold border-r-4 border-rose-500'
-                  : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-              }`}
-              onClick={() => onNavigate(item.id)}
-            >
-              <div className="nav-item-icon-wrap">
-                <IconComp size={19} className="nav-item-icon" />
-              </div>
-              <div className="nav-item-text-wrap">
-                <span className="nav-item-label">{item.label}</span>
-                <small className="nav-item-sublabel">{item.sublabel}</small>
-              </div>
-              {isActive && <div className="active-pill-bar" />}
-            </button>
+            <React.Fragment key={item.id}>
+              {item.hasDividerAbove && (
+                <div className="sidebar-divider my-2 border-t border-gray-200/80 pt-2">
+                  <div className="sidebar-section-label text-[10px] text-gray-400 font-bold px-3">
+                    PENDIDIK / GURU
+                  </div>
+                </div>
+              )}
+              <button
+                type="button"
+                className={`sidebar-nav-item transition-all duration-200 ${
+                  isActive
+                    ? 'active bg-rose-50 text-rose-600 font-semibold border-r-4 border-rose-500'
+                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                }`}
+                onClick={() => onNavigate(item.id)}
+              >
+                <div className="nav-item-icon-wrap">
+                  <IconComp size={19} className="nav-item-icon" />
+                </div>
+                <div className="nav-item-text-wrap flex-1 text-left">
+                  <span className="nav-item-label flex items-center justify-between">
+                    <span>{item.label}</span>
+                    {item.isLocked && (
+                      <span className="ml-1 text-amber-500 bg-amber-50 p-1 rounded-md" title="Terkunci - Selesaikan Kuis Diagnostik & Modul POE">
+                        <Lock size={12} />
+                      </span>
+                    )}
+                  </span>
+                  <small className="nav-item-sublabel">{item.sublabel}</small>
+                </div>
+                {isActive && <div className="active-pill-bar" />}
+              </button>
+            </React.Fragment>
           )
         })}
       </nav>

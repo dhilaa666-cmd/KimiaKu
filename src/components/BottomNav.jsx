@@ -5,10 +5,11 @@ import {
   HelpCircle,
   GraduationCap,
   Bookmark,
-  User
+  ClipboardCheck,
+  Lock
 } from 'lucide-react'
 
-export default function BottomNav({ currentView, onNavigate, isTeacher = false }) {
+export default function BottomNav({ currentView, onNavigate, isTeacher = false, isEvaluasiLocked = false }) {
   const allNavItems = [
     {
       id: 'dashboard',
@@ -16,20 +17,20 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false }
       icon: Home
     },
     {
+      id: 'diagnostik',
+      label: 'Diagnostik',
+      icon: ClipboardCheck
+    },
+    {
       id: 'modul',
-      label: 'Materi',
+      label: 'Modul',
       icon: BookOpen
     },
     {
       id: 'kuis',
-      label: 'Kuis',
-      icon: HelpCircle
-    },
-    {
-      id: 'guru',
-      label: 'Guru',
-      icon: GraduationCap,
-      teacherOnly: true
+      label: 'Evaluasi',
+      icon: HelpCircle,
+      isLocked: isEvaluasiLocked && !isTeacher
     },
     {
       id: 'referensi',
@@ -37,9 +38,10 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false }
       icon: Bookmark
     },
     {
-      id: 'profil',
-      label: 'Profil',
-      icon: User
+      id: 'guru',
+      label: 'Guru',
+      icon: GraduationCap,
+      teacherOnly: true
     }
   ]
 
@@ -66,8 +68,13 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false }
               onClick={() => onNavigate(item.id)}
               aria-label={`Buka halaman ${item.label}`}
             >
-              <div className="bottom-nav-icon-wrap">
+              <div className="bottom-nav-icon-wrap relative">
                 <IconComp size={20} className="bottom-nav-icon" />
+                {item.isLocked && (
+                  <span className="absolute -top-1 -right-1 text-amber-500 bg-white rounded-full p-0.5 shadow-xs">
+                    <Lock size={10} />
+                  </span>
+                )}
                 {isActive && <span className="bottom-nav-active-dot" />}
               </div>
               <span className="bottom-nav-label">{item.label}</span>

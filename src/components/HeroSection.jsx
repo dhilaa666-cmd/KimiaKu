@@ -1,7 +1,26 @@
 import React from 'react'
-import { ArrowRight, Sparkles, Atom, Flame, Eye, Activity, HelpCircle } from 'lucide-react'
+import {
+  ArrowRight,
+  Sparkles,
+  Atom,
+  Flame,
+  Eye,
+  Activity,
+  HelpCircle,
+  ClipboardCheck,
+  Lock
+} from 'lucide-react'
 
-export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis, currentUser, isGuest }) {
+export default function HeroSection({
+  onStartLearning,
+  onExplorePoe,
+  onOpenKuis,
+  onOpenDiagnostik,
+  isEvaluasiLocked = false,
+  hasCompletedDiagnostik = false,
+  currentUser,
+  isGuest
+}) {
   const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || (isGuest ? 'Siswa Tamu' : 'Siswa')
   const handleScrollToModules = () => {
     if (onStartLearning) {
@@ -52,13 +71,30 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
           </p>
 
           <div className="hero-cta-group">
+            {/* Tombol 1: Kuis Diagnostik (Langkah Awal) */}
+            {onOpenDiagnostik && (
+              <button
+                type="button"
+                className="btn-primary-hero"
+                onClick={onOpenDiagnostik}
+                id="btn-kuis-diagnostik"
+                title="Mulai dengan Kuis Diagnostik 5 Soal Konseptual"
+              >
+                <ClipboardCheck size={18} />
+                <span>
+                  {hasCompletedDiagnostik ? 'Kuis Diagnostik (Selesai ✓)' : '1. Mulai Kuis Diagnostik'}
+                </span>
+              </button>
+            )}
+
+            {/* Tombol 2: Modul POE */}
             <button
               type="button"
-              className="btn-primary-hero"
+              className={onOpenDiagnostik ? 'btn-secondary-hero' : 'btn-primary-hero'}
               onClick={handleScrollToModules}
               id="btn-mulai-belajar"
             >
-              <span>Mulai Belajar 3 Modul</span>
+              <span>2. Modul POE</span>
               <ArrowRight size={18} />
             </button>
 
@@ -68,7 +104,7 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
               onClick={onExplorePoe || handleScrollToModules}
             >
               <Eye size={18} />
-              <span>Coba Simulasi POE</span>
+              <span>Simulasi Partikulat</span>
             </button>
 
             {onOpenKuis && (
@@ -76,10 +112,11 @@ export default function HeroSection({ onStartLearning, onExplorePoe, onOpenKuis,
                 type="button"
                 className="btn-tertiary-hero"
                 onClick={onOpenKuis}
-                title="Buka Kuis Evaluasi 10 Soal Laju Reaksi"
+                title={isEvaluasiLocked ? "Terkunci: selesaikan Kuis Diagnostik & Modul POE" : "Buka Kuis Evaluasi 10 Soal Laju Reaksi"}
               >
                 <HelpCircle size={18} />
-                <span>Kuis Evaluasi (10 Soal)</span>
+                <span>3. Kuis Evaluasi</span>
+                {isEvaluasiLocked && <Lock size={13} className="ml-1 text-amber-500" />}
               </button>
             )}
           </div>

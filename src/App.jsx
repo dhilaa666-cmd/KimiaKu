@@ -6,6 +6,8 @@ import ModuleDetailPage from './components/ModuleDetailPage'
 import SearchBar from './components/SearchBar'
 import FeaturesSection from './components/FeaturesSection'
 import KuisLajuReaksi from './components/KuisLajuReaksi'
+import KuisDiagnostik from './components/KuisDiagnostik'
+import LockedEvaluasiModal from './components/LockedEvaluasiModal'
 import PanelGuru from './components/PanelGuru'
 import ReferensiSection from './components/ReferensiSection'
 import LoginPage from './components/LoginPage'
@@ -42,7 +44,10 @@ function parseLocationState() {
           moduleTab: tab
         }
       }
-      if (route === 'kuis' || route === 'kuis-diagnostik' || route === 'quiz') {
+      if (route === 'diagnostik' || route === 'kuis-diagnostik') {
+        return { view: 'diagnostik', moduleId: null, moduleTab: 'materi' }
+      }
+      if (route === 'kuis' || route === 'evaluasi' || route === 'quiz') {
         return { view: 'kuis', moduleId: null, moduleTab: 'materi' }
       }
       if (route === 'guru' || route === 'panel-guru') {
@@ -160,6 +165,33 @@ export default function App() {
     }
   })
 
+  // State Penguncian Kuis Evaluasi (Sistem Bertahap)
+  // Prasyarat 1: Sudah submit Kuis Diagnostik
+  // Prasyarat 2: Sudah membuka/mengakses Modul POE
+  const [hasCompletedDiagnostik, setHasCompletedDiagnostik] = useState(() => {
+    try {
+      const accKey = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+      const flag = localStorage.getItem(`kimiaku-diagnostik-completed-${accKey}`)
+      if (flag === 'true') return true
+      const data = localStorage.getItem(`kimiaku-diagnostik-data-${accKey}`)
+      return Boolean(data && JSON.parse(data)?.isSubmitted)
+    } catch {
+      return false
+    }
+  })
+
+  const [hasAccessedPoe, setHasAccessedPoe] = useState(() => {
+    try {
+      const accKey = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+      return localStorage.getItem(`kimiaku-poe-accessed-${accKey}`) === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  const [isDemoUnlocked, setIsDemoUnlocked] = useState(false)
+  const [isLockedModalOpen, setIsLockedModalOpen] = useState(false)
+
   const isTeacher = checkIsTeacher(currentUser)
   const activeView = (currentView === 'guru' && !isTeacher) ? 'dashboard' : currentView
 
@@ -251,6 +283,25 @@ export default function App() {
     }
 
     setLoadedAccount(accId)
+
+    // Muat status diagnostik & akses modul per akun
+    try {
+      const diagFlag = localStorage.getItem(`kimiaku-diagnostik-completed-${accId}`)
+      if (diagFlag === 'true') {
+        setHasCompletedDiagnostik(true)
+      } else {
+        const diagData = localStorage.getItem(`kimiaku-diagnostik-data-${accId}`)
+        setHasCompletedDiagnostik(Boolean(diagData && JSON.parse(diagData)?.isSubmitted))
+      }
+    } catch {
+      setHasCompletedDiagnostik(false)
+    }
+
+    try {
+      setHasAccessedPoe(localStorage.getItem(`kimiaku-poe-accessed-${accId}`) === 'true')
+    } catch {
+      setHasAccessedPoe(false)
+    }
   }, [currentUser?.uid, isGuest])
 
   useEffect(() => {
@@ -366,6 +417,9 @@ export default function App() {
     }
   }
 
+  // Evaluasi terkunci jika bukan Guru, belum demo unlock, dan belum memenuhi 2 syarat
+  const isEvaluasiLocked = !isTeacher && !isDemoUnlocked && (!hasCompletedDiagnostik || !hasAccessedPoe)
+
   const handleNavigate = (viewId) => {
     const target = viewId === 'home' ? 'dashboard' : viewId
 
@@ -376,6 +430,25 @@ export default function App() {
         setActiveModuleId(null)
         window.scrollTo({ top: 0, behavior: 'instant' })
         return
+      }
+    }
+
+    // Pengecekan Penguncian Bertahap pada Kuis Evaluasi
+    if (target === 'kuis' || target === 'evaluasi') {
+      if (isEvaluasiLocked) {
+        setIsLockedModalOpen(true)
+        return
+      }
+    }
+
+    // Catat jika siswa membuka Modul POE (Syarat 2 Terpenuhi)
+    if (target === 'modul') {
+      const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+      setHasAccessedPoe(true)
+      try {
+        localStorage.setItem(`kimiaku-poe-accessed-${accId}`, 'true')
+      } catch (e) {
+        console.warn(e)
       }
     }
 
@@ -393,10 +466,24 @@ export default function App() {
       handleNavigate('dashboard')
       return
     }
-    if (moduleId === 'kuis-diagnostik' || (moduleId === 'faktor-laju' && tab === 'kuis')) {
+    if (moduleId === 'kuis-diagnostik') {
+      handleNavigate('diagnostik')
+      return
+    }
+    if (moduleId === 'faktor-laju' && tab === 'kuis') {
       handleNavigate('kuis')
       return
     }
+
+    // Membuka modul juga mencentang syarat akses Modul POE
+    const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
+    setHasAccessedPoe(true)
+    try {
+      localStorage.setItem(`kimiaku-poe-accessed-${accId}`, 'true')
+    } catch (e) {
+      console.warn(e)
+    }
+
     setCurrentView('modul')
     setActiveModuleId(moduleId)
     setActiveModuleTab(tab)
@@ -409,6 +496,10 @@ export default function App() {
 
   const handleOpenKuis = () => {
     handleNavigate('kuis')
+  }
+
+  const handleOpenDiagnostik = () => {
+    handleNavigate('diagnostik')
   }
 
   const handleLogout = () => {
@@ -480,6 +571,7 @@ export default function App() {
         onResetProgress={handleResetProgress}
         onOpenSearch={() => setIsSearchOpen(true)}
         isTeacher={isTeacher}
+        isEvaluasiLocked={isEvaluasiLocked}
       >
         {/* Temuan 03-01: Indikator Status Konfigurasi Firebase yang Ramah & Edukatif */}
         {!isFirebaseConfigured && !configBannerDismissed && (
@@ -517,7 +609,20 @@ export default function App() {
           </aside>
         )}
 
-        {activeView === 'modul' ? (
+        {activeView === 'diagnostik' ? (
+          <div className="isolated-page-view diagnostik-page-view">
+            <KuisDiagnostik
+              onBack={() => handleNavigate('dashboard')}
+              onCompleteScore={(score) => {
+                setHasCompletedDiagnostik(true)
+                handleSaveQuizScore('diagnostik', score)
+              }}
+              onNavigateModul={() => handleNavigate('modul')}
+              currentUser={currentUser}
+              isGuest={isGuest}
+            />
+          </div>
+        ) : activeView === 'modul' ? (
           activeModule ? (
             <ModuleDetailPage
               module={activeModule}
@@ -605,6 +710,9 @@ export default function App() {
               onStartLearning={handleStartLearning}
               onExplorePoe={() => handleOpenModule('faktor-laju', 'simulasi')}
               onOpenKuis={handleOpenKuis}
+              onOpenDiagnostik={handleOpenDiagnostik}
+              isEvaluasiLocked={isEvaluasiLocked}
+              hasCompletedDiagnostik={hasCompletedDiagnostik}
               currentUser={currentUser}
               isGuest={isGuest}
             />
@@ -639,6 +747,29 @@ export default function App() {
       <OnboardingModal
         isOpen={isOnboardingOpen}
         onClose={handleCloseOnboarding}
+      />
+
+      {/* Modal Notifikasi Prasyarat Kuis Evaluasi (Terkunci) */}
+      <LockedEvaluasiModal
+        isOpen={isLockedModalOpen}
+        onClose={() => setIsLockedModalOpen(false)}
+        hasCompletedDiagnostik={hasCompletedDiagnostik}
+        hasAccessedPoe={hasAccessedPoe}
+        onGoToDiagnostik={() => {
+          setIsLockedModalOpen(false)
+          handleNavigate('diagnostik')
+        }}
+        onGoToPoe={() => {
+          setIsLockedModalOpen(false)
+          handleNavigate('modul')
+        }}
+        onUnlockDemo={() => {
+          setIsDemoUnlocked(true)
+          setIsLockedModalOpen(false)
+          setCurrentView('kuis')
+          setActiveModuleId(null)
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        }}
       />
     </>
   )
