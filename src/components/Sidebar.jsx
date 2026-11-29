@@ -60,14 +60,14 @@ export default function Sidebar({
       label: 'Modul POE',
       sublabel: '3 Modul Laju Reaksi',
       icon: Layers,
-      isLocked: isModulLocked && !verifiedTeacher
+      isLocked: isModulLocked
     },
     {
       id: 'kuis',
       label: 'Kuis Evaluasi',
       sublabel: '10 Soal Evaluasi',
       icon: HelpCircle,
-      isLocked: isEvaluasiLocked && !verifiedTeacher
+      isLocked: isEvaluasiLocked
     },
     {
       id: 'referensi',

@@ -39,8 +39,15 @@ const TOUR_STEPS = [
         preferredPlacement: 'right'
     },
     {
+        selector: '[data-tour-id="btn-header-calculator"], .mobile-calculator-btn',
+        title: '6. Kalkulator Ilmiah',
+        description:
+            'Siswa dapat membuka kalkulator melayang kapan saja untuk menghitung laju reaksi, konsentrasi, pangkat, akar, atau logaritma tanpa meninggalkan halaman soal.',
+        preferredPlacement: 'bottom'
+    },
+    {
         selector: '[data-tour-id="btn-header-tour"], .mobile-tour-btn, .sidebar-petunjuk-tour-btn, .btn-reopen-onboarding',
-        title: '6. Tombol Tur Panduan Fitur',
+        title: '7. Tombol Tur Panduan Fitur',
         description:
             'Ingin mengulang tur ini? Klik tombol "Tur Fitur" di header atas atau tombol panduan di Sidebar kiri dan footer kapan saja.',
         preferredPlacement: 'bottom'

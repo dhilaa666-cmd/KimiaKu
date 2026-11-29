@@ -25,13 +25,13 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false, 
       id: 'modul',
       label: 'Modul',
       icon: BookOpen,
-      isLocked: isModulLocked && !isTeacher
+      isLocked: isModulLocked
     },
     {
       id: 'kuis',
       label: 'Evaluasi',
       icon: HelpCircle,
-      isLocked: isEvaluasiLocked && !isTeacher
+      isLocked: isEvaluasiLocked
     },
     {
       id: 'referensi',

@@ -145,7 +145,7 @@ export default function PanelGuru({
           {/* Tombol Buka Semua Kunci (Mode Preview Guru) */}
           <button
             type="button"
-            className="btn-guru-unlock-all"
+            className={`btn-guru-unlock-all ${isTeacherUnlocked ? 'active-unlocked' : ''}`}
             onClick={() => {
               if (onUnlockAllModules) {
                 onUnlockAllModules()
@@ -153,12 +153,12 @@ export default function PanelGuru({
                 setTimeout(() => setHasUnlockedNotice(false), 3500)
               }
             }}
-            title="Buka seluruh tahapan (Modul 1, 2, 3 dan Kuis Evaluasi) untuk presentasi/preview guru"
+            title={isTeacherUnlocked ? 'Mode Preview Aktif. Klik untuk kembali ke Alur Penguncian Berurutan Siswa.' : 'Buka seluruh tahapan (Modul 1, 2, 3 dan Kuis Evaluasi) untuk presentasi/preview guru'}
           >
-            {isTeacherUnlocked || hasUnlockedNotice ? (
+            {isTeacherUnlocked ? (
               <>
                 <Check size={14} className="text-emerald" />
-                <span>Seluruh Kunci Terbuka ✓</span>
+                <span>Mode Preview Aktif (Semua Terbuka) • Klik Kunci Ulang</span>
               </>
             ) : (
               <>

@@ -8,11 +8,13 @@ import {
   X,
   Bookmark,
   ExternalLink,
-  HelpCircle
+  HelpCircle,
+  Calculator
 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
 import GoogleAuthButton from './GoogleAuthButton'
+import KalkulatorWidget from './KalkulatorWidget'
 import { checkIsTeacher } from '../lib/authConfig'
 
 export default function ResponsiveLayout({
@@ -33,6 +35,7 @@ export default function ResponsiveLayout({
   isEvaluasiLocked = false
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false)
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
 
   const percent = Math.round((completedTopicsCount / totalTopicsCount) * 100)
@@ -91,6 +94,18 @@ export default function ResponsiveLayout({
           </div>
 
           <div className="header-actions-right">
+            <button
+              type="button"
+              className="btn-header-calculator"
+              data-tour-id="btn-header-calculator"
+              onClick={() => setIsCalculatorOpen((prev) => !prev)}
+              title="Kalkulator Ilmiah (Hitung laju reaksi, log, pangkat, akar)"
+              aria-label="Buka Kalkulator Ilmiah"
+            >
+              <Calculator size={15} />
+              <span>Kalkulator</span>
+            </button>
+
             {onOpenTour && (
               <button
                 type="button"
@@ -143,6 +158,17 @@ export default function ResponsiveLayout({
             </div>
 
             <div className="mobile-header-actions">
+              <button
+                type="button"
+                className="mobile-quick-search-btn mobile-calculator-btn"
+                data-tour-id="btn-header-calculator"
+                onClick={() => setIsCalculatorOpen((prev) => !prev)}
+                aria-label="Kalkulator Ilmiah"
+                title="Kalkulator Ilmiah"
+              >
+                <Calculator size={18} />
+              </button>
+
               {onOpenTour && (
                 <button
                   type="button"
@@ -314,6 +340,12 @@ export default function ResponsiveLayout({
           </div>
         </div>
       )}
+
+      {/* Widget Kalkulator Ilmiah Melayang */}
+      <KalkulatorWidget
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+      />
     </div>
   )
 }

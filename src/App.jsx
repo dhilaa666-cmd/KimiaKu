@@ -470,15 +470,16 @@ export default function App() {
     }
   }
 
-  const isModulLocked = !isTeacher && !isDemoUnlocked && !progression.diagnostikDone
+  // Default Guru juga mengikuti alur berurutan KECUALI jika sakelar "Buka Semua Kunci (Mode Preview)" diaktifkan
+  const isModulLocked = !isDemoUnlocked && !progression.diagnostikDone
   const isEvaluasiLocked =
-    !isTeacher &&
     !isDemoUnlocked &&
     (!progression.diagnostikDone || !progression.modul1Done || !progression.modul2Done || !progression.modul3Done)
 
   // Pengecekan Akses Penguncian Berantai (Strict Sequential Gating)
   const checkStepAccess = (stepId) => {
-    if (isTeacher || isDemoUnlocked) {
+    // Mode Preview / Demo bypass (hanya aktif jika tombol Buka Semua Kunci diaktifkan)
+    if (isDemoUnlocked) {
       return { allowed: true }
     }
 
@@ -976,13 +977,18 @@ export default function App() {
                 currentUser={currentUser}
                 isGuest={isGuest}
                 onUnlockAllModules={() => {
-                  setIsDemoUnlocked(true)
-                  setProgression({
-                    diagnostikDone: true,
-                    modul1Done: true,
-                    modul2Done: true,
-                    modul3Done: true,
-                    evaluasiDone: true
+                  setIsDemoUnlocked((prev) => {
+                    const nextVal = !prev
+                    if (nextVal) {
+                      setProgression({
+                        diagnostikDone: true,
+                        modul1Done: true,
+                        modul2Done: true,
+                        modul3Done: true,
+                        evaluasiDone: true
+                      })
+                    }
+                    return nextVal
                   })
                 }}
                 isTeacherUnlocked={isDemoUnlocked}
@@ -1020,7 +1026,6 @@ export default function App() {
               currentUser={currentUser}
               isGuest={isGuest}
             />
-            <FeaturesSection />
           </div>
         )}
 
