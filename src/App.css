@@ -5449,7 +5449,30 @@ button.badge-chip.clickable:hover {
 .header-actions-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.btn-header-tour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 999px;
+  color: #2D3748;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-header-tour:hover {
+  border-color: #FD8A8A;
+  color: #E11D48;
+  background: rgba(255, 203, 203, 0.2);
 }
 
 .header-progress-pill {
@@ -10322,18 +10345,57 @@ button.badge-chip.clickable:hover {
   gap: 8px;
 }
 
-.sidebar-petunjuk-toggle {
+.sidebar-petunjuk-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  width: 100%;
-  padding: 2px 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
+}
+
+.sidebar-petunjuk-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
   font-family: inherit;
-  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0D9488;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.sidebar-petunjuk-action-btn:hover {
+  border-color: #0D9488;
+  background: rgba(168, 209, 209, 0.25);
+}
+
+.sidebar-petunjuk-tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);
+  transition: all 0.2s ease;
+}
+
+.sidebar-petunjuk-tour-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(13, 148, 136, 0.32);
 }
 
 .sidebar-petunjuk-title-wrap {
@@ -10478,4 +10540,183 @@ button.badge-chip.clickable:hover {
 
 .sidebar-petunjuk-item:hover .sidebar-petunjuk-arrow {
   color: #0D9488;
+}
+
+/* --------------------------------------------------------
+   KUIS 2 KOLOM: SOAL AKTIF (KIRI) + PETA PERTANYAAN (KANAN)
+   -------------------------------------------------------- */
+.quiz-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 22px;
+  align-items: start;
+}
+
+.quiz-main-question-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quiz-side-panel-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 18px;
+}
+
+.quiz-map-card,
+.quiz-tips-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 4px 18px rgba(45, 55, 72, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quiz-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quiz-map-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz-map-title-wrap h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #2D3748;
+}
+
+.quiz-map-counter {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0D9488;
+  background: rgba(168, 209, 209, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.quiz-map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.quiz-map-num-btn {
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: #F8FAFC;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.quiz-map-num-btn:hover {
+  border-color: #9EA1D4;
+  color: #2D3748;
+  transform: translateY(-1px);
+}
+
+.quiz-map-num-btn.is-answered {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10B981;
+  color: #047857;
+}
+
+.quiz-map-num-btn.is-current {
+  background: #FD8A8A;
+  border-color: #FD8A8A;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(253, 138, 138, 0.35);
+}
+
+.quiz-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(223, 235, 235, 0.75);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.quiz-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-dot.current {
+  background: #FD8A8A;
+}
+
+.legend-dot.answered {
+  background: #10B981;
+}
+
+.legend-dot.empty {
+  background: #E2E8F0;
+  border: 1px solid #CBD5E1;
+}
+
+.quiz-tips-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz-tips-header h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #2D3748;
+}
+
+.quiz-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .quiz-workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .quiz-side-panel-col {
+    position: static;
+  }
 }

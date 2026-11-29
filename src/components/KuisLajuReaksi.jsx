@@ -15,7 +15,9 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  LayoutGrid,
+  Lightbulb
 } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { kuisDiagnostik } from '../data/lajuReaksiData'
@@ -316,131 +318,181 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
         </div>
       )}
 
-      {/* MODE PENGERJAAN BERTAHAP: 1 Soal per Layar */}
+      {/* MODE PENGERJAAN BERTAHAP 2 KOLOM: Soal Aktif (Kiri) + Peta Pertanyaan & Petunjuk (Kanan) */}
       {!isSubmitted && activeSoal && (
-        <>
-          <div className="kuis-progress-banner">
-            <div className="progress-info-row">
-              <span>
-                <strong>Soal {safeQuestionIndex + 1} dari {totalQuestions}</strong> • {activeSoal.faktor}
-              </span>
-              <strong>
-                Terjawab {totalAnswered} / {totalQuestions} ({stepProgressPercent}%)
-              </strong>
-            </div>
-            <div className="progress-bar-wrap">
-              <div
-                className="progress-bar-fill-kuis"
-                style={{ width: `${stepProgressPercent}%` }}
-              ></div>
-            </div>
-            <div className="step-quick-pills" role="navigation" aria-label="Navigasi Nomor Soal Evaluasi">
-              {soalList.map((s, idx) => {
-                const isCurrent = idx === safeQuestionIndex
-                const isAnswered = Boolean(answers[s.id])
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`step-pill-btn ${isCurrent ? 'is-current' : ''} ${
-                      isAnswered ? 'is-answered' : ''
-                    }`}
-                    onClick={() => setCurrentQuestionIndex(idx)}
-                    aria-label={`Buka Soal ${idx + 1}`}
-                    aria-current={isCurrent ? 'step' : undefined}
-                  >
-                    {idx + 1}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="soal-card">
-            <div className="soal-card-header">
-              <div className="soal-number-pill">
+        <div className="quiz-workspace-grid">
+          <div className="quiz-main-question-col">
+            <div className="kuis-progress-banner">
+              <div className="progress-info-row">
                 <span>
-                  Soal {safeQuestionIndex + 1} dari {totalQuestions}
+                  <strong>
+                    Soal {safeQuestionIndex + 1} dari {totalQuestions}
+                  </strong>{' '}
+                  • {activeSoal.faktor}
                 </span>
-                <span className="soal-tag-faktor">{activeSoal.faktor}</span>
+                <strong>
+                  Terjawab {totalAnswered} / {totalQuestions} ({stepProgressPercent}%)
+                </strong>
+              </div>
+              <div className="progress-bar-wrap">
+                <div
+                  className="progress-bar-fill-kuis"
+                  style={{ width: `${stepProgressPercent}%` }}
+                ></div>
               </div>
             </div>
 
-            <p className="soal-pertanyaan-text">
-              {formatChemicalText(activeSoal.pertanyaan)}
-            </p>
+            <div className="soal-card">
+              <div className="soal-card-header">
+                <div className="soal-number-pill">
+                  <span>
+                    Soal {safeQuestionIndex + 1} dari {totalQuestions}
+                  </span>
+                  <span className="soal-tag-faktor">{activeSoal.faktor}</span>
+                </div>
+              </div>
 
-            <div className="opsi-list-grid">
-              {activeSoal.opsi.map((opsiTeks, optIdx) => {
-                const letter = ['A', 'B', 'C', 'D', 'E'][optIdx]
-                const isThisSelected = activeAnswer === letter
-
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    className={`opsi-item-btn ${isThisSelected ? 'is-selected' : ''}`}
-                    onClick={() => handleSelectOption(activeSoal.id, letter)}
-                  >
-                    <div className="opsi-letter-box">{letter}</div>
-                    <div className="opsi-content-text">
-                      {formatChemicalText(opsiTeks)}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-
-            {!activeAnswer && (
-              <p className="unanswered-warning diag-warning-inline step-validation-note">
-                <AlertCircle size={16} />
-                <span>Pilih salah satu jawaban terlebih dahulu untuk melanjutkan.</span>
+              <p className="soal-pertanyaan-text">
+                {formatChemicalText(activeSoal.pertanyaan)}
               </p>
-            )}
-            {isLastQuestion && activeAnswer && !allAnswered && (
-              <p className="unanswered-warning diag-warning-inline step-validation-note">
-                <AlertCircle size={16} />
-                <span>
-                  Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Gunakan tombol nomor di atas untuk melengkapinya sebelum Submit Kuis.
-                </span>
-              </p>
-            )}
 
-            <div className="step-nav-actions">
-              <button
-                type="button"
-                className="btn-step-prev"
-                onClick={handlePrevQuestion}
-                disabled={safeQuestionIndex === 0}
-              >
-                <ChevronLeft size={18} />
-                <span>Sebelumnya</span>
-              </button>
+              <div className="opsi-list-grid">
+                {activeSoal.opsi.map((opsiTeks, optIdx) => {
+                  const letter = ['A', 'B', 'C', 'D', 'E'][optIdx]
+                  const isThisSelected = activeAnswer === letter
 
-              {!isLastQuestion ? (
-                <button
-                  type="button"
-                  className="btn-step-next"
-                  onClick={handleNextQuestion}
-                  disabled={!activeAnswer}
-                >
-                  <span>Selanjutnya</span>
-                  <ChevronRight size={18} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-submit-kuis btn-step-submit"
-                  onClick={() => setShowConfirmSubmit(true)}
-                  disabled={!allAnswered}
-                >
-                  <Send size={18} />
-                  <span>Submit Kuis</span>
-                </button>
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      className={`opsi-item-btn ${isThisSelected ? 'is-selected' : ''}`}
+                      onClick={() => handleSelectOption(activeSoal.id, letter)}
+                    >
+                      <div className="opsi-letter-box">{letter}</div>
+                      <div className="opsi-content-text">
+                        {formatChemicalText(opsiTeks)}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {!activeAnswer && (
+                <p className="unanswered-warning diag-warning-inline step-validation-note">
+                  <AlertCircle size={16} />
+                  <span>Pilih salah satu jawaban terlebih dahulu untuk melanjutkan.</span>
+                </p>
               )}
+              {isLastQuestion && activeAnswer && !allAnswered && (
+                <p className="unanswered-warning diag-warning-inline step-validation-note">
+                  <AlertCircle size={16} />
+                  <span>
+                    Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Klik nomor pada Peta Pertanyaan untuk melengkapinya sebelum Submit Kuis.
+                  </span>
+                </p>
+              )}
+
+              <div className="step-nav-actions">
+                <button
+                  type="button"
+                  className="btn-step-prev"
+                  onClick={handlePrevQuestion}
+                  disabled={safeQuestionIndex === 0}
+                >
+                  <ChevronLeft size={18} />
+                  <span>Sebelumnya</span>
+                </button>
+
+                {!isLastQuestion ? (
+                  <button
+                    type="button"
+                    className="btn-step-next"
+                    onClick={handleNextQuestion}
+                    disabled={!activeAnswer}
+                  >
+                    <span>Selanjutnya</span>
+                    <ChevronRight size={18} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-submit-kuis btn-step-submit"
+                    onClick={() => setShowConfirmSubmit(true)}
+                    disabled={!allAnswered}
+                  >
+                    <Send size={18} />
+                    <span>Submit Kuis</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </>
+
+          <aside className="quiz-side-panel-col" aria-label="Peta Pertanyaan dan Petunjuk Evaluasi">
+            <div className="quiz-map-card">
+              <div className="quiz-map-header">
+                <div className="quiz-map-title-wrap">
+                  <LayoutGrid size={16} className="text-teal" />
+                  <h3>Peta Pertanyaan</h3>
+                </div>
+                <span className="quiz-map-counter">
+                  {totalAnswered}/{totalQuestions} Terjawab
+                </span>
+              </div>
+
+              <div className="quiz-map-grid" role="navigation" aria-label="Peta Nomor Soal Evaluasi">
+                {soalList.map((s, idx) => {
+                  const isCurrent = idx === safeQuestionIndex
+                  const isAnswered = Boolean(answers[s.id])
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`quiz-map-num-btn ${isCurrent ? 'is-current' : ''} ${
+                        isAnswered ? 'is-answered' : ''
+                      }`}
+                      onClick={() => setCurrentQuestionIndex(idx)}
+                      aria-label={`Buka Soal ${idx + 1}`}
+                      aria-current={isCurrent ? 'step' : undefined}
+                    >
+                      {idx + 1}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="quiz-map-legend">
+                <span>
+                  <i className="legend-dot current" /> Soal Aktif
+                </span>
+                <span>
+                  <i className="legend-dot answered" /> Sudah Dijawab
+                </span>
+                <span>
+                  <i className="legend-dot empty" /> Belum Dijawab
+                </span>
+              </div>
+            </div>
+
+            <div className="quiz-tips-card">
+              <div className="quiz-tips-header">
+                <Lightbulb size={16} className="text-amber" />
+                <h4>Petunjuk Pengerjaan</h4>
+              </div>
+              <ul className="quiz-tips-list">
+                <li>
+                  Pilih salah satu jawaban sebelum menekan tombol <strong>Selanjutnya</strong>.
+                </li>
+                <li>
+                  Klik nomor pada <strong>Peta Pertanyaan</strong> untuk melompat atau memeriksa ulang jawaban Anda.
+                </li>
+                <li>
+                  Kunci jawaban, skor akhir, dan pembahasan ilmiah terbuka setelah seluruh {totalQuestions} soal di-<strong>Submit</strong>.
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       )}
 
       {/* MODE ULASAN LENGKAP (Muncul hanya setelah Kuis disubmit) */}

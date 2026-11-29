@@ -4,46 +4,46 @@ import './OnboardingModal.css'
 
 const TOUR_STEPS = [
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(2), .nav-btn-diagnostik',
-        title: '1. Kuis Diagnostik Awal',
+        selector: '[data-tour-id="nav-dashboard"], .mobile-brand-row',
+        title: '1. Dashboard / Beranda',
         description:
-            'Mulailah dengan Kuis Diagnostik 5 soal konseptual untuk memetakan pemahaman awal dan miskonsepsi mengenai kinetika kimia sebelum masuk ke materi inti.',
+            'Halaman utama untuk melihat ringkasan materi Laju Reaksi Fase F, tombol pintas simulasi POE, serta alur belajar berurutan di KimiaKu.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(3), .navbar-links .dropdown-toggle',
-        title: '2. Eksplorasi Modul POE',
+        selector: '[data-tour-id="nav-diagnostik"], .nav-btn-diagnostik',
+        title: '2. Kuis Diagnostik (5 Soal Awal)',
         description:
-            'Klik menu Modul POE untuk mempelajari 3 faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain serta simulasi tumbukan partikel.',
+            'Mulailah dengan 5 soal diagnostik awal untuk mengukur pemahaman konsep dasar dan mendeteksi miskonsepsi sebelum masuk ke materi inti.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(4), .nav-btn-kuis',
-        title: '3. Kuis Evaluasi (10 Soal)',
+        selector: '[data-tour-id="nav-modul"], .navbar-links .dropdown-toggle',
+        title: '3. Modul POE (Predict – Observe – Explain)',
         description:
-            'Setelah menyelesaikan diagnostik dan membuka modul, akses Kuis Evaluasi akan otomatis terbuka untuk mengukur ketuntasan belajar Anda secara mendalam.',
+            'Pelajari 3 modul faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain dan simulasi partikel 2D.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-progress-card, .progress-pill',
-        title: '4. Pantau Progres Belajarmu',
+        selector: '[data-tour-id="nav-kuis"], .nav-btn-kuis',
+        title: '4. Kuis Evaluasi (10 Soal Akhir)',
         description:
-            'Setiap modul dan kuis yang berhasil diselesaikan akan tercatat otomatis di kartu Progres Modul ini sehingga kamu tahu sejauh mana pencapaianmu.',
+            'Setelah menyelesaikan diagnostik dan membuka modul POE, kerjakan 10 soal evaluasi akhir untuk mengukur ketuntasan belajar lengkap dengan kunci jawaban.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.navbar-search-btn, .sidebar-nav-list .sidebar-nav-item:nth-of-type(5)',
-        title: '5. Pencarian Cepat & Pustaka',
+        selector: '[data-tour-id="nav-referensi"]',
+        title: '5. Referensi & Pustaka',
         description:
-            'Gunakan fitur pencarian cepat atau menu Referensi & Pustaka untuk menemukan istilah kinetika kimia, rumus laju reaksi, dan sumber belajar pendukung.',
+            'Akses buku teks resmi Kemendikdasmen, teori tumbukan ilmiah, simulasi PhET Colorado, dan standar notasi baku IUPAC sebagai sumber belajar tepercaya.',
+        preferredPlacement: 'right'
+    },
+    {
+        selector: '[data-tour-id="btn-header-tour"], .mobile-tour-btn, .sidebar-petunjuk-tour-btn, .btn-reopen-onboarding',
+        title: '6. Tombol Tur Panduan Fitur',
+        description:
+            'Ingin mengulang tur ini? Klik tombol "Tur Fitur" di header atas atau tombol panduan di Sidebar kiri dan footer kapan saja.',
         preferredPlacement: 'bottom'
-    },
-    {
-        selector: '.btn-reopen-onboarding',
-        title: '6. Buka Ulang Panduan Kapan Saja',
-        description:
-            'Panduan ini hanya muncul otomatis 1 kali saat akun pertama kali masuk. Jika suatu saat butuh bantuan lagi, cukup klik tombol di bagian paling bawah halaman ini.',
-        preferredPlacement: 'top'
     }
 ]
 

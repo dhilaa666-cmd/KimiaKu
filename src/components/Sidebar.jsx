@@ -23,7 +23,8 @@ export default function Sidebar({
   completedTopicsCount = 0,
   totalTopicsCount = 3,
   isTeacher,
-  isEvaluasiLocked = false
+  isEvaluasiLocked = false,
+  onOpenTour
 }) {
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
   const percent = Math.round((completedTopicsCount / totalTopicsCount) * 100)
@@ -39,7 +40,7 @@ export default function Sidebar({
   // 3) Modul POE
   // 4) Kuis Evaluasi
   // 5) Referensi
-  // 6) Panel Guru (dengan garis pemisah)
+  // 6) Panel Guru (dengan garis pemisah halus di atasnya)
   const allMenuItems = [
     {
       id: 'dashboard',
@@ -118,6 +119,7 @@ export default function Sidebar({
               )}
               <button
                 type="button"
+                data-tour-id={`nav-${item.id}`}
                 className={`sidebar-nav-item transition-all duration-200 ${
                   isActive
                     ? 'active bg-rose-50 text-rose-600 font-semibold border-r-4 border-rose-500'
@@ -162,7 +164,7 @@ export default function Sidebar({
       </div>
 
       {/* 3b. Kartu Ringkas Petunjuk Penggunaan di Sidebar */}
-      <PetunjukPenggunaan onNavigate={onNavigate} isTeacher={verifiedTeacher} />
+      <PetunjukPenggunaan onNavigate={onNavigate} isTeacher={verifiedTeacher} onOpenTour={onOpenTour} />
 
       {/* 4. Bagian Profil Pengguna & Logout di Bawah Sidebar */}
       <div className="sidebar-footer-user">

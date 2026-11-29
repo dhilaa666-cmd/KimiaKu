@@ -7,14 +7,15 @@ import {
   Bookmark,
   GraduationCap,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Sparkles
 } from 'lucide-react'
 
 const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 1,
     judul: 'Kuis Diagnostik',
-    deskripsi: '5 soal awal konsep dasar Laju Reaksi.',
+    deskripsi: '5 soal awal ukur konsep dasar.',
     icon: ClipboardCheck,
     tone: 'coral',
     targetView: 'diagnostik'
@@ -22,7 +23,7 @@ const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 2,
     judul: 'Modul POE',
-    deskripsi: 'Pelajari materi & simulasi Predict-Observe-Explain.',
+    deskripsi: 'Materi & simulasi partikel interaktif.',
     icon: Layers,
     tone: 'teal',
     targetView: 'modul'
@@ -30,7 +31,7 @@ const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 3,
     judul: 'Kuis Evaluasi',
-    deskripsi: 'Latihan soal bertahap & pembahasannya.',
+    deskripsi: '10 soal evaluasi & pembahasan.',
     icon: HelpCircle,
     tone: 'indigo',
     targetView: 'kuis'
@@ -38,7 +39,7 @@ const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 4,
     judul: 'Referensi & Pustaka',
-    deskripsi: 'Sumber resmi Kemendikdasmen & literatur.',
+    deskripsi: 'Buku resmi Kemendikdasmen.',
     icon: Bookmark,
     tone: 'amber',
     targetView: 'referensi'
@@ -46,7 +47,7 @@ const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 5,
     judul: 'Panel Guru',
-    deskripsi: 'Pantau perkembangan belajar siswa.',
+    deskripsi: 'Pantau hasil belajar siswa.',
     icon: GraduationCap,
     tone: 'purple',
     targetView: 'guru',
@@ -54,7 +55,7 @@ const SIDEBAR_GUIDE_ITEMS = [
   }
 ]
 
-export default function PetunjukPenggunaan({ onNavigate, isTeacher = false }) {
+export default function PetunjukPenggunaan({ onNavigate, isTeacher = false, onOpenTour }) {
   const [isOpen, setIsOpen] = useState(false)
 
   const visibleItems = SIDEBAR_GUIDE_ITEMS.filter(
@@ -63,29 +64,39 @@ export default function PetunjukPenggunaan({ onNavigate, isTeacher = false }) {
 
   return (
     <section className="sidebar-petunjuk-card" aria-label="Petunjuk Penggunaan">
-      <button
-        type="button"
-        className="sidebar-petunjuk-toggle"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-      >
+      <div className="sidebar-petunjuk-head">
         <div className="sidebar-petunjuk-title-wrap">
           <Compass size={15} className="text-teal" />
           <strong>Petunjuk Penggunaan</strong>
         </div>
-        <span className="sidebar-petunjuk-action">
-          <span>{isOpen ? 'Tutup' : 'Lihat Detail'}</span>
+
+        <button
+          type="button"
+          className="sidebar-petunjuk-action-btn"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+        >
+          <span>{isOpen ? 'Tutup' : 'Alur'}</span>
           <ChevronDown
-            size={14}
+            size={13}
             className={`sidebar-petunjuk-chevron ${isOpen ? 'is-open' : ''}`}
           />
-        </span>
-      </button>
+        </button>
+      </div>
 
-      {!isOpen && (
-        <p className="sidebar-petunjuk-hint">
-          Klik <strong>Lihat Detail</strong> untuk panduan alur belajar cepat.
-        </p>
+      <p className="sidebar-petunjuk-hint">
+        Pelajari alur fitur KimiaKu dari Kuis Diagnostik hingga Evaluasi Akhir.
+      </p>
+
+      {onOpenTour && (
+        <button
+          type="button"
+          className="sidebar-petunjuk-tour-btn"
+          onClick={onOpenTour}
+        >
+          <Sparkles size={13} />
+          <span>Mulai Tur Panduan</span>
+        </button>
       )}
 
       {isOpen && (

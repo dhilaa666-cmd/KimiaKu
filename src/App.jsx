@@ -570,6 +570,7 @@ export default function App() {
         quizScores={quizScores}
         onResetProgress={handleResetProgress}
         onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenTour={() => setIsOnboardingOpen(true)}
         isTeacher={isTeacher}
         isEvaluasiLocked={isEvaluasiLocked}
       >
