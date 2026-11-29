@@ -8,7 +8,8 @@ import {
   X,
   Bookmark,
   ExternalLink,
-  HelpCircle
+  HelpCircle,
+  Calculator
 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
@@ -28,6 +29,8 @@ export default function ResponsiveLayout({
   onResetProgress,
   onOpenSearch,
   onOpenTour,
+  onToggleCalculator,
+  isCalculatorOpen = false,
   isTeacher
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
@@ -87,6 +90,20 @@ export default function ResponsiveLayout({
           </div>
 
           <div className="header-actions-right">
+            {onToggleCalculator && (
+              <button
+                type="button"
+                className={`btn-header-calc ${isCalculatorOpen ? 'is-active' : ''}`}
+                onClick={onToggleCalculator}
+                title="Buka Kalkulator Ilmiah"
+                aria-label="Buka Kalkulator Ilmiah"
+                aria-expanded={isCalculatorOpen}
+              >
+                <Calculator size={15} />
+                <span>Kalkulator</span>
+              </button>
+            )}
+
             {onOpenTour && (
               <button
                 type="button"
@@ -139,6 +156,18 @@ export default function ResponsiveLayout({
             </div>
 
             <div className="mobile-header-actions">
+              {onToggleCalculator && (
+                <button
+                  type="button"
+                  className={`mobile-quick-search-btn ${isCalculatorOpen ? 'is-active' : ''}`}
+                  onClick={onToggleCalculator}
+                  aria-label="Buka Kalkulator"
+                  title="Kalkulator"
+                >
+                  <Calculator size={18} />
+                </button>
+              )}
+
               {onOpenTour && (
                 <button
                   type="button"

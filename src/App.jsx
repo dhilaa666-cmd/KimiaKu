@@ -11,6 +11,7 @@ import PanelGuru from './components/PanelGuru'
 import ReferensiSection from './components/ReferensiSection'
 import LoginPage from './components/LoginPage'
 import OnboardingModal from './components/OnboardingModal'
+import KalkulatorWidget from './components/KalkulatorWidget'
 import { subscribeToAuth, isFirebaseConfigured, getFirebaseConfigStatus } from './lib/firebase'
 import { resetQuizStore } from './lib/localStore'
 import { checkIsTeacher } from './lib/authConfig'
@@ -156,6 +157,7 @@ export default function App() {
   const [activeModuleTab, setActiveModuleTab] = useState(() => parseLocationState().moduleTab)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false)
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false)
   const [configBannerDismissed, setConfigBannerDismissed] = useState(() => {
     try {
       return sessionStorage.getItem('kimiaku-hide-config-banner') === 'true'
@@ -484,6 +486,8 @@ export default function App() {
         onResetProgress={handleResetProgress}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenTour={() => setIsOnboardingOpen(true)}
+        onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
+        isCalculatorOpen={isCalculatorOpen}
         isTeacher={isTeacher}
       >
         {/* Temuan 03-01: Indikator Status Konfigurasi Firebase yang Ramah & Edukatif */}
@@ -648,6 +652,12 @@ export default function App() {
       <OnboardingModal
         isOpen={isOnboardingOpen}
         onClose={handleCloseOnboarding}
+      />
+
+      <KalkulatorWidget
+        isOpen={isCalculatorOpen}
+        onToggle={() => setIsCalculatorOpen((prev) => !prev)}
+        onClose={() => setIsCalculatorOpen(false)}
       />
     </>
   )
