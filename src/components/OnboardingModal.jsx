@@ -4,39 +4,46 @@ import './OnboardingModal.css'
 
 const TOUR_STEPS = [
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(2), .navbar-links .dropdown-toggle',
-        title: '1. Eksplorasi Modul POE',
+        selector: '[data-tour-id="nav-dashboard"], .mobile-brand-row',
+        title: '1. Dashboard / Beranda',
         description:
-            'Klik menu Modul POE untuk mempelajari 3 faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain serta simulasi tumbukan partikel.',
+            'Halaman utama untuk melihat ringkasan materi Laju Reaksi Fase F, tombol pintas simulasi POE, serta keunggulan metode pembelajaran di KimiaKu.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-nav-list .sidebar-nav-item:nth-of-type(3), .nav-btn-kuis',
-        title: '2. Kuis Interaktif & Evaluasi',
+        selector: '[data-tour-id="nav-modul"], .navbar-links .dropdown-toggle',
+        title: '2. Modul POE (Predict – Observe – Explain)',
         description:
-            'Uji pemahamanmu di menu Kuis Interaktif setelah mencoba simulasi. Sistem akan mengevaluasi penguasaan konsep sekaligus mendeteksi miskonsepsi.',
+            'Pelajari 3 modul faktor laju reaksi (Konsentrasi, Luas Permukaan, Suhu & Katalis) dengan tahapan Predict – Observe – Explain dan simulasi partikel 2D.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.sidebar-progress-card, .progress-pill',
-        title: '3. Pantau Progres Belajarmu',
+        selector: '[data-tour-id="nav-diagnostik"]',
+        title: '3. Kuis Diagnostik (5 Soal Awal)',
         description:
-            'Setiap modul dan kuis yang berhasil diselesaikan akan tercatat otomatis di kartu Progres Modul ini sehingga kamu tahu sejauh mana pencapaianmu.',
+            'Kerjakan 5 soal pilihan ganda awal sebelum belajar untuk mendeteksi pemahaman dasar serta mengidentifikasi miskonsepsi umum konsep Laju Reaksi.',
         preferredPlacement: 'right'
     },
     {
-        selector: '.navbar-search-btn, .sidebar-nav-list .sidebar-nav-item:last-of-type',
-        title: '4. Pencarian Cepat & Pustaka',
+        selector: '[data-tour-id="nav-kuis"], .nav-btn-kuis',
+        title: '4. Kuis Evaluasi (10 Soal Akhir)',
         description:
-            'Gunakan fitur pencarian cepat atau menu Referensi & Pustaka untuk menemukan istilah kinetika kimia, rumus laju reaksi, dan sumber belajar pendukung.',
+            'Setelah mempelajari modul POE, kerjakan 10 soal evaluasi akhir bertahap untuk mengukur ketuntasan belajar lengkap dengan kunci jawaban dan pembahasan ilmiah.',
+        preferredPlacement: 'right'
+    },
+    {
+        selector: '[data-tour-id="nav-referensi"]',
+        title: '5. Referensi & Pustaka',
+        description:
+            'Akses buku teks resmi Kemendikdasmen, teori tumbukan ilmiah, simulasi PhET Colorado, dan standar notasi baku IUPAC sebagai sumber belajar tepercaya.',
+        preferredPlacement: 'right'
+    },
+    {
+        selector: '[data-tour-id="btn-header-tour"], .mobile-tour-btn, .sidebar-petunjuk-tour-btn',
+        title: '6. Tombol Tur Fitur',
+        description:
+            'Ingin mengulang tur ini? Klik tombol "Tur Fitur" (ikon tanda tanya) di header atas atau tombol "Mulai Tur Panduan" di Sidebar kiri kapan saja.',
         preferredPlacement: 'bottom'
-    },
-    {
-        selector: '.btn-reopen-onboarding',
-        title: '5. Buka Ulang Panduan Kapan Saja',
-        description:
-            'Panduan ini hanya muncul otomatis 1 kali saat akun pertama kali masuk. Jika suatu saat butuh bantuan lagi, cukup klik tombol di bagian paling bawah halaman ini.',
-        preferredPlacement: 'top'
     }
 ]
 

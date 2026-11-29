@@ -7,7 +7,8 @@ import {
   LogOut,
   X,
   Bookmark,
-  ExternalLink
+  ExternalLink,
+  HelpCircle
 } from 'lucide-react'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
@@ -26,6 +27,7 @@ export default function ResponsiveLayout({
   quizScores = {},
   onResetProgress,
   onOpenSearch,
+  onOpenTour,
   isTeacher
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
@@ -62,6 +64,7 @@ export default function ResponsiveLayout({
         completedTopicsCount={completedTopicsCount}
         totalTopicsCount={totalTopicsCount}
         isTeacher={verifiedTeacher}
+        onOpenTour={onOpenTour}
       />
 
       {/* ========================================================
@@ -84,6 +87,19 @@ export default function ResponsiveLayout({
           </div>
 
           <div className="header-actions-right">
+            {onOpenTour && (
+              <button
+                type="button"
+                className="btn-header-tour"
+                data-tour-id="btn-header-tour"
+                onClick={onOpenTour}
+                title="Buka Tur Fitur Interaktif"
+              >
+                <HelpCircle size={15} />
+                <span>Tur Fitur</span>
+              </button>
+            )}
+
             {/* Status Sinkronisasi & Login Firebase */}
             <GoogleAuthButton isGuest={isGuest} onLogout={onLogout} />
 
@@ -123,6 +139,18 @@ export default function ResponsiveLayout({
             </div>
 
             <div className="mobile-header-actions">
+              {onOpenTour && (
+                <button
+                  type="button"
+                  className="mobile-quick-search-btn mobile-tour-btn"
+                  onClick={onOpenTour}
+                  aria-label="Buka Tur Fitur"
+                  title="Tur Fitur"
+                >
+                  <HelpCircle size={18} />
+                </button>
+              )}
+
               <button
                 type="button"
                 className="mobile-quick-search-btn"

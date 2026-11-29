@@ -21,7 +21,8 @@ export default function Sidebar({
   onLogout,
   completedTopicsCount = 0,
   totalTopicsCount = 3,
-  isTeacher
+  isTeacher,
+  onOpenTour
 }) {
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
   const percent = Math.round((completedTopicsCount / totalTopicsCount) * 100)
@@ -100,6 +101,7 @@ export default function Sidebar({
             <button
               key={item.id}
               type="button"
+              data-tour-id={`nav-${item.id}`}
               className={`sidebar-nav-item transition-all duration-200 ${
                 isActive
                   ? 'active bg-rose-50 text-rose-600 font-semibold border-r-4 border-rose-500'
@@ -136,7 +138,11 @@ export default function Sidebar({
       </div>
 
       {/* 3b. Kartu Ringkas Petunjuk Penggunaan di Sidebar */}
-      <PetunjukPenggunaan onNavigate={onNavigate} isTeacher={verifiedTeacher} />
+      <PetunjukPenggunaan
+        onNavigate={onNavigate}
+        isTeacher={verifiedTeacher}
+        onOpenTour={onOpenTour}
+      />
 
       {/* 4. Bagian Profil Pengguna & Logout di Bawah Sidebar */}
       <div className="sidebar-footer-user">

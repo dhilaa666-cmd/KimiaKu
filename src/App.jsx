@@ -483,6 +483,7 @@ export default function App() {
         quizScores={quizScores}
         onResetProgress={handleResetProgress}
         onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenTour={() => setIsOnboardingOpen(true)}
         isTeacher={isTeacher}
       >
         {/* Temuan 03-01: Indikator Status Konfigurasi Firebase yang Ramah & Edukatif */}

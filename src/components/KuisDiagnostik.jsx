@@ -10,7 +10,9 @@ import {
   BookOpen,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  LayoutGrid,
+  Lightbulb
 } from 'lucide-react'
 import { DIAGNOSTIK_SOAL, getDiagnosticCategory } from '../data/kuisDiagnostikData'
 
@@ -104,7 +106,7 @@ export default function KuisDiagnostik({ onBack }) {
           </div>
           <h1 className="kuis-main-heading">Kuis Diagnostik Konsep & Miskonsepsi</h1>
           <p className="kuis-main-subheading">
-            Kerjakan 5 soal pilihan ganda (A–E) secara bertahap untuk menguji pemahaman teori tumbukan efektif, luas permukaan, konsentrasi, suhu, dan katalis.
+            Kerjakan 5 soal pilihan ganda (A–E) secara bertahap untuk mendeteksi pemahaman dasar serta miskonsepsi umum mengenai teori tumbukan dan faktor laju reaksi.
           </p>
         </div>
 
@@ -119,132 +121,179 @@ export default function KuisDiagnostik({ onBack }) {
         </div>
       </div>
 
-      {/* MODE PENGERJAAN BERTAHAP: 1 Soal per Layar */}
+      {/* MODE PENGERJAAN BERTAHAP 2 KOLOM: Soal Aktif (Kiri) + Peta Pertanyaan & Petunjuk (Kanan) */}
       {!isSubmitted && activeSoal && (
-        <>
-          {/* Indikator Posisi Soal, Progress Bar & Tombol Lompat Nomor Cepat */}
-          <div className="kuis-progress-banner">
-            <div className="progress-info-row">
-              <span>
-                <strong>Soal {currentQuestionIndex + 1} dari {totalQuestions}</strong> • {activeSoal.topik}
-              </span>
-              <strong>
-                Terjawab {totalAnswered} / {totalQuestions} ({stepProgressPercent}%)
-              </strong>
-            </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{ width: `${stepProgressPercent}%` }}
-              />
-            </div>
-            <div className="step-quick-pills" role="navigation" aria-label="Navigasi Nomor Soal">
-              {soalList.map((s, idx) => {
-                const isCurrent = idx === currentQuestionIndex
-                const isAnswered = Boolean(answers[s.id])
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`step-pill-btn ${isCurrent ? 'is-current' : ''} ${
-                      isAnswered ? 'is-answered' : ''
-                    }`}
-                    onClick={() => setCurrentQuestionIndex(idx)}
-                    aria-label={`Buka Soal ${idx + 1}`}
-                    aria-current={isCurrent ? 'step' : undefined}
-                  >
-                    {idx + 1}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Kartu 1 Soal Aktif */}
-          <div className="soal-card">
-            <div className="soal-card-header">
-              <div className="soal-number-pill">
+        <div className="quiz-workspace-grid">
+          <div className="quiz-main-question-col">
+            <div className="kuis-progress-banner">
+              <div className="progress-info-row">
                 <span>
-                  Soal {currentQuestionIndex + 1} dari {totalQuestions}
+                  <strong>
+                    Soal {currentQuestionIndex + 1} dari {totalQuestions}
+                  </strong>{' '}
+                  • {activeSoal.topik}
                 </span>
-                <span className="soal-tag-faktor">{activeSoal.topik}</span>
+                <strong>
+                  Terjawab {totalAnswered} / {totalQuestions} ({stepProgressPercent}%)
+                </strong>
+              </div>
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{ width: `${stepProgressPercent}%` }}
+                />
               </div>
             </div>
 
-            <p className="soal-pertanyaan-text">{activeSoal.pertanyaan}</p>
+            <div className="soal-card">
+              <div className="soal-card-header">
+                <div className="soal-number-pill">
+                  <span>
+                    Soal {currentQuestionIndex + 1} dari {totalQuestions}
+                  </span>
+                  <span className="soal-tag-faktor">{activeSoal.topik}</span>
+                </div>
+              </div>
 
-            {/* Pilihan Ganda A - E */}
-            <div className="opsi-list-grid">
-              {activeSoal.opsi.map((opsiTeks, optIdx) => {
-                const letter = OPTION_LETTERS[optIdx]
-                const isThisSelected = activeAnswer === letter
+              <p className="soal-pertanyaan-text">{activeSoal.pertanyaan}</p>
 
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    className={`opsi-item-btn ${isThisSelected ? 'is-selected' : ''}`}
-                    onClick={() => handleSelectOption(activeSoal.id, letter)}
-                  >
-                    <div className="opsi-letter-box">{letter}</div>
-                    <div className="opsi-content-text">{opsiTeks}</div>
-                  </button>
-                )
-              })}
-            </div>
+              {/* Pilihan Ganda A - E */}
+              <div className="opsi-list-grid">
+                {activeSoal.opsi.map((opsiTeks, optIdx) => {
+                  const letter = OPTION_LETTERS[optIdx]
+                  const isThisSelected = activeAnswer === letter
 
-            {/* Pengingat jika belum memilih opsi pada soal aktif */}
-            {!activeAnswer && (
-              <p className="unanswered-warning diag-warning-inline step-validation-note">
-                <AlertCircle size={16} />
-                <span>Pilih salah satu jawaban (A–E) terlebih dahulu untuk melanjutkan.</span>
-              </p>
-            )}
-            {isLastQuestion && activeAnswer && !allAnswered && (
-              <p className="unanswered-warning diag-warning-inline step-validation-note">
-                <AlertCircle size={16} />
-                <span>
-                  Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Gunakan tombol nomor di atas untuk melengkapinya sebelum Submit Kuis.
-                </span>
-              </p>
-            )}
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      className={`opsi-item-btn ${isThisSelected ? 'is-selected' : ''}`}
+                      onClick={() => handleSelectOption(activeSoal.id, letter)}
+                    >
+                      <div className="opsi-letter-box">{letter}</div>
+                      <div className="opsi-content-text">{opsiTeks}</div>
+                    </button>
+                  )
+                })}
+              </div>
 
-            {/* Tombol Navigasi Bawah Kartu: Sebelumnya & Next / Submit Kuis */}
-            <div className="step-nav-actions">
-              <button
-                type="button"
-                className="btn-step-prev"
-                onClick={handlePrev}
-                disabled={currentQuestionIndex === 0}
-              >
-                <ChevronLeft size={18} />
-                <span>Sebelumnya</span>
-              </button>
-
-              {!isLastQuestion ? (
-                <button
-                  type="button"
-                  className="btn-step-next"
-                  onClick={handleNext}
-                  disabled={!activeAnswer}
-                >
-                  <span>Selanjutnya</span>
-                  <ChevronRight size={18} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-submit-kuis btn-step-submit"
-                  onClick={handleSubmit}
-                  disabled={!allAnswered}
-                >
-                  <Send size={18} />
-                  <span>Submit Kuis</span>
-                </button>
+              {!activeAnswer && (
+                <p className="unanswered-warning diag-warning-inline step-validation-note">
+                  <AlertCircle size={16} />
+                  <span>Pilih salah satu jawaban (A–E) terlebih dahulu untuk melanjutkan.</span>
+                </p>
               )}
+              {isLastQuestion && activeAnswer && !allAnswered && (
+                <p className="unanswered-warning diag-warning-inline step-validation-note">
+                  <AlertCircle size={16} />
+                  <span>
+                    Masih ada {totalQuestions - totalAnswered} soal lain yang belum dijawab. Klik nomor pada Peta Pertanyaan untuk melengkapinya sebelum Submit Kuis.
+                  </span>
+                </p>
+              )}
+
+              <div className="step-nav-actions">
+                <button
+                  type="button"
+                  className="btn-step-prev"
+                  onClick={handlePrev}
+                  disabled={currentQuestionIndex === 0}
+                >
+                  <ChevronLeft size={18} />
+                  <span>Sebelumnya</span>
+                </button>
+
+                {!isLastQuestion ? (
+                  <button
+                    type="button"
+                    className="btn-step-next"
+                    onClick={handleNext}
+                    disabled={!activeAnswer}
+                  >
+                    <span>Selanjutnya</span>
+                    <ChevronRight size={18} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-submit-kuis btn-step-submit"
+                    onClick={handleSubmit}
+                    disabled={!allAnswered}
+                  >
+                    <Send size={18} />
+                    <span>Submit Kuis</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </>
+
+          {/* Kolom Kanan: Panel Peta Pertanyaan & Tips Pengerjaan */}
+          <aside className="quiz-side-panel-col" aria-label="Peta Pertanyaan dan Petunjuk Kuis">
+            <div className="quiz-map-card">
+              <div className="quiz-map-header">
+                <div className="quiz-map-title-wrap">
+                  <LayoutGrid size={16} className="text-teal" />
+                  <h3>Peta Pertanyaan</h3>
+                </div>
+                <span className="quiz-map-counter">
+                  {totalAnswered}/{totalQuestions} Terjawab
+                </span>
+              </div>
+
+              <div className="quiz-map-grid" role="navigation" aria-label="Peta Nomor Soal">
+                {soalList.map((s, idx) => {
+                  const isCurrent = idx === currentQuestionIndex
+                  const isAnswered = Boolean(answers[s.id])
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`quiz-map-num-btn ${isCurrent ? 'is-current' : ''} ${
+                        isAnswered ? 'is-answered' : ''
+                      }`}
+                      onClick={() => setCurrentQuestionIndex(idx)}
+                      aria-label={`Buka Soal ${idx + 1}`}
+                      aria-current={isCurrent ? 'step' : undefined}
+                    >
+                      {idx + 1}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="quiz-map-legend">
+                <span>
+                  <i className="legend-dot current" /> Soal Aktif
+                </span>
+                <span>
+                  <i className="legend-dot answered" /> Sudah Dijawab
+                </span>
+                <span>
+                  <i className="legend-dot empty" /> Belum Dijawab
+                </span>
+              </div>
+            </div>
+
+            <div className="quiz-tips-card">
+              <div className="quiz-tips-header">
+                <Lightbulb size={16} className="text-amber" />
+                <h4>Petunjuk Pengerjaan</h4>
+              </div>
+              <ul className="quiz-tips-list">
+                <li>
+                  Pilih salah satu opsi jawaban untuk mengaktifkan tombol <strong>Selanjutnya</strong>.
+                </li>
+                <li>
+                  Gunakan kotak nomor di <strong>Peta Pertanyaan</strong> untuk berpindah atau meninjau ulang soal.
+                </li>
+                <li>
+                  Kunci jawaban dan pembahasan lengkap terbuka otomatis setelah ke-5 soal di-<strong>Submit</strong>.
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       )}
 
       {/* MODE HASIL & ULASAN LENGKAP (Hanya muncul setelah Submit Kuis) */}
