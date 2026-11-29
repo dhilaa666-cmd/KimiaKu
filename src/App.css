@@ -10178,3 +10178,130 @@ button.badge-chip.clickable:hover {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Step-by-step Quiz Navigation (Kuis Diagnostik & Kuis Evaluasi) */
+.step-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.step-pill-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: #FFFFFF;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.step-pill-btn:hover {
+  border-color: #9EA1D4;
+  color: #2D3748;
+}
+
+.step-pill-btn.is-answered {
+  background: rgba(168, 209, 209, 0.35);
+  border-color: #0D9488;
+  color: #0F766E;
+}
+
+.step-pill-btn.is-current {
+  background: #FD8A8A;
+  border-color: #FD8A8A;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(253, 138, 138, 0.35);
+}
+
+.step-validation-note {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.step-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(223, 235, 235, 0.7);
+}
+
+.btn-step-prev,
+.btn-step-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-step-prev {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-main);
+}
+
+.btn-step-prev:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: #9EA1D4;
+}
+
+.btn-step-prev:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-step-next {
+  background: #0D9488;
+  border: none;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+}
+
+.btn-step-next:hover:not(:disabled) {
+  background: #0F766E;
+  transform: translateY(-1px);
+}
+
+.btn-step-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-step-submit {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 600px) {
+  .step-nav-actions {
+    gap: 10px;
+  }
+
+  .btn-step-prev,
+  .btn-step-next,
+  .btn-step-submit {
+    flex: 1;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+  }
+}
