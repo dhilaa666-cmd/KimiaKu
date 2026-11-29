@@ -688,7 +688,7 @@ export default function PoeInteractiveSection({
                 </strong>
                 <p className="input-field-hint">
                   Hubungkan hasil pengamatanmu dari simulasi dengan konsep <strong>Tumbukan Efektif</strong>, <strong>Energi Kinetik</strong>,{' '}
-                  <strong>Energi Aktivasi (Ea)</strong>, atau <strong>Luas Bidang Sentuh</strong>. Mengapa fenomena laju reaksi tersebut dapat terjadi?
+                  <strong>Energi Aktivasi (Eₐ)</strong>, atau <strong>Luas Bidang Sentuh</strong>. Mengapa fenomena laju reaksi tersebut dapat terjadi?
                 </p>
               </div>
             </div>
@@ -696,7 +696,7 @@ export default function PoeInteractiveSection({
             <textarea
               className="poe-textarea"
               rows={5}
-              placeholder="Hubungkan hasil pengamatan simulasi dengan konsep Tumbukan Efektif, Energi Kinetik, Energi Aktivasi (Ea), atau Luas Bidang Sentuh. Mengapa fenomena laju reaksi tersebut dapat terjadi? (Minimal 20 karakter)..."
+              placeholder="Hubungkan hasil pengamatan simulasi dengan konsep Tumbukan Efektif, Energi Kinetik, Energi Aktivasi (Eₐ), atau Luas Bidang Sentuh. Mengapa fenomena laju reaksi tersebut dapat terjadi? (Minimal 20 karakter)..."
               value={explainText}
               onChange={(e) => setExplainText(e.target.value)}
               onBlur={() => handleSaveDraft()}

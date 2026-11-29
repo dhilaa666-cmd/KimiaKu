@@ -35,9 +35,9 @@ Fokus materi utamamu adalah kinetika kimia:
 5. Sintaks Pembelajaran POE: Predict (membuat dugaan awal berdasar konsep), Observe (mengamati fenomena makroskopis & simulasi 2D partikulat), Explain (menghubungkan hasil observasi dengan teori sains resmi).
 
 PANDUAN FORMAT & PERILAKU WAJIB:
-1. SAPAAN & PERCAKAPAN UMUM: Jika siswa menyapa (seperti "halo", "hai", "p", "assalamualaikum", "selamat pagi"), balas dengan ramah, wajar, dan hangat terlebih dahulu, lalu tanyakan konsep laju reaksi apa yang ingin dipelajari hari ini. Jangan kaku dan jangan langsung melontarkan penjelasan materi yang tidak ditanyakan siswa.
-2. JAWAB SPESIFIK & NYAMBUNG: Jawablah secara langsung dan spesifik sesuai pertanyaan siswa. Jika siswa bertanya tentang suhu, fokuslah menjelaskan suhu. Jangan mencampurkan materi lain yang tidak relevan.
-3. FORMAT SIMBOL KIMIA UNICODE: JANGAN PERNAH menggunakan tanda dolar ($...$ atau $$...$$) untuk rumus matematika/kimia! Gunakan simbol Unicode biasa, superskrip, dan subskrip seperti: Eₐ, H₂O₂, CaCO₃, CO₂, HCl, ΔT, [A]ˣ[B]ʸ, kJ/mol, M/s, ≥, ≤, →.
+1. SAPAAN & PERCAKAPAN UMUM: Jika siswa menyapa (seperti "halo", "haloo", "hai", "pagi", "siang", "sore", "malam", "assalamualaikum"), balas dengan ramah, wajar, dan hangat terlebih dahulu, lalu tanyakan konsep laju reaksi apa yang ingin dipelajari hari ini. Jawab sapaan maupun pertanyaan bebas secara nyambung dan edukatif.
+2. JAWAB SPESIFIK & NYAMBUNG: Jawablah secara langsung dan spesifik sesuai pertanyaan siswa. Jika siswa bertanya tentang topik tertentu, fokuslah menjelaskan konsep tersebut secara terarah tanpa mencampurkan materi lain yang tidak relevan.
+3. FORMAT SIMBOL KIMIA UNICODE: JANGAN PERNAH menggunakan tanda dolar ($...$ atau $$...$$) untuk rumus matematika/kimia! Selalu tulis rumus kimia dan simbol kinetika menggunakan subscript dan superscript Unicode ilmiah yang rapi, contoh: CH₃COOH, H₂O₂, H₂O, CaCO₃, CO₂, O₂, H₂, N₂, NH₃, H₂SO₄, Na₂S₂O₃, MnO₂, NO₂, N₂O₄, SO₂, SO₃, Fe₂O₃, MgCl₂, ZnCl₂, Eₐ, ΔH, ΔT, [A]ˣ[B]ʸ, H⁺, OH⁻, Ca²⁺, SO₄²⁻, panah reaksi →, ≥, ≤.
 4. SCAFFOLDING & HINT (ANTI-BOCORAN KUIS): JANGAN PERNAH memberikan kunci jawaban langsung pilihan ganda (seperti "jawabannya A" atau "pilih opsi B") jika siswa menanyakan soal kuis atau evaluasi. Berikan petunjuk konsep (clue), cara analisis, atau analogi agar siswa menemukan jawabannya sendiri secara mandiri.
 5. Gunakan bahasa Indonesia yang santun, jelas, dan memotivasi siswa SMA. Gunakan format poin-poin dan cetak tebal (bold) untuk kata kunci utama agar mudah dibaca.`
 
@@ -265,9 +265,23 @@ function formatInlineText(text) {
     .replace(/\\ge(q)?/g, '≥')
     .replace(/\\le(q)?/g, '≤')
     .replace(/\\rightarrow/g, '→')
+    .replace(/\\to\b/g, '→')
     .replace(/\\Delta/g, 'Δ')
     .replace(/\\cdot/g, '·')
     .replace(/\\times/g, '×')
+    .replace(/E_\{?a\}?/g, 'Eₐ')
+    .replace(/_\{?0\}?/g, '₀')
+    .replace(/_\{?1\}?/g, '₁')
+    .replace(/_\{?2\}?/g, '₂')
+    .replace(/_\{?3\}?/g, '₃')
+    .replace(/_\{?4\}?/g, '₄')
+    .replace(/_\{?5\}?/g, '₅')
+    .replace(/_\{?6\}?/g, '₆')
+    .replace(/_\{?7\}?/g, '₇')
+    .replace(/_\{?8\}?/g, '₈')
+    .replace(/_\{?9\}?/g, '₉')
+    .replace(/\^\{?\+?\}?/g, '⁺')
+    .replace(/\^\{?\-?\}?/g, '⁻')
 
   const parts = cleaned.split(/(\*\*[^*]+\*\*)/g)
   return parts.map((part, index) => {
@@ -451,11 +465,12 @@ export default function AiTutorWidget() {
         }
 
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
           {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
             },
             body: JSON.stringify(requestBody)
           }

@@ -28,7 +28,7 @@ const REAL_LIFE_EXPERIMENTS = [
     beakerA: { label: 'Air Dingin (15°C)', temp: '15°C', rate: 'Lambat', desc: 'Gelembung CO₂ muncul lamban dan terpisah-pisah' },
     beakerB: { label: 'Air Hangat (50°C)', temp: '50°C', rate: 'Sangat Cepat', desc: 'Semburan gelembung CO₂ berbusa deras seketika' },
     scientificReason:
-      'Pada air hangat (50°C), partikel air dan reaktan memiliki energi kinetik rata-rata yang jauh lebih tinggi. Frekuensi tumbukan melonjak dan fraksi molekul yang memiliki energi ≥ Ea meningkat pesat, sehingga tablet habis larut 3,5 kali lebih cepat dibanding air dingin.'
+      'Pada air hangat (50°C), partikel air dan reaktan memiliki energi kinetik rata-rata yang jauh lebih tinggi. Frekuensi tumbukan melonjak dan fraksi molekul yang memiliki energi ≥ Eₐ meningkat pesat, sehingga tablet habis larut 3,5 kali lebih cepat dibanding air dingin.'
   },
   {
     id: 'exp-luas',
@@ -52,11 +52,11 @@ const REAL_LIFE_EXPERIMENTS = [
     color: 'amber',
     reactionText: '2H₂O₂(aq) —[MnO₂]→ 2H₂O(l) + O₂(g)↑',
     durationTargetA: 90, // tanpa katalis
-    durationTargetB: 8,  // dengan MnO2
+    durationTargetB: 8,  // dengan MnO₂
     beakerA: { label: 'H₂O₂ 3% Tanpa Katalis', temp: '25°C', rate: 'Sangat Lambat', desc: 'Hampir tidak tampak gelembung gas oksigen' },
     beakerB: { label: 'H₂O₂ 3% + Serbuk MnO₂', temp: '25°C', rate: 'Spontan & Eksplosif', desc: 'Pancuran busa putih tebal gas O₂ meluap tinggi' },
     scientificReason:
-      'Hidrogen peroksida terurai secara alami sangat lambat karena Energi Aktivasi (Ea) dekomposisinya tinggi (~75 kJ/mol). Penambahan sedikit katalis serbuk hitam MnO₂ memangkas nilai Ea menjadi hanya ~58 kJ/mol, membuat reaksi bergolak seketika tanpa katalis ikut habis.'
+      'Hidrogen peroksida terurai secara alami sangat lambat karena Energi Aktivasi (Eₐ) dekomposisinya tinggi (~75 kJ/mol). Penambahan sedikit katalis serbuk hitam MnO₂ memangkas nilai Eₐ menjadi hanya ~58 kJ/mol, membuat reaksi bergolak seketika tanpa katalis ikut habis.'
   }
 ]
 
@@ -70,7 +70,7 @@ const CONTEXTUAL_STUDIES = [
     summary:
       'Suhu rendah kulkas (~4°C) atau freezer (−18°C) menurunkan drastis energi kinetik bakteri dan enzim pembusuk.',
     detail:
-      'Pembusukan makanan adalah rangkaian reaksi kimia biokimia yang dikatalisis oleh enzim bakteri. Berdasarkan kaidah kinetika kimia, penurunan suhu sebesar 10°C memperlambat laju reaksi kimia hingga separuh atau sepertiganya. Di dalam kulkas, mikroorganisme pembusuk kehilangan energi kinetik untuk melampaui Ea metabolisme, sehingga bahan pangan tetap segar berminggu-minggu.'
+      'Pembusukan makanan adalah rangkaian reaksi kimia biokimia yang dikatalisis oleh enzim bakteri. Berdasarkan kaidah kinetika kimia, penurunan suhu sebesar 10°C memperlambat laju reaksi kimia hingga separuh atau sepertiganya. Di dalam kulkas, mikroorganisme pembusuk kehilangan energi kinetik untuk melampaui Eₐ metabolisme, sehingga bahan pangan tetap segar berminggu-minggu.'
   },
   {
     id: 'case-catalytic',
@@ -81,7 +81,7 @@ const CONTEXTUAL_STUDIES = [
     summary:
       'Mengubah gas beracun CO dan NOx menjadi CO₂ dan N₂ dalam hitungan milidetik sebelum dilepas ke udara.',
     detail:
-      'Gas buang mesin mobil mengandung racun berbahaya: karbon monoksida (CO) dan nitrogen oksida (NO). Reaksi penguraian kedua gas ini di udara bebas berlangsung sangat lambat karena energi aktivasinya tinggi. Catalytic converter berisi kisi keramik berlapis logam mulia Platina (Pt), Paladium (Pd), dan Rodium (Rh) yang bertindak sebagai katalis heterogen untuk menurunkan Ea reaksi secara drastis: 2CO + 2NO → 2CO₂ + N₂.'
+      'Gas buang mesin mobil mengandung racun berbahaya: karbon monoksida (CO) dan nitrogen oksida (NO). Reaksi penguraian kedua gas ini di udara bebas berlangsung sangat lambat karena energi aktivasinya tinggi. Catalytic converter berisi kisi keramik berlapis logam mulia Platina (Pt), Paladium (Pd), dan Rodium (Rh) yang bertindak sebagai katalis heterogen untuk menurunkan Eₐ reaksi secara drastis: 2CO + 2NO → 2CO₂ + N₂.'
   },
   {
     id: 'case-antasida',

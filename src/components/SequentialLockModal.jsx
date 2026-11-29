@@ -45,7 +45,7 @@ export default function SequentialLockModal({
       id: 'teori-tumbukan',
       number: 3,
       title: 'Modul POE 2: Teori Tumbukan',
-      desc: 'Orientasi Efektif & Energi Aktivasi (Ea)',
+      desc: 'Orientasi Efektif & Energi Aktivasi (Eₐ)',
       isDone: progression.modul2Done,
       icon: Atom
     },

@@ -56,7 +56,7 @@ export default function HeroSection({
     nextStep = {
       id: 'teori-tumbukan',
       label: 'Lanjut ke Modul POE 2: Teori Tumbukan',
-      sublabel: 'Orientasi Tumbukan & Energi Aktivasi (Ea)',
+      sublabel: 'Orientasi Tumbukan & Energi Aktivasi (Eₐ)',
       badge: 'Langkah 3 dari 5'
     }
   } else if (!progression.modul3Done) {
@@ -114,7 +114,7 @@ export default function HeroSection({
       number: '03',
       title: 'Modul POE 2',
       subtitle: 'Teori Tumbukan',
-      description: 'Syarat tumbukan efektif, orientasi molekul, dan energi aktivasi (Ea).',
+      description: 'Syarat tumbukan efektif, orientasi molekul, dan energi aktivasi (Eₐ).',
       icon: Atom,
       color: 'amber',
       isUnlocked: progression.modul1Done,

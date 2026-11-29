@@ -19,7 +19,7 @@ export const kuisDiagnostik5Soal = [
       'Menurut Teori Tumbukan (Collision Theory), tidak semua benturan antarpartikel pereaksi menghasilkan zat hasil reaksi (produk). Syarat mutlak agar suatu tumbukan dapat menghasilkan reaksi kimia (tumbukan efektif) adalah...',
     opsi: [
       { key: 'A', text: 'Partikel pereaksi harus berada dalam wujud gas murni dengan tekanan sangat tinggi.' },
-      { key: 'B', text: 'Partikel bertumbukan dengan orientasi/arah ruang yang tepat serta memiliki energi kinetik minimal sebesar energi aktivasi (E ≥ Ea).' },
+      { key: 'B', text: 'Partikel bertumbukan dengan orientasi/arah ruang yang tepat serta memiliki energi kinetik minimal sebesar energi aktivasi (E ≥ Eₐ).' },
       { key: 'C', text: 'Partikel bertumbukan dengan kecepatan maksimum mendekati kecepatan cahaya tanpa hambatan wadah.' },
       { key: 'D', text: 'Reaksi harus melepaskan seluruh energi ikatan dalam bentuk percikan cahaya atau kalor eksoterm.' },
       { key: 'E', text: 'Jumlah mol partikel zat pereaksi harus sama persis dengan jumlah mol zat produk yang dihasilkan.' }
@@ -29,7 +29,7 @@ export const kuisDiagnostik5Soal = [
     kunciIndex: 1,
     miskonsepsi: 'Siswa sering menganggap bahwa setiap tumbukan yang keras pasti menghasilkan reaksi kimia.',
     pembahasan:
-      'Dua syarat mutlak tumbukan efektif adalah: (1) Syarat Energi: partikel memiliki energi kinetik yang cukup untuk melampaui bukit energi aktivasi (E ≥ Ea). (2) Syarat Orientasi/Geometri: partikel bertumbukan dengan arah atau orientasi ruang yang tepat agar ikatan kimia lama dapat terputus dan ikatan baru dapat terbentuk.'
+      'Dua syarat mutlak tumbukan efektif adalah: (1) Syarat Energi: partikel memiliki energi kinetik yang cukup untuk melampaui bukit energi aktivasi (E ≥ Eₐ). (2) Syarat Orientasi/Geometri: partikel bertumbukan dengan arah atau orientasi ruang yang tepat agar ikatan kimia lama dapat terputus dan ikatan baru dapat terbentuk.'
   },
   {
     id: 'diag-2',
@@ -47,7 +47,7 @@ export const kuisDiagnostik5Soal = [
     kunci: 'C',
     jawabanBenar: 'C',
     kunciIndex: 2,
-    miskonsepsi: 'Miskonsepsi umum: mengira membagi zat menjadi serbuk akan menurunkan energi aktivasi (Ea) atau mengubah energi kinetik.',
+    miskonsepsi: 'Miskonsepsi umum: mengira membagi zat menjadi serbuk akan menurunkan energi aktivasi (Eₐ) atau mengubah energi kinetik.',
     pembahasan:
       'Pada reaksi heterogen (padat-cair), reaksi hanya terjadi pada permukaan zat padat yang bersentuhan dengan cairan. Memperkecil ukuran partikel menjadi serbuk memperluas total luas permukaan bidang sentuh yang terpapar langsung ke zat pereaksi, sehingga frekuensi terjadinya tumbukan efektif per satuan waktu meningkat drastis.'
   },
@@ -69,17 +69,17 @@ export const kuisDiagnostik5Soal = [
     kunciIndex: 0,
     miskonsepsi: 'Miskonsepsi umum: mengira kenaikan konsentrasi mempercepat gerak partikel (kecepatan partikel ditentukan oleh suhu, bukan konsentrasi).',
     pembahasan:
-      'Peningkatan konsentrasi berarti memperbanyak jumlah partikel zat terlarut (ion H⁺) di dalam volume larutan yang sama (kerapatan meningkat). Akibatnya, jarak antarpartikel semakin dekat dan kemungkinan terjadinya tumbukan antarpartikel per detik menjadi lebih sering, memperbesar peluang tumbukan efektif. Konsentrasi TIDAK mengubah kecepatan gerak partikel (energi kinetik) dan TIDAK menurunkan energi aktivasi (Ea).'
+      'Peningkatan konsentrasi berarti memperbanyak jumlah partikel zat terlarut (ion H⁺) di dalam volume larutan yang sama (kerapatan meningkat). Akibatnya, jarak antarpartikel semakin dekat dan kemungkinan terjadinya tumbukan antarpartikel per detik menjadi lebih sering, memperbesar peluang tumbukan efektif. Konsentrasi TIDAK mengubah kecepatan gerak partikel (energi kinetik) dan TIDAK menurunkan energi aktivasi (Eₐ).'
   },
   {
     id: 'diag-4',
     topik: 'Pengaruh Suhu Sistem',
-    indikator: 'Menganalisis kaitan suhu, energi kinetik rata-rata, dan fraksi partikel berenergi ≥ Ea',
+    indikator: 'Menganalisis kaitan suhu, energi kinetik rata-rata, dan fraksi partikel berenergi ≥ Eₐ',
     pertanyaan:
       'Kenaikan suhu sebesar 10 °C pada reaksi kimia umumnya menyebabkan laju reaksi meningkat menjadi dua hingga tiga kali lipat lebih cepat. Penyebab utama peningkatan laju reaksi akibat kenaikan temperatur ini adalah...',
     opsi: [
-      { key: 'A', text: 'Kenaikan suhu menurunkan nilai energi aktivasi (Ea) sehingga reaksi lebih mudah melompati rintangan energi.' },
-      { key: 'B', text: 'Kenaikan suhu menaikkan energi kinetik rata-rata partikel sehingga persentase (fraksi) partikel dengan energi ≥ Ea melonjak drastis.' },
+      { key: 'A', text: 'Kenaikan suhu menurunkan nilai energi aktivasi (Eₐ) sehingga reaksi lebih mudah melompati rintangan energi.' },
+      { key: 'B', text: 'Kenaikan suhu menaikkan energi kinetik rata-rata partikel sehingga persentase (fraksi) partikel dengan energi ≥ Eₐ melonjak drastis.' },
       { key: 'C', text: 'Kenaikan suhu memperbesar ukuran volume wadah sehingga partikel lebih leluasa bergerak.' },
       { key: 'D', text: 'Kenaikan suhu mengubah reaksi endotermik secara instan menjadi reaksi eksotermik murni.' },
       { key: 'E', text: 'Kenaikan suhu menghilangkan gaya tolak elektrostatik antarawan elektron partikel saat bertumbukan.' }
@@ -87,9 +87,9 @@ export const kuisDiagnostik5Soal = [
     kunci: 'B',
     jawabanBenar: 'B',
     kunciIndex: 1,
-    miskonsepsi: 'Miskonsepsi terpopuler: mengira kenaikan suhu menurunkan energi aktivasi (Ea). Nilai Ea reaksi adalah konstan tanpa katalis!',
+    miskonsepsi: 'Miskonsepsi terpopuler: mengira kenaikan suhu menurunkan energi aktivasi (Eₐ). Nilai Eₐ reaksi adalah konstan tanpa katalis!',
     pembahasan:
-      'Suhu adalah ukuran energi kinetik rata-rata partikel. Berdasarkan kurva distribusi Maxwell-Boltzmann, peningkatan suhu menggeser kurva energi ke kanan, sehingga jumlah (fraksi) partikel yang memiliki energi kinetik sama dengan atau melebihi energi aktivasi (E ≥ Ea) bertambah secara eksponensial. Faktor fraksi partikel berenergi cukup inilah pemicu utama melipatgandanya laju reaksi. Energi aktivasi (Ea) nilainya tetap konstan dan tidak dipengaruhi suhu.'
+      'Suhu adalah ukuran energi kinetik rata-rata partikel. Berdasarkan kurva distribusi Maxwell-Boltzmann, peningkatan suhu menggeser kurva energi ke kanan, sehingga jumlah (fraksi) partikel yang memiliki energi kinetik sama dengan atau melebihi energi aktivasi (E ≥ Eₐ) bertambah secara eksponensial. Faktor fraksi partikel berenergi cukup inilah pemicu utama melipatgandanya laju reaksi. Energi aktivasi (Eₐ) nilainya tetap konstan dan tidak dipengaruhi suhu.'
   },
   {
     id: 'diag-5',
@@ -100,7 +100,7 @@ export const kuisDiagnostik5Soal = [
     opsi: [
       { key: 'A', text: 'Menaikkan suhu larutan secara tiba-tiba sehingga molekul H₂O₂ terurai dengan spontan.' },
       { key: 'B', text: 'Bertindak sebagai reaktan utama yang habis terkonsumsi untuk menghasilkan oksigen tambahan.' },
-      { key: 'C', text: 'Menyediakan rute/mekanisme reaksi alternatif yang membutuhkan energi aktivasi (Ea) lebih rendah.' },
+      { key: 'C', text: 'Menyediakan rute/mekanisme reaksi alternatif yang membutuhkan energi aktivasi (Eₐ) lebih rendah.' },
       { key: 'D', text: 'Mempercepat gerak molekul pereaksi sehingga energi kinetik rata-rata molekul meningkat setara pemanasan.' },
       { key: 'E', text: 'Mengubah nilai entalpi reaksi (ΔH) sehingga posisi kesetimbangan bergeser ke arah produk.' }
     ],
@@ -109,7 +109,7 @@ export const kuisDiagnostik5Soal = [
     kunciIndex: 2,
     miskonsepsi: 'Miskonsepsi umum: mengira katalis bekerja dengan cara menambah panas, menambah energi kinetik, atau habis bereaksi.',
     pembahasan:
-      'Katalis mempercepat reaksi dengan cara menyediakan jalur atau mekanisme reaksi alternatif (sering kali membentuk senyawa perantara/kompleks teraktivasi baru) yang memiliki energi aktivasi (Ea) lebih rendah daripada jalur reaksi tanpa katalis. Dengan rintangan energi yang lebih rendah pada suhu yang sama, persentase partikel yang mampu bertumbukan efektif menjadi jauh lebih banyak. Katalis tidak terkonsumsi permanen, tidak mengubah energi kinetik, dan tidak mengubah entalpi reaksi (ΔH).'
+      'Katalis mempercepat reaksi dengan cara menyediakan jalur atau mekanisme reaksi alternatif (sering kali membentuk senyawa perantara/kompleks teraktivasi baru) yang memiliki energi aktivasi (Eₐ) lebih rendah daripada jalur reaksi tanpa katalis. Dengan rintangan energi yang lebih rendah pada suhu yang sama, persentase partikel yang mampu bertumbukan efektif menjadi jauh lebih banyak. Katalis tidak terkonsumsi permanen, tidak mengubah energi kinetik, dan tidak mengubah entalpi reaksi (ΔH).'
   }
 ]
 

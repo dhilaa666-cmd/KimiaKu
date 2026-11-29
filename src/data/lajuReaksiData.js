@@ -136,7 +136,7 @@ export const modulFaktorLaju = {
       nomor: 4,
       nama: 'Pengaruh Katalis',
       parameter: 'Zat Perantara (Penurun Energi Aktivasi Eₐ)',
-      reaksi: '2H₂O₂(aq) ──[FeCl₃/MnO₂]──> 2H₂O(l) + O₂(g)',
+      reaksi: '2H₂O₂(aq) ──[FeCl₃/MnO₂]──→ 2H₂O(l) + O₂(g)',
       predict: {
         pertanyaan:
           'Apa peran utama penambahan sedikit katalis (misalnya larutan besi(III) klorida (FeCl₃) atau mangan dioksida (MnO₂)) pada reaksi penguraian hidrogen peroksida (H₂O₂)?',
@@ -155,7 +155,7 @@ export const modulFaktorLaju = {
           'Larutan H₂O₂ murni terurai sangat lambat dan gelembung gas O₂ hampir tidak teramati. Begitu beberapa tetes larutan FeCl₃ (atau sedikit serbuk MnO₂) ditambahkan, seketika terjadi luapan busa dan semburan gelembung gas O₂ yang sangat lebat dan cepat tanpa perlu dipanaskan.',
         deskripsiMikro:
           'Katalis (seperti ion Fe³⁺ atau permukaan MnO₂) berinteraksi langsung dengan molekul H₂O₂ untuk membentuk senyawa kompleks teraktivasi perantara yang memiliki energi potensial lebih rendah. Tahapan reaksi baru ini memiliki rintangan energi (Eₐ) yang jauh lebih rendah daripada mekanisme tanpa katalis.',
-        persamaanReaksi: '2H₂O₂(aq) ──[FeCl₃]──> 2H₂O(l) + O₂(g)'
+        persamaanReaksi: '2H₂O₂(aq) ──[FeCl₃]──→ 2H₂O(l) + O₂(g)'
       },
       explain: {
         ringkasan:
@@ -256,7 +256,7 @@ export const modulFaktorLaju = {
       id: 'kuis-6',
       faktor: 'Modul 1: Stoikiometri Laju Reaksi',
       pertanyaan:
-        'Pada reaksi pembentukan gas amonia: N2(g) + 3H2(g) → 2NH3(g), jika laju pengurangan gas H2 adalah 0,06 M/s, berapakah laju pembentukan gas NH3?',
+        'Pada reaksi pembentukan gas amonia: N₂(g) + 3H₂(g) → 2NH₃(g), jika laju pengurangan gas H₂ adalah 0,06 M/s, berapakah laju pembentukan gas NH₃?',
       opsi: [
         '0,02 M/s',
         '0,04 M/s',
@@ -267,24 +267,24 @@ export const modulFaktorLaju = {
       jawabanBenar: 'B',
       jawabanBenarIndex: 1,
       pembahasan:
-        'Perbandingan laju reaksi sebanding dengan koefisien reaksinya: v NH3 = (2/3) × 0,06 M/s = 0,04 M/s.'
+        'Perbandingan laju reaksi sebanding dengan koefisien reaksinya: v NH₃ = (2/3) × 0,06 M/s = 0,04 M/s.'
     },
     {
       id: 'kuis-7',
       faktor: 'Modul 1: Persamaan & Orde Reaksi',
       pertanyaan:
-        'Dari percobaan reaksi 2NO(g) + H2(g) → N2O(g) + H2O(g), jika [NO] dinaikkan 2× pada [H2] tetap, laju reaksi menjadi 4× lebih cepat. Sementara jika [H2] dinaikkan 2× pada [NO] tetap, laju reaksi menjadi 2× lebih cepat. Persamaan laju reaksi tersebut adalah...',
+        'Dari percobaan reaksi 2NO(g) + H₂(g) → N₂O(g) + H₂O(g), jika [NO] dinaikkan 2× pada [H₂] tetap, laju reaksi menjadi 4× lebih cepat. Sementara jika [H₂] dinaikkan 2× pada [NO] tetap, laju reaksi menjadi 2× lebih cepat. Persamaan laju reaksi tersebut adalah...',
       opsi: [
-        'v = k[NO][H2]',
-        'v = k[NO][H2]²',
-        'v = k[NO]²[H2]',
-        'v = k[NO]²[H2]²',
-        'v = k[NO]⁴[H2]²'
+        'v = k[NO][H₂]',
+        'v = k[NO][H₂]²',
+        'v = k[NO]²[H₂]',
+        'v = k[NO]²[H₂]²',
+        'v = k[NO]⁴[H₂]²'
       ],
       jawabanBenar: 'C',
       jawabanBenarIndex: 2,
       pembahasan:
-        'Orde terhadap NO adalah 2 (2^x = 4) dan orde terhadap H2 adalah 1 (2^y = 2), sehingga persamaan lajunya v = k[NO]²[H2].'
+        'Orde terhadap NO adalah 2 (2^x = 4) dan orde terhadap H₂ adalah 1 (2^y = 2), sehingga persamaan lajunya v = k[NO]²[H₂].'
     },
     {
       id: 'kuis-8',
@@ -293,7 +293,7 @@ export const modulFaktorLaju = {
         'Menurut Teori Tumbukan, tidak semua tumbukan antarpartikel pereaksi dapat menghasilkan zat produk. Syarat utama agar suatu tumbukan tergolong sebagai tumbukan efektif adalah...',
       opsi: [
         'Partikel memiliki massa molekul relatif yang sama besar',
-        'Partikel bertumbukan dengan orientasi yang tepat dan memiliki energi kinetik minimal sebesar energi aktivasi (Ea)',
+        'Partikel bertumbukan dengan orientasi yang tepat dan memiliki energi kinetik minimal sebesar energi aktivasi (Eₐ)',
         'Reaksi berlangsung dalam wadah tertutup pada suhu ruang',
         'Volume larutan pereaksi lebih besar daripada volume produk',
         'Konsentrasi seluruh pereaksi dibuat sama sebelum dicampurkan'
@@ -301,18 +301,18 @@ export const modulFaktorLaju = {
       jawabanBenar: 'B',
       jawabanBenarIndex: 1,
       pembahasan:
-        'Tumbukan efektif terjadi jika partikel bertumbukan dengan arah/orientasi ruang yang tepat serta memiliki energi minimal sebesar energi aktivasi (Ea).'
+        'Tumbukan efektif terjadi jika partikel bertumbukan dengan arah/orientasi ruang yang tepat serta memiliki energi minimal sebesar energi aktivasi (Eₐ).'
     },
     {
       id: 'kuis-9',
       faktor: 'Modul 3: Luas Permukaan Bidang Sentuh',
       pertanyaan:
-        'Sebanyak 5 gram batu pualam (CaCO3) berbentuk serbuk bereaksi jauh lebih cepat dengan larutan HCl 1 M dibandingkan 5 gram batu pualam berbentuk bongkahan pada suhu yang sama. Penjelasan mikroskopis yang paling tepat adalah...',
+        'Sebanyak 5 gram batu pualam (CaCO₃) berbentuk serbuk bereaksi jauh lebih cepat dengan larutan HCl 1 M dibandingkan 5 gram batu pualam berbentuk bongkahan pada suhu yang sama. Penjelasan mikroskopis yang paling tepat adalah...',
       opsi: [
-        'Serbuk CaCO3 menurunkan energi aktivasi reaksi secara langsung',
-        'Serbuk CaCO3 meningkatkan energi kinetik rata-rata molekul HCl',
+        'Serbuk CaCO₃ menurunkan energi aktivasi reaksi secara langsung',
+        'Serbuk CaCO₃ meningkatkan energi kinetik rata-rata molekul HCl',
         'Serbuk memiliki luas permukaan bidang sentuh yang lebih besar sehingga frekuensi tumbukan antarpartikel meningkat',
-        'Massa jenis serbuk CaCO3 lebih kecil sehingga mudah menguap',
+        'Massa jenis serbuk CaCO₃ lebih kecil sehingga mudah menguap',
         'Konsentrasi larutan HCl otomatis bertambah saat dicampur serbuk'
       ],
       jawabanBenar: 'C',
@@ -328,14 +328,14 @@ export const modulFaktorLaju = {
       opsi: [
         'Meningkatkan kecepatan gerak dan energi kinetik rata-rata partikel pereaksi',
         'Menaikkan suhu sistem reaksi sehingga partikel bergerak lebih cepat',
-        'Menyediakan jalur mekanisme reaksi alternatif dengan energi aktivasi (Ea) yang lebih rendah',
+        'Menyediakan jalur mekanisme reaksi alternatif dengan energi aktivasi (Eₐ) yang lebih rendah',
         'Memperbesar konsentrasi partikel pereaksi di dalam wadah reaksi',
         'Mengubah nilai perubahan entalpi (ΔH) reaksi menjadi lebih negatif'
       ],
       jawabanBenar: 'C',
       jawabanBenarIndex: 2,
       pembahasan:
-        'Katalis tidak mempercepat gerak partikel, melainkan menurunkan energi aktivasi (Ea) melalui jalur reaksi alternatif.'
+        'Katalis tidak mempercepat gerak partikel, melainkan menurunkan energi aktivasi (Eₐ) melalui jalur reaksi alternatif.'
     }
   ]
 }

@@ -544,7 +544,7 @@ export default function ModuleDetailPage({
                 <div className="quiz-cta-badge">Langkah Terakhir Modul</div>
                 <h3 className="quiz-cta-title">Uji Kompetensi Kinetika Kimia (10 Soal Evaluasi)</h3>
                 <p className="quiz-cta-desc">
-                  Ukur pemahaman Anda mengenai seluruh faktor laju reaksi, energi aktivasi (Ea), persamaan laju, dan teori tumbukan. Jawaban tersimpan otomatis secara Local-First dan tersinkronisasi ke Firestore.
+                  Ukur pemahaman Anda mengenai seluruh faktor laju reaksi, energi aktivasi (Eₐ), persamaan laju, dan teori tumbukan. Jawaban tersimpan otomatis secara Local-First dan tersinkronisasi ke Firestore.
                 </p>
               </div>
               <div className="quiz-cta-right">

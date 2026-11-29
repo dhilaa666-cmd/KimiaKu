@@ -20,8 +20,8 @@ export default function ConceptMindMap({ onOpenGlossary }) {
       color: 'coral',
       icon: Flame,
       macroDesc: 'Reaksi berlangsung jauh lebih cepat saat dipanaskan (ΔT = +10°C melipatgandakan laju 2-3x).',
-      microEffect: 'Energi Kinetik (Ek) partikel melonjak drastis',
-      collisionLink: 'Fraksi partikel dengan Ek ≥ Ea meningkat tajam (Kurva Maxwell-Boltzmann bergeser ke kanan)',
+      microEffect: 'Energi Kinetik (Eₖ) partikel melonjak drastis',
+      collisionLink: 'Fraksi partikel dengan Eₖ ≥ Eₐ meningkat tajam (Kurva Maxwell-Boltzmann bergeser ke kanan)',
       outcome: 'Frekuensi tumbukan efektif naik eksponensial → laju reaksi (v) melonjak tinggi'
     },
     konsentrasi: {
@@ -48,8 +48,8 @@ export default function ConceptMindMap({ onOpenGlossary }) {
       icon: Zap,
       macroDesc: 'Reaksi yang lambat atau mandek langsung bergolak cepat saat katalis dimasukkan.',
       microEffect: 'Menyediakan rute/mekanisme reaksi baru dengan keadaan transisi berenergi rendah',
-      collisionLink: 'Menurunkan nilai Energi Aktivasi (Ea_katalis < Ea_tanpa_katalis) tanpa mengubah ΔH',
-      outcome: 'Jauh lebih banyak partikel yang mampu melampaui bukit Ea pada suhu kamar'
+      collisionLink: 'Menurunkan nilai Energi Aktivasi (Eₐ (katalis) < Eₐ (tanpa katalis)) tanpa mengubah ΔH',
+      outcome: 'Jauh lebih banyak partikel yang mampu melampaui bukit Eₐ pada suhu kamar'
     }
   }
 
@@ -144,7 +144,7 @@ export default function ConceptMindMap({ onOpenGlossary }) {
           <CheckCircle2 size={18} className="text-emerald" />
           <div className="summary-text">
             <strong>Hukum Kunci Tumbukan:</strong> Laju reaksi berbanding lurus dengan{' '}
-            <em>frekuensi tumbukan (Z)</em>, <em>fraksi energi kinetik ≥ Ea (f)</em>, dan{' '}
+            <em>frekuensi tumbukan (Z)</em>, <em>fraksi energi kinetik ≥ Eₐ (f)</em>, dan{' '}
             <em>faktor ketepatan orientasi geometri (p)</em>.
           </div>
         </div>

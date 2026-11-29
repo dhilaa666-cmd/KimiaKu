@@ -13,7 +13,7 @@ export const QUIZ_DATA = {
       question:
         'Mengapa peningkatan konsentrasi larutan pereaksi dapat meningkatkan laju reaksi kimia secara signifikan?',
       options: [
-        'Karena konsentrasi tinggi menurunkan Energi Aktivasi (Ea) reaksi secara spontan.',
+        'Karena konsentrasi tinggi menurunkan Energi Aktivasi (Eₐ) reaksi secara spontan.',
         'Karena jumlah partikel per satuan volume bertambah, sehingga frekuensi tumbukan antarpartikel meningkat.',
         'Karena partikel reaktan berubah sifat kimianya menjadi lebih reaktif.',
         'Karena peningkatan konsentrasi selalu menaikkan suhu larutan secara otomatis.'
@@ -43,12 +43,12 @@ export const QUIZ_DATA = {
       options: [
         'Kenaikan suhu mengubah wujud zat reaktan menjadi fase gas yang bergerak bebas.',
         'Kenaikan suhu menurunkan nilai tetapan gas ideal (R) dalam persamaan kimia.',
-        'Kenaikan suhu meningkatkan energi kinetik partikel sehingga persentase partikel yang energinya melampaui Ea meningkat drastis.',
+        'Kenaikan suhu meningkatkan energi kinetik partikel sehingga persentase partikel yang energinya melampaui Eₐ meningkat drastis.',
         'Kenaikan suhu memperbesar ukuran diameter molekul reaktan sehingga lebih mudah bersenggolan.'
       ],
       correctIndex: 2,
       explanation:
-        'Berdasarkan kurva distribusi Maxwell-Boltzmann, peningkatan temperatur meningkatkan energi kinetik rata-rata partikel. Fraksi (proporsi) partikel yang energinya sama atau lebih besar dari Energi Aktivasi (E ≥ E<sub>a</sub>) melonjak signifikan, sehingga jumlah tumbukan yang sukses menjadi produk berlipat ganda.'
+        'Berdasarkan kurva distribusi Maxwell-Boltzmann, peningkatan temperatur meningkatkan energi kinetik rata-rata partikel. Fraksi (proporsi) partikel yang energinya sama atau lebih besar dari Energi Aktivasi (E ≥ Eₐ) melonjak signifikan, sehingga jumlah tumbukan yang sukses menjadi produk berlipat ganda.'
     },
     {
       id: 'q1-4',
@@ -56,13 +56,13 @@ export const QUIZ_DATA = {
         'Bagaimanakah mekanisme kerja penambahan katalis dalam mempercepat penguraian hidrogen peroksida (2H₂O₂ → 2H₂O + O₂)?',
       options: [
         'Katalis menaikkan suhu larutan sehingga partikel bergerak lebih gesit.',
-        'Katalis menyediakan rute reaksi baru dengan Energi Aktivasi (Ea) yang lebih rendah.',
+        'Katalis menyediakan rute reaksi baru dengan Energi Aktivasi (Eₐ) yang lebih rendah.',
         'Katalis meningkatkan perubahan entalpi reaksi (ΔH) sehingga melepaskan lebih banyak kalor.',
         'Katalis mengikat molekul air (H₂O) sehingga reaksi terdorong ke arah pembentukan gas O₂.'
       ],
       correctIndex: 1,
       explanation:
-        'Katalis bekerja dengan membentuk senyawa antara (intermedier) yang membuka rute mekanisme reaksi alternatif. Rute ini memiliki rintangan Energi Aktivasi (E<sub>a</sub>) yang jauh lebih rendah daripada rute tanpa katalis, tanpa mengubah nilai ΔH reaksi atau ikut habis di akhir reaksi.'
+        'Katalis bekerja dengan membentuk senyawa antara (intermedier) yang membuka rute mekanisme reaksi alternatif. Rute ini memiliki rintangan Energi Aktivasi (Eₐ) yang jauh lebih rendah daripada rute tanpa katalis, tanpa mengubah nilai ΔH reaksi atau ikut habis di akhir reaksi.'
     },
     {
       id: 'q1-5',
@@ -86,18 +86,18 @@ export const QUIZ_DATA = {
         'Menurut Teori Tumbukan, apakah setiap tumbukan yang terjadi antarmolekul pereaksi selalu menghasilkan reaksi kimia?',
       options: [
         'Ya, asalkan molekul-molekul tersebut berada dalam fase larutan atau gas.',
-        'Tidak, hanya tumbukan yang memiliki energi kinetik ≥ Ea dan orientasi spasial yang tepat yang menghasilkan reaksi.',
+        'Tidak, hanya tumbukan yang memiliki energi kinetik ≥ Eₐ dan orientasi spasial yang tepat yang menghasilkan reaksi.',
         'Ya, selama konsentrasi reaktan cukup tinggi dalam wadah tertutup.',
         'Tidak, hanya tumbukan yang disertai kenaikan volume wadah yang menghasilkan produk.'
       ],
       correctIndex: 1,
       explanation:
-        'Tumbukan antarmolekul hanya menghasilkan reaksi jika merupakan tumbukan efektif. Dua syarat mutlak tumbukan efektif adalah: (1) energi kinetik partikel saat bertumbukan harus cukup untuk mengatasi Energi Aktivasi (E ≥ E<sub>a</sub>), dan (2) posisi/sudut benturan (orientasi geometri) molekul harus tepat agar ikatan baru dapat tersusun.'
+        'Tumbukan antarmolekul hanya menghasilkan reaksi jika merupakan tumbukan efektif. Dua syarat mutlak tumbukan efektif adalah: (1) energi kinetik partikel saat bertumbukan harus cukup untuk mengatasi Energi Aktivasi (E ≥ Eₐ), dan (2) posisi/sudut benturan (orientasi geometri) molekul harus tepat agar ikatan baru dapat tersusun.'
     },
     {
       id: 'q2-2',
       question:
-        'Apakah yang dimaksud dengan Energi Aktivasi (Ea) dalam profil reaksi kimia?',
+        'Apakah yang dimaksud dengan Energi Aktivasi (Eₐ) dalam profil reaksi kimia?',
       options: [
         'Total energi kalor yang dilepaskan ke lingkungan saat reaksi selesai.',
         'Energi minimum yang harus dimiliki molekul pereaksi untuk mencapai keadaan transisi (kompleks teraktivasi).',
@@ -106,7 +106,7 @@ export const QUIZ_DATA = {
       ],
       correctIndex: 1,
       explanation:
-        'Energi Aktivasi (E<sub>a</sub>) adalah rintangan energi minimum yang harus dilampaui oleh molekul-molekul reaktan yang bertumbukan agar ikatan kimia lama terputus dan terbentuk kompleks teraktivasi berenergi tinggi sebelum bertransformasi menjadi produk.'
+        'Energi Aktivasi (Eₐ) adalah rintangan energi minimum yang harus dilampaui oleh molekul-molekul reaktan yang bertumbukan agar ikatan kimia lama terputus dan terbentuk kompleks teraktivasi berenergi tinggi sebelum bertransformasi menjadi produk.'
     },
     {
       id: 'q2-3',
@@ -143,12 +143,12 @@ export const QUIZ_DATA = {
       options: [
         'Energi keadaan awal reaktan (H reaktan).',
         'Energi keadaan akhir produk (H produk).',
-        'Ketinggian puncak bukit energi (Energi Aktivasi, Ea).',
+        'Ketinggian puncak bukit energi (Energi Aktivasi, Eₐ).',
         'Nilai perubahan entalpi reaksi total (ΔH).'
       ],
       correctIndex: 2,
       explanation:
-        'Katalis hanya menurunkan ketinggian puncak energi aktivasi (E<sub>a</sub>) dengan cara membuka mekanisme reaksi baru. Katalis sama sekali tidak mengubah tingkat energi reaktan awal, energi produk akhir, maupun nilai entalpi reaksi total (ΔH = H<sub>produk</sub> − H<sub>reaktan</sub>).'
+        'Katalis hanya menurunkan ketinggian puncak energi aktivasi (Eₐ) dengan cara membuka mekanisme reaksi baru. Katalis sama sekali tidak mengubah tingkat energi reaktan awal, energi produk akhir, maupun nilai entalpi reaksi total (ΔH = H_produk − H_reaktan).'
     }
   ],
   'makroskopis-fenomena': [
@@ -206,7 +206,7 @@ export const QUIZ_DATA = {
       ],
       correctIndex: 1,
       explanation:
-        'Sifat alami zat dan struktur ikatan pereaksi sangat memengaruhi besarnya Energi Aktivasi (E<sub>a</sub>). Serbuk mesiu kembang api memiliki ikatan kimia yang mudah terurai dan bereaksi sangat eksoterm dalam sekejap (laju sangat tinggi), sedangkan oksidasi besi memerlukan E<sub>a</sub> yang lebih tinggi pada suhu ruang (laju lambat).'
+        'Sifat alami zat dan struktur ikatan pereaksi sangat memengaruhi besarnya Energi Aktivasi (Eₐ). Serbuk mesiu kembang api memiliki ikatan kimia yang mudah terurai dan bereaksi sangat eksoterm dalam sekejap (laju sangat tinggi), sedangkan oksidasi besi memerlukan Eₐ yang lebih tinggi pada suhu ruang (laju lambat).'
     },
     {
       id: 'q3-5',

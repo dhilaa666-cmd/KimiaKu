@@ -22,7 +22,7 @@ const REFERENSI_ITEMS = [
     penulis: 'Max Trautz (1916) & William Lewis (1918) / Henry Eyring (1935)',
     penerbit: 'Journal of the Chemical Society / Chemical Reviews',
     deskripsi:
-      'Persamaan Arrhenius k = A · e^(-Ea/RT), hubungan energi kinetik partikel Maxwell-Boltzmann dengan ambang energi aktivasi (Ea), dan syarat orientasi tumbukan efektif.',
+      'Persamaan Arrhenius k = A · e^(−Eₐ/RT), hubungan energi kinetik partikel Maxwell-Boltzmann dengan ambang energi aktivasi (Eₐ), dan syarat orientasi tumbukan efektif.',
     icon: Atom,
     badgeColor: 'amber',
     statusTautan: 'Tersedia Online',
@@ -48,7 +48,7 @@ const REFERENSI_ITEMS = [
     penulis: 'International Union of Pure and Applied Chemistry',
     penerbit: 'IUPAC Standards (Edisi Resmi)',
     deskripsi:
-      'Kaidah baku penulisan notasi rumus kimia, hukum laju reaksi r = k[A]^m[B]^n, subskrip spesi larutan (aq, s, l, g), dan penetapan satuan kinetika laju reaksi.',
+      'Kaidah baku penulisan notasi rumus kimia, hukum laju reaksi r = k[A]ᵐ[B]ⁿ, subskrip spesi larutan (aq, s, l, g), dan penetapan satuan kinetika laju reaksi.',
     icon: GraduationCap,
     badgeColor: 'coral',
     statusTautan: 'Tersedia Online',

@@ -66,8 +66,8 @@ export const MODULES_DATA = [
     keyPoints: [
       'Peningkatan konsentrasi menambah kerapatan partikel per satuan volume, sehingga peluang tumbukan antarpartikel meningkat.',
       'Memperkecil ukuran partikel (menjadi serbuk) memperluas bidang sentuh, membuka lebih banyak area permukaan untuk bertumbukan.',
-      'Kenaikan suhu meningkatkan energi kinetik rata-rata partikel, sehingga partikel bergerak lebih cepat dan lebih banyak melampaui energi aktivasi (Ea).',
-      'Katalis menyediakan rute reaksi baru dengan energi aktivasi (Ea) lebih rendah tanpa ikut terkonsumsi secara permanen di akhir reaksi.'
+      'Kenaikan suhu meningkatkan energi kinetik rata-rata partikel, sehingga partikel bergerak lebih cepat dan lebih banyak melampaui energi aktivasi (Eₐ).',
+      'Katalis menyediakan rute reaksi baru dengan energi aktivasi (Eₐ) lebih rendah tanpa ikut terkonsumsi secara permanen di akhir reaksi.'
     ],
     comprehensiveContent: {
       introduction:
@@ -92,11 +92,11 @@ export const MODULES_DATA = [
         {
           title: '3. Pengaruh Suhu (Temperatur)',
           explanation:
-            'Suhu merupakan ukuran energi kinetik rata-rata partikel. Kenaikan suhu sebesar 10°C umumnya melipatgandakan laju reaksi (menjadi 2 hingga 3 kali lebih cepat). Secara mikroskopis, kenaikan suhu membuat partikel bergerak lebih cepat, menghasilkan frekuensi tumbukan yang lebih tinggi. Yang lebih penting, fraksi partikel yang memiliki energi kinetik sama atau lebih besar dari energi aktivasi (Ea) melonjak drastis berdasarkan distribusi Maxwell-Boltzmann.',
+            'Suhu merupakan ukuran energi kinetik rata-rata partikel. Kenaikan suhu sebesar 10°C umumnya melipatgandakan laju reaksi (menjadi 2 hingga 3 kali lebih cepat). Secara mikroskopis, kenaikan suhu membuat partikel bergerak lebih cepat, menghasilkan frekuensi tumbukan yang lebih tinggi. Yang lebih penting, fraksi partikel yang memiliki energi kinetik sama atau lebih besar dari energi aktivasi (Eₐ) melonjak drastis berdasarkan distribusi Maxwell-Boltzmann.',
           notations: [
-            'T naik → Ek naik',
+            'T naik → Eₖ naik',
             'v₂ = v₁ × n^((T₂ - T₁) / ΔT)',
-            'Fraksi molekul dengan E ≥ Ea meningkat'
+            'Fraksi molekul dengan E ≥ Eₐ meningkat'
           ],
           dailyExample:
             'Daging dan susu disimpan di lemari es (suhu rendah 4°C) agar reaksi pembusukan oleh bakteri melambat secara signifikan, sehingga makanan bertahan berminggu-minggu.'
@@ -104,8 +104,8 @@ export const MODULES_DATA = [
         {
           title: '4. Pengaruh Katalis',
           explanation:
-            'Katalis adalah zat yang mempercepat reaksi kimia tanpa dirinya mengalami perubahan kimiawi permanen di akhir reaksi. Katalis bekerja dengan cara menawarkan mekanisme reaksi alternatif yang memiliki energi aktivasi (Ea) lebih rendah dibanding reaksi tanpa katalis. Akibatnya, pada suhu yang sama, persentase partikel yang energinya mampu melampaui puncak energi aktivasi menjadi jauh lebih banyak.',
-          notations: ['Ea (dengan katalis) < Ea (tanpa katalis)', 'Katalis tidak mengubah ΔH reaksi'],
+            'Katalis adalah zat yang mempercepat reaksi kimia tanpa dirinya mengalami perubahan kimiawi permanen di akhir reaksi. Katalis bekerja dengan cara menawarkan mekanisme reaksi alternatif yang memiliki energi aktivasi (Eₐ) lebih rendah dibanding reaksi tanpa katalis. Akibatnya, pada suhu yang sama, persentase partikel yang energinya mampu melampaui puncak energi aktivasi menjadi jauh lebih banyak.',
+          notations: ['Eₐ (dengan katalis) < Eₐ (tanpa katalis)', 'Katalis tidak mengubah ΔH reaksi'],
           dailyExample:
             'Enzim ptialin (amilase) dalam air liur manusia bertindak sebagai biokatalis yang memecah amilum menjadi maltosa dalam hitungan detik di dalam mulut.'
         }
@@ -133,7 +133,7 @@ export const MODULES_DATA = [
         }
       ],
       explanationPoe:
-        'Peningkatan konsentrasi (0,5 M → 2,0 M) menambah kerapatan partikel per volume wadah, melipatgandakan peluang terjadinya tumbukan. Kenaikan suhu (25°C → 50°C) meningkatkan energi kinetik rata-rata partikel, sehingga partikel bergerak lebih cepat dan lebih banyak tumbukan yang memiliki energi melebihi E<sub>a</sub>. Gabungan kedua faktor ini menyebabkan laju reaksi melonjak secara eksponensial!'
+        'Peningkatan konsentrasi (0,5 M → 2,0 M) menambah kerapatan partikel per volume wadah, melipatgandakan peluang terjadinya tumbukan. Kenaikan suhu (25°C → 50°C) meningkatkan energi kinetik rata-rata partikel, sehingga partikel bergerak lebih cepat dan lebih banyak tumbukan yang memiliki energi melebihi Eₐ. Gabungan kedua faktor ini menyebabkan laju reaksi melonjak secara eksponensial!'
     }
   },
   {
@@ -147,7 +147,7 @@ export const MODULES_DATA = [
     estimatedTime: '25 Menit',
     totalActivities: 3,
     description:
-      'Bedah secara mikroskopis syarat terjadinya reaksi kimia: frekuensi tumbukan, orientasi ruang partikel yang tepat, dan energi kinetik minimum untuk melampaui Energi Aktivasi (E<sub>a</sub>).',
+      'Bedah secara mikroskopis syarat terjadinya reaksi kimia: frekuensi tumbukan, orientasi ruang partikel yang tepat, dan energi kinetik minimum untuk melampaui Energi Aktivasi (Eₐ).',
     sampleReaction: {
       reactants: [
         { coeff: '2', formula: 'NO', state: 'g' },
@@ -163,15 +163,13 @@ export const MODULES_DATA = [
         label: 'Persamaan Arrhenius',
         formulaParts: [
           { text: 'k = A × e' },
-          { sup: '−Ea / (R × T)' }
+          { sup: '−Eₐ / (R × T)' }
         ]
       },
       {
         label: 'Energi Aktivasi',
         formulaParts: [
-          { text: 'E' },
-          { sub: 'a' },
-          { text: ' = E' },
+          { text: 'Eₐ = E' },
           { sub: 'kompleks' },
           { text: ' − E' },
           { sub: 'reaktan' }
@@ -180,17 +178,15 @@ export const MODULES_DATA = [
       {
         label: 'Tumbukan Efektif',
         formulaParts: [
-          { text: 'Laju = Z × f × p (Z: frekuensi, f: fraksi energi ≥ E' },
-          { sub: 'a' },
-          { text: ', p: faktor orientasi)' }
+          { text: 'Laju = Z × f × p (Z: frekuensi, f: fraksi energi ≥ Eₐ, p: faktor orientasi)' }
         ]
       }
     ],
     keyPoints: [
       'Tidak setiap tumbukan antarpartikel menghasilkan reaksi kimia; hanya tumbukan efektif yang menghasilkan produk.',
-      'Dua syarat mutlak tumbukan efektif: memiliki energi kinetik ≥ Energi Aktivasi (Ea) dan memiliki orientasi spasial (sudut benturan) yang tepat.',
-      'Energi Aktivasi (Ea) adalah energi kinetik minimum yang harus dimiliki molekul pereaksi untuk mencapai keadaan transisi (kompleks teraktivasi).',
-      'Kurva distribusi Maxwell-Boltzmann menggambarkan fraksi molekul yang memiliki energi cukup untuk melampaui Ea pada temperatur tertentu.'
+      'Dua syarat mutlak tumbukan efektif: memiliki energi kinetik ≥ Energi Aktivasi (Eₐ) dan memiliki orientasi spasial (sudut benturan) yang tepat.',
+      'Energi Aktivasi (Eₐ) adalah energi kinetik minimum yang harus dimiliki molekul pereaksi untuk mencapai keadaan transisi (kompleks teraktivasi).',
+      'Kurva distribusi Maxwell-Boltzmann menggambarkan fraksi molekul yang memiliki energi cukup untuk melampaui Eₐ pada temperatur tertentu.'
     ],
     comprehensiveContent: {
       introduction:
@@ -199,37 +195,37 @@ export const MODULES_DATA = [
         {
           title: '1. Hakikat Tumbukan Efektif',
           explanation:
-            'Tumbukan efektif adalah tumbukan antarpartikel reaktan yang berhasil memutuskan ikatan kimia lama dan membentuk ikatan kimia baru menghasilkan produk. Agar tumbukan efektif dapat terjadi, harus terpenuhi dua kriteria mendasar secara simultan: (1) Energi kinetik partikel yang bertumbukan harus cukup besar untuk mengatasi gaya tolak menolak elektron dan memutuskan ikatan (E ≥ Ea), dan (2) Partikel harus bertumbukan dengan orientasi geometri yang tepat.',
-          notations: ['Syarat 1: E_kinetik ≥ E_a', 'Syarat 2: Orientasi ruang tepat'],
+            'Tumbukan efektif adalah tumbukan antarpartikel reaktan yang berhasil memutuskan ikatan kimia lama dan membentuk ikatan kimia baru menghasilkan produk. Agar tumbukan efektif dapat terjadi, harus terpenuhi dua kriteria mendasar secara simultan: (1) Energi kinetik partikel yang bertumbukan harus cukup besar untuk mengatasi gaya tolak menolak elektron dan memutuskan ikatan (E ≥ Eₐ), dan (2) Partikel harus bertumbukan dengan orientasi geometri yang tepat.',
+          notations: ['Syarat 1: Eₖ ≥ Eₐ', 'Syarat 2: Orientasi ruang tepat'],
           dailyExample:
-            'Mengunci pintu: Kunci harus diarahkan dengan posisi pas (orientasi tepat) dan didorong dengan tenaga yang cukup (energi melampaui Ea) agar grendel pintu terbuka.'
+            'Mengunci pintu: Kunci harus diarahkan dengan posisi pas (orientasi tepat) dan didorong dengan tenaga yang cukup (energi melampaui Eₐ) agar grendel pintu terbuka.'
         },
         {
           title: '2. Orientasi Tumbukan yang Tepat (Steric Factor)',
           explanation:
-            'Molekul bukanlah bola titik tanpa arah; molekul memiliki bentuk tiga dimensi. Misalnya pada reaksi antara molekul gas NO dan O3 menghasilkan NO2 dan O2: atom nitrogen pada NO harus bertumbukan langsung ke atom oksigen terminal pada O3. Jika molekul bertumbukan dengan posisi atom oksigen bertemu atom oksigen, ikatan N−O baru tidak akan terbentuk dan kedua molekul hanya akan memantul kembali tanpa bereaksi.',
+            'Molekul bukanlah bola titik tanpa arah; molekul memiliki bentuk tiga dimensi. Misalnya pada reaksi antara molekul gas NO dan O₃ menghasilkan NO₂ dan O₂: atom nitrogen pada NO harus bertumbukan langsung ke atom oksigen terminal pada O₃. Jika molekul bertumbukan dengan posisi atom oksigen bertemu atom oksigen, ikatan N−O baru tidak akan terbentuk dan kedua molekul hanya akan memantul kembali tanpa bereaksi.',
           notations: ['Orientasi tepat → Terbentuk ikatan baru', 'Orientasi keliru → Memantul kembali (tidak bereaksi)'],
           dailyExample:
             'Dua pemain sepak bola menyundul bola: jika kepala membentur bola dari sudut yang tepat, bola akan terarah ke gawang; jika menyenggol pelipis dari sudut miring, bola melenceng.'
         },
         {
-          title: '3. Konsep Energi Aktivasi (Ea) & Kompleks Teraktivasi',
+          title: '3. Konsep Energi Aktivasi (Eₐ) & Kompleks Teraktivasi',
           explanation:
-            'Energi Aktivasi (Ea) dianalogikan sebagai "bukit energi" yang harus didaki oleh molekul reaktan. Saat reaktan bertumbukan dengan energi yang cukup, ikatan lama mulai meregang dan melemah, sementara ikatan baru mulai terbentuk secara parsial. Keadaan puncak berenergi tinggi yang sangat tidak stabil ini disebut keadaan transisi atau kompleks teraktivasi. Begitu kompleks ini terbentuk, molekul akan meluncur turun membentuk produk yang stabil.',
+            'Energi Aktivasi (Eₐ) dianalogikan sebagai "bukit energi" yang harus didaki oleh molekul reaktan. Saat reaktan bertumbukan dengan energi yang cukup, ikatan lama mulai meregang dan melemah, sementara ikatan baru mulai terbentuk secara parsial. Keadaan puncak berenergi tinggi yang sangat tidak stabil ini disebut keadaan transisi atau kompleks teraktivasi. Begitu kompleks ini terbentuk, molekul akan meluncur turun membentuk produk yang stabil.',
           notations: [
-            'Ea = E(kompleks teraktivasi) − E(reaktan)',
+            'Eₐ = E(kompleks teraktivasi) − E(reaktan)',
             'Reaksi eksoterm: H_produk < H_reaktan (ΔH < 0)',
             'Reaksi endoterm: H_produk > H_reaktan (ΔH > 0)'
           ],
           dailyExample:
-            'Korek api kayu: Kepala korek api tidak akan menyala sendiri di udara (memerlukan gesekan untuk menghasilkan panas yang melampaui Ea gesekan), namun begitu digesek, nyala api terus berlanjut.'
+            'Korek api kayu: Kepala korek api tidak akan menyala sendiri di udara (memerlukan gesekan untuk menghasilkan panas yang melampaui Eₐ gesekan), namun begitu digesek, nyala api terus berlanjut.'
         },
         {
           title: '4. Cara Katalis Mengubah Kurva Profil Energi',
           explanation:
-            'Katalis tidak meningkatkan energi kinetik partikel, dan katalis juga tidak mengubah perubahan entalpi (ΔH) reaksi. Katalis menurunkan "ketinggian bukit" dengan membentuk senyawa perantara (intermedier) baru yang energinya lebih rendah. Akibatnya, pada suhu yang sama, jumlah partikel yang energinya mampu melintasi puncak Ea menjadi jauh lebih melimpah.',
+            'Katalis tidak meningkatkan energi kinetik partikel, dan katalis juga tidak mengubah perubahan entalpi (ΔH) reaksi. Katalis menurunkan "ketinggian bukit" dengan membentuk senyawa perantara (intermedier) baru yang energinya lebih rendah. Akibatnya, pada suhu yang sama, jumlah partikel yang energinya mampu melintasi puncak Eₐ menjadi jauh lebih melimpah.',
           notations: [
-            'Ea_katalis < Ea_tanpa_katalis',
+            'Eₐ (katalis) < Eₐ (tanpa katalis)',
             'ΔH reaksi tetap konstan',
             'Konstanta laju (k) melonjak'
           ],
@@ -241,7 +237,7 @@ export const MODULES_DATA = [
     poeScenario: {
       type: 'teori-tumbukan',
       question:
-        'Dua partikel gas A dan B bertumbukan pada sudut yang tepat, namun energi kinetik total keduanya hanya 35 kJ/mol, sedangkan Energi Aktivasi (Ea) reaksi adalah 60 kJ/mol. Apa hasil dari tumbukan ini?',
+        'Dua partikel gas A dan B bertumbukan pada sudut yang tepat, namun energi kinetik total keduanya hanya 35 kJ/mol, sedangkan Energi Aktivasi (Eₐ) reaksi adalah 60 kJ/mol. Apa hasil dari tumbukan ini?',
       predictions: [
         {
           id: 'p1',
@@ -260,7 +256,7 @@ export const MODULES_DATA = [
         }
       ],
       explanationPoe:
-        'Tepat sekali! Orientasi yang tepat hanyalah salah satu syarat. Partikel wajib memiliki energi kinetik minimal sama dengan atau melebihi Energi Aktivasi (E<sub>a</sub> = 60 kJ/mol). Karena energinya hanya 35 kJ/mol, partikel tidak sanggup mencapai keadaan transisi (kompleks teraktivasi) dan akan memantul kembali secara elastis tanpa terjadi reaksi kimia.'
+        'Tepat sekali! Orientasi yang tepat hanyalah salah satu syarat. Partikel wajib memiliki energi kinetik minimal sama dengan atau melebihi Energi Aktivasi (Eₐ = 60 kJ/mol). Karena energinya hanya 35 kJ/mol, partikel tidak sanggup mencapai keadaan transisi (kompleks teraktivasi) dan akan memantul kembali secara elastis tanpa terjadi reaksi kimia.'
     }
   },
   {
@@ -274,7 +270,7 @@ export const MODULES_DATA = [
     estimatedTime: '20 Menit',
     totalActivities: 3,
     description:
-      'Hubungkan dunia mikroskopis partikel dengan bukti makroskopis yang dapat diamati: laju pembentukan gelembung gas CO<sub>2</sub>, pemuaian balon, perubahan massa reaktan, dan fenomena laju dalam industri serta kehidupan.',
+      'Hubungkan dunia mikroskopis partikel dengan bukti makroskopis yang dapat diamati: laju pembentukan gelembung gas CO₂, pemuaian balon, perubahan massa reaktan, dan fenomena laju dalam industri serta kehidupan.',
     sampleReaction: {
       reactants: [
         { coeff: '1', formula: 'CaCO', sub: '3', state: 's' },
@@ -291,25 +287,19 @@ export const MODULES_DATA = [
       {
         label: 'Laju Pembentukan Gas',
         formulaParts: [
-          { text: 'v = ΔV(CO' },
-          { sub: '2' },
-          { text: ') / Δt (mL/detik)' }
+          { text: 'v = ΔV(CO₂) / Δt (mL/detik)' }
         ]
       },
       {
         label: 'Laju Pengurangan Massa',
         formulaParts: [
-          { text: 'v = −Δm(CaCO' },
-          { sub: '3' },
-          { text: ') / Δt' }
+          { text: 'v = −Δm(CaCO₃) / Δt' }
         ]
       },
       {
         label: 'Laju Berdasarkan Konsentrasi',
         formulaParts: [
-          { text: 'v = −Δ[HCl] / (2 × Δt) = +Δ[CO' },
-          { sub: '2' },
-          { text: '] / Δt' }
+          { text: 'v = −Δ[HCl] / (2 × Δt) = +Δ[CO₂] / Δt' }
         ]
       }
     ],
@@ -326,7 +316,7 @@ export const MODULES_DATA = [
         {
           title: '1. Pengamatan Makroskopis Pembentukan Gas CO₂',
           explanation:
-            'Pada reaksi antara kalsium karbonat padat (CaCO3) dan larutan asam klorida (HCl), produk yang dihasilkan berupa gas karbon dioksida (CO2). Tampilan makroskopisnya berupa desisan dan rentetan gelembung gas yang meluap di dalam larutan. Jika tabung reaksi dihubungkan ke balon elastis atau buret gas, balon akan mengembang seiring bertambahnya volume gas per detik.',
+            'Pada reaksi antara kalsium karbonat padat (CaCO₃) dan larutan asam klorida (HCl), produk yang dihasilkan berupa gas karbon dioksida (CO₂). Tampilan makroskopisnya berupa desisan dan rentetan gelembung gas yang meluap di dalam larutan. Jika tabung reaksi dihubungkan ke balon elastis atau buret gas, balon akan mengembang seiring bertambahnya volume gas per detik.',
           notations: [
             'CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)↑',
             'Laju pembentukan gas = dV/dt (gradien kurva V vs t)'
@@ -337,15 +327,15 @@ export const MODULES_DATA = [
         {
           title: '2. Pengukuran Laju Lewat Pengurangan Massa Sistem',
           explanation:
-            'Jika labu erlenmeyer berisi CaCO3 dan HCl diletakkan di atas neraca analitis digital tanpa tutup kedap, gas CO2 yang terbentuk akan lepas ke udara bebas. Akibatnya, angka timbangan akan terus menyusut. Pengurangan massa sistem per satuan waktu (−Δm/Δt) merepresentasikan laju pelepasan gas CO2 secara kuantitatif.',
+            'Jika labu erlenmeyer berisi CaCO₃ dan HCl diletakkan di atas neraca analitis digital tanpa tutup kedap, gas CO₂ yang terbentuk akan lepas ke udara bebas. Akibatnya, angka timbangan akan terus menyusut. Pengurangan massa sistem per satuan waktu (−Δm/Δt) merepresentasikan laju pelepasan gas CO₂ secara kuantitatif.',
           notations: ['Δm sistem = massa gas CO₂ yang lepas ke udara', 'v = (m₀ − m_t) / t'],
           dailyExample:
-            'Kue bolu yang dipanggang mengembang dan bobot adonan berkurang sedikit karena gas CO2 dari baking powder (natrium bikarbonat) menguap ke udara.'
+            'Kue bolu yang dipanggang mengembang dan bobot adonan berkurang sedikit karena gas CO₂ dari baking powder (natrium bikarbonat) menguap ke udara.'
         },
         {
           title: '3. Analisis Kurva Makroskopis Laju Reaksi',
           explanation:
-            'Jika kita memplot volume gas CO2 yang terbentuk terhadap waktu (t), diperoleh kurva yang awalnya sangat curam, kemudian melandai secara bertahap, dan akhirnya horizontal (datar). Kurva curam di awal karena konsentrasi reaktan masih maksimum. Seiring berjalannya reaksi, reaktan makin berkurang sehingga laju melambat, hingga akhirnya berhenti saat reaktan pembatas habis bereaksi.',
+            'Jika kita memplot volume gas CO₂ yang terbentuk terhadap waktu (t), diperoleh kurva yang awalnya sangat curam, kemudian melandai secara bertahap, dan akhirnya horizontal (datar). Kurva curam di awal karena konsentrasi reaktan masih maksimum. Seiring berjalannya reaksi, reaktan makin berkurang sehingga laju melambat, hingga akhirnya berhenti saat reaktan pembatas habis bereaksi.',
           notations: ['Kemiringan awal = Laju sesaat awal (v₀)', 'Kurva mendatar = Reaksi tuntas (reaktan habis)'],
           dailyExample:
             'Lilin menyala dengan kobaran stabil, namun saat oksigen dalam sungkup mulai menipis, nyala lilin meredup perlahan hingga padam total.'
@@ -353,13 +343,13 @@ export const MODULES_DATA = [
         {
           title: '4. Penerapan Kontrol Laju Reaksi dalam Kehidupan & Industri',
           explanation:
-            'Dalam dunia nyata, pemahaman laju reaksi diterapkan untuk dua tujuan: mempercepat reaksi yang menguntungkan dan memperlambat reaksi yang merugikan. Reaksi sintesis amonia (NH3) pada Proses Haber-Bosch dipercepat menggunakan katalis serbuk besi (Fe) dan suhu optimal 450°C. Sebaliknya, korosi besi (perkaratan) diperlambat dengan mengecat atau melapisi logam dengan seng (galvanisasi).',
+            'Dalam dunia nyata, pemahaman laju reaksi diterapkan untuk dua tujuan: mempercepat reaksi yang menguntungkan dan memperlambat reaksi yang merugikan. Reaksi sintesis amonia (NH₃) pada Proses Haber-Bosch dipercepat menggunakan katalis serbuk besi (Fe) dan suhu optimal 450°C. Sebaliknya, korosi besi (perkaratan) diperlambat dengan mengecat atau melapisi logam dengan seng (galvanisasi).',
           notations: [
             'Proses Haber-Bosch: N₂(g) + 3H₂(g) ⇌ 2NH₃(g) (Katalis Fe)',
             'Katalis konverter mobil: 2CO(g) + 2NO(g) → 2CO₂(g) + N₂(g) (Katalis Pt/Rh)'
           ],
           dailyExample:
-            'Knalpot mobil modern dilengkapi konverter katalitik logam platina-rodium yang mengubah gas racun CO dan NO menjadi CO2 dan N2 yang tidak beracun dalam hitungan milidetik sebelum keluar knalpot.'
+            'Knalpot mobil modern dilengkapi konverter katalitik logam platina-rodium yang mengubah gas racun CO dan NO menjadi CO₂ dan N₂ yang tidak beracun dalam hitungan milidetik sebelum keluar knalpot.'
         }
       ]
     },
@@ -385,7 +375,7 @@ export const MODULES_DATA = [
         }
       ],
       explanationPoe:
-        'Tepat sekali! Meskipun massa marmer sama (5 gram), serbuk halus marmer pada Wadah B memiliki total luas bidang sentuh yang jauh lebih luas. Larutan HCl dapat bersentuhan secara bersamaan dengan jutaan butir partikel marmer, menghasilkan desisan deras dan lonjakan volume gas CO<sub>2</sub> dalam waktu singkat!'
+        'Tepat sekali! Meskipun massa marmer sama (5 gram), serbuk halus marmer pada Wadah B memiliki total luas bidang sentuh yang jauh lebih luas. Larutan HCl dapat bersentuhan secara bersamaan dengan jutaan butir partikel marmer, menghasilkan desisan deras dan lonjakan volume gas CO₂ dalam waktu singkat!'
     }
   }
 ]

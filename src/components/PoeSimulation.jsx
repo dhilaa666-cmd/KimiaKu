@@ -484,7 +484,7 @@ export default function PoeSimulation({
                       <Zap size={15} className="text-purple" />
                       Katalisator:
                     </span>
-                    <strong className="control-val">{useCatalyst ? 'Aktif (Ea Turun)' : 'Tanpa Katalis'}</strong>
+                    <strong className="control-val">{useCatalyst ? 'Aktif (Eₐ Turun)' : 'Tanpa Katalis'}</strong>
                   </div>
                   <button
                     type="button"
@@ -563,7 +563,7 @@ export default function PoeSimulation({
                     <strong>Catatan Batasan Model Visual (Prinsip Katalis):</strong>
                   </div>
                   <p>
-                    Katalis <strong>tidak mengubah atau mempercepat kelajuan gerak partikel</strong> (kelajuan rata-rata dan energi kinetik partikel murni dipengaruhi oleh suhu). Katalis bekerja dengan menyediakan mekanisme reaksi alternatif berenergi aktivasi (Ea) lebih rendah, sehingga memperbesar peluang terjadinya tumbukan efektif antarpartikel.
+                    Katalis <strong>tidak mengubah atau mempercepat kelajuan gerak partikel</strong> (kelajuan rata-rata dan energi kinetik partikel murni dipengaruhi oleh suhu). Katalis bekerja dengan menyediakan mekanisme reaksi alternatif berenergi aktivasi (Eₐ) lebih rendah, sehingga memperbesar peluang terjadinya tumbukan efektif antarpartikel.
                   </p>
                 </div>
               </div>
@@ -598,7 +598,7 @@ export default function PoeSimulation({
                   />
                   <div className="range-hints">
                     <span>10 kJ/mol (Rendah)</span>
-                    <span>Ambang Ea: {catalystM2 ? '30 kJ/mol' : '60 kJ/mol'}</span>
+                    <span>Ambang Eₐ: {catalystM2 ? '30 kJ/mol' : '60 kJ/mol'}</span>
                     <span>100 kJ/mol</span>
                   </div>
                 </div>
@@ -643,7 +643,7 @@ export default function PoeSimulation({
                       <Sparkles size={15} className="text-purple" />
                       Pengaruh Katalis:
                     </span>
-                    <strong className="control-val">{catalystM2 ? 'Ea = 30 kJ/mol' : 'Ea = 60 kJ/mol'}</strong>
+                    <strong className="control-val">{catalystM2 ? 'Eₐ = 30 kJ/mol' : 'Eₐ = 60 kJ/mol'}</strong>
                   </div>
                   <button
                     type="button"
@@ -653,7 +653,7 @@ export default function PoeSimulation({
                       setCollisionStatusM2('ready')
                     }}
                   >
-                    <span>{catalystM2 ? 'Katalis Aktif (Ea Rendah)' : 'Reaksi Normal (Ea Tinggi)'}</span>
+                    <span>{catalystM2 ? 'Katalis Aktif (Eₐ Rendah)' : 'Reaksi Normal (Eₐ Tinggi)'}</span>
                   </button>
                 </div>
 
@@ -746,12 +746,12 @@ export default function PoeSimulation({
                     )}
                     {collisionStatusM2 === 'success' && (
                       <span className="status-badge success">
-                        Berhasil! Energi ({kineticEnergy} kJ/mol) ≥ E<sub>a</sub> ({catalystM2 ? 30 : 60} kJ/mol) & orientasi pas berhadapan!
+                        Berhasil! Energi ({kineticEnergy} kJ/mol) ≥ Eₐ ({catalystM2 ? 30 : 60} kJ/mol) & orientasi pas berhadapan!
                       </span>
                     )}
                     {collisionStatusM2 === 'failed' && (
                       <span className="status-badge error">
-                        Gagal! {kineticEnergy < (catalystM2 ? 30 : 60) ? 'Energi kurang dari Ea.' : 'Orientasi miring/meleset.'} Partikel memantul tanpa bereaksi.
+                        Gagal! {kineticEnergy < (catalystM2 ? 30 : 60) ? 'Energi kurang dari Eₐ.' : 'Orientasi miring/meleset.'} Partikel memantul tanpa bereaksi.
                       </span>
                     )}
                   </div>
@@ -800,8 +800,8 @@ export default function PoeSimulation({
 
                       {/* Labels */}
                       <text x="52" y="80" fill="#2D3748" fontSize="10" fontWeight="600">Reaktan</text>
-                      <text x="145" y="18" fill="#FD8A8A" fontSize="10" fontWeight="700">Ea Normal (60)</text>
-                      <text x="145" y="50" fill="#0D9488" fontSize="10" fontWeight="700">Ea Katalis (30)</text>
+                      <text x="145" y="18" fill="#FD8A8A" fontSize="10" fontWeight="700">Eₐ Normal (60)</text>
+                      <text x="145" y="50" fill="#0D9488" fontSize="10" fontWeight="700">Eₐ Katalis (30)</text>
                       <text x="310" y="90" fill="#2D3748" fontSize="10" fontWeight="600">Produk</text>
                     </svg>
                   </div>

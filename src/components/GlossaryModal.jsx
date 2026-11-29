@@ -13,7 +13,7 @@ const GLOSSARY_TERMS = [
     symbol: 'Z × f × p',
     category: 'Teori Tumbukan',
     definition:
-      'Tumbukan antarmolekul atau partikel reaktan yang berhasil menghasilkan reaksi kimia karena memenuhi dua syarat mutlak: energi kinetik partikel melampaui Energi Aktivasi (E ≥ Ea) dan arah orientasi benturan spasial tepat.',
+      'Tumbukan antarmolekul atau partikel reaktan yang berhasil menghasilkan reaksi kimia karena memenuhi dua syarat mutlak: energi kinetik partikel melampaui Energi Aktivasi (E ≥ Eₐ) dan arah orientasi benturan spasial tepat.',
     example:
       'Molekul NO yang bertumbukan langsung pada atom O dari O₃ dengan energi cukup akan membentuk ikatan N−O baru (NO₂ + O₂).',
     color: 'amber'
@@ -21,12 +21,12 @@ const GLOSSARY_TERMS = [
   {
     id: 'energi-aktivasi',
     term: 'Energi Aktivasi',
-    symbol: 'Ea (kJ/mol)',
+    symbol: 'Eₐ (kJ/mol)',
     category: 'Kinetika Kimia',
     definition:
       'Energi kinetik minimum yang wajib dimiliki oleh molekul pereaksi agar saat bertumbukan mampu mengatasi gaya tolak antarawan elektron dan mendaki keadaan transisi (kompleks teraktivasi).',
     example:
-      'Korek api kayu yang digesekkan pada wadahnya menerima energi panas akibat gesekan untuk melampaui Ea reaksi fosfor.',
+      'Korek api kayu yang digesekkan pada wadahnya menerima energi panas akibat gesekan untuk melampaui Eₐ reaksi fosfor.',
     color: 'coral'
   },
   {
@@ -35,7 +35,7 @@ const GLOSSARY_TERMS = [
     symbol: 'Katalisator',
     category: 'Faktor Laju',
     definition:
-      'Zat yang mempercepat laju reaksi kimia dengan menyediakan jalur/mekanisme reaksi alternatif yang memiliki energi aktivasi (Ea) lebih rendah, tanpa dirinya ikut terkonsumsi secara permanen di akhir reaksi.',
+      'Zat yang mempercepat laju reaksi kimia dengan menyediakan jalur/mekanisme reaksi alternatif yang memiliki energi aktivasi (Eₐ) lebih rendah, tanpa dirinya ikut terkonsumsi secara permanen di akhir reaksi.',
     example:
       'Enzim amilase dalam saliva memecah karbohidrat seketika; MnO₂ mempercepat penguraian hidrogen peroksida (2H₂O₂ → 2H₂O + O₂).',
     color: 'emerald'
@@ -57,7 +57,7 @@ const GLOSSARY_TERMS = [
     symbol: 'k',
     category: 'Kinetika Kimia',
     definition:
-      'Konstanta kesebandingan antara laju reaksi dengan konsentrasi reaktan pada persamaan laju. Nilai k spesifik untuk setiap reaksi, bergantung pada temperatur sistem (Persamaan Arrhenius: k = A·e^(−Ea/RT)) dan katalis.',
+      'Konstanta kesebandingan antara laju reaksi dengan konsentrasi reaktan pada persamaan laju. Nilai k spesifik untuk setiap reaksi, bergantung pada temperatur sistem (Persamaan Arrhenius: k = A·e^(−Eₐ/RT)) dan katalis.',
     example:
       'Kenaikan suhu 10°C umumnya meningkatkan nilai tetapan k sekitar 2 hingga 3 kali lipat.',
     color: 'teal'
@@ -150,7 +150,7 @@ export default function GlossaryModal({ isOpen, onClose }) {
             <Search size={16} className="text-muted" />
             <input
               type="text"
-              placeholder="Cari istilah: tumbukan, Ea, katalis, orde..."
+              placeholder="Cari istilah: tumbukan, Eₐ, katalis, orde..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="glossary-search-input"
