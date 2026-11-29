@@ -48,45 +48,18 @@ function getLocalKnowledgeResponse(inputQuery) {
   const rawQuery = (inputQuery || '').trim()
   const query = rawQuery.toLowerCase()
 
-  // 1. Sapaan Ramah & Percakapan Awal
-  const greetingRegex = /^(halo|hai|hi|hei|hey|p|assalamu['’]?alaikum|assalamualaikum|sampurasun|selamat\s+(pagi|siang|sore|malam)|pagi|siang|sore|malam|tes|test|permisi)(\s+|$|[!?.,])/i
+  // 1. Deteksi Sapaan di urutan paling atas
+  const greetingRegex = /\b(halo+|hai+|hi+|pagi|siang|sore|malam|p|assalamualaikum|assalamu['’]?alaikum)\b/i
   if (
     greetingRegex.test(query) ||
-    ['p', 'tes', 'test', 'halo', 'hai', 'hi', 'hei', 'assalamualaikum'].includes(query) ||
-    query.includes('siapa kamu') ||
-    query.includes('kamu siapa') ||
-    query.includes('bisa apa')
+    ['halo', 'haloo', 'hai', 'hi', 'pagi', 'siang', 'sore', 'malam', 'p', 'assalamualaikum'].includes(query)
   ) {
-    return `Halo! Senang sekali bisa menemanimu belajar kimia di **KimiaKu** 👋.
-
-Aku adalah **TanyaKimia AI**, asisten belajarmu untuk materi **Laju Reaksi SMA Fase F (Kelas XI)**.
-
-Ada yang bisa kubantu seputar materi kimia hari ini? Kamu bisa menanyakan:
-* **Teori Tumbukan Efektif & Energi Aktivasi (Eₐ)**
-* **4 Faktor Laju Reaksi** (Konsentrasi, Luas Permukaan, Suhu, Katalis)
-* **Panduan Tahap POE** (Predict, Observe, Explain)
-* **Rumus Persamaan Laju & Orde Reaksi**
-
-Atau kamu juga bisa langsung klik salah satu tombol pertanyaan cepat di atas!`
+    return 'Halo! 👋 Ada yang bisa TanyaKimia AI bantu seputar materi Laju Reaksi, Teori Tumbukan, atau tahap Predict-Observe-Explain (POE)?'
   }
 
-  // 2. Ungkapan Terima Kasih & Penutup
-  if (
-    query.includes('makasih') ||
-    query.includes('terima kasih') ||
-    query.includes('thanks') ||
-    query.includes('thank you') ||
-    query.includes('paham') ||
-    query.includes('mengerti') ||
-    query.includes('mantap') ||
-    query.includes('keren') ||
-    query === 'oke' ||
-    query === 'ok' ||
-    query === 'sip'
-  ) {
-    return `Sama-sama! Senang sekali bisa membantumu memahami materi kimia ini 😊.
-
-Tetap semangat belajar ya! Jika nanti saat simulasi POE atau mengerjakan latihan ada konsep yang ingin kamu tanyakan kembali, silakan sapa aku kapan saja.`
+  // 2. Deteksi Ucapan Terima Kasih
+  if (query.includes('makasih') || query.includes('terima kasih')) {
+    return 'Sama-sama! 😊 Semangat belajarnya ya, tanya lagi kapan saja kalau ada konsep kimia yang masih membingungkan.'
   }
 
   // 3. Pencegahan Bocoran Kunci Jawaban Kuis (Scaffolding / Clue)
@@ -460,7 +433,9 @@ export default function AiTutorWidget() {
     setIsLoading(true)
 
     // Panggil Engine Respons: Google Gemini API (Online) atau Knowledge Base Cadangan Lokal
-    if (geminiApiKey && geminiApiKey.trim() !== '') {
+    const apiKey = (import.meta.env.VITE_GEMINI_API_KEY || geminiApiKey || '').trim()
+
+    if (apiKey) {
       try {
         const geminiContents = buildGeminiContents(messages, text)
 
@@ -475,9 +450,8 @@ export default function AiTutorWidget() {
           }
         }
 
-        // 1. Coba endpoint resmi gemini-2.5-flash
-        let response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey.trim()}`,
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
           {
             method: 'POST',
             headers: {
@@ -487,34 +461,9 @@ export default function AiTutorWidget() {
           }
         )
 
-        // 2. Jika 2.5-flash gagal (misal 404 pada region tertentu), coba fallback ke 1.5-flash
         if (!response.ok) {
           const errDetail = await response.text()
-          console.error(`[TanyaKimia AI] Gemini 2.5 Flash Error (${response.status}):`, errDetail)
-
-          try {
-            const fallbackResponse = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey.trim()}`,
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(requestBody)
-              }
-            )
-            if (fallbackResponse.ok) {
-              response = fallbackResponse
-            } else {
-              const fbErrDetail = await fallbackResponse.text()
-              console.error(`[TanyaKimia AI] Gemini 1.5 Flash Fallback Error (${fallbackResponse.status}):`, fbErrDetail)
-            }
-          } catch (fbNetErr) {
-            console.error('[TanyaKimia AI] Gemini 1.5 Flash Network Error:', fbNetErr)
-          }
-        }
-
-        if (!response.ok) {
+          console.warn(`[TanyaKimia AI] Gemini API gagal merespons (${response.status}):`, errDetail)
           throw new Error(`Google Gemini API Error HTTP ${response.status}`)
         }
 
@@ -534,7 +483,7 @@ export default function AiTutorWidget() {
           }
         ])
       } catch (err) {
-        console.error('[TanyaKimia AI] Pemanggilan Gemini API gagal, beralih ke basis pengetahuan lokal:', err)
+        console.warn('[TanyaKimia AI] Gemini API gagal merespons, beralih ke jawaban cadangan lokal:', err)
         const fallbackReply = getLocalKnowledgeResponse(text)
         setMessages((prev) => [
           ...prev,
