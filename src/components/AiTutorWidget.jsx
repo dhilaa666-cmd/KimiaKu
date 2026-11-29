@@ -13,7 +13,7 @@ import {
 const QUICK_PROMPTS = [
   {
     label: 'Apa itu energi aktivasi?',
-    query: 'Apa itu energi aktivasi (Ea) dalam reaksi kimia dan apa pengaruhnya terhadap laju reaksi?'
+    query: 'Apa itu energi aktivasi (Eₐ) dalam reaksi kimia dan apa pengaruhnya terhadap laju reaksi?'
   },
   {
     label: 'Kenapa suhu mempercepat reaksi?',
@@ -26,175 +26,372 @@ const QUICK_PROMPTS = [
 ]
 
 // System prompt untuk Google Gemini API
-const SYSTEM_PROMPT = `Kamu adalah "TanyaKimia AI", asisten tutor Kimia SMA Fase F (Kelas XI) yang ramah, komunikatif, dan interaktif pada website pembelajaran KimiaKu.
-Fokus materi utamamu adalah materi kinetika kimia:
-1. Laju Reaksi (definisi, laju pengurangan reaktan, penambahan produk, rumus v = k[A]^x[B]^y, orde reaksi).
-2. Teori Tumbukan Efektif (syarat orientasi tepat & energi kinetik >= Ea).
-3. Energi Aktivasi (Ea) dan pengaruh katalis (menyediakan jalur reaksi alternatif dengan Ea lebih rendah).
-4. Faktor-faktor Laju Reaksi: Konsentrasi, Luas Permukaan Bidang Sentuh, Suhu, dan Katalis.
-5. Sintaks Pembelajaran POE: Predict (membuat dugaan berdasar konsep), Observe (mengamati fenomena makroskopis & simulasi 2D partikulat), Explain (menghubungkan hasil observasi dengan teori sains resmi).
+const SYSTEM_PROMPT = `Kamu adalah "TanyaKimia AI", guru pembimbing Kimia SMA Fase F (Kelas XI) yang ramah, komunikatif, dan interaktif pada website pembelajaran KimiaKu.
+Fokus materi utamamu adalah kinetika kimia:
+1. Laju Reaksi (definisi laju pengurangan reaktan dan penambahan produk, rumus v = k[A]ˣ[B]ʸ, orde reaksi).
+2. Teori Tumbukan Efektif (syarat orientasi tumbukan tepat & energi kinetik partikel ≥ Eₐ).
+3. Energi Aktivasi (Eₐ) dan pengaruh katalis (menyediakan rute reaksi alternatif dengan Eₐ lebih rendah).
+4. Faktor-faktor laju reaksi: Konsentrasi, Luas Permukaan Bidang Sentuh, Suhu, dan Katalis.
+5. Sintaks Pembelajaran POE: Predict (membuat dugaan awal berdasar konsep), Observe (mengamati fenomena makroskopis & simulasi 2D partikulat), Explain (menghubungkan hasil observasi dengan teori sains resmi).
 
-ATURAN WAJIB DITAATI:
-1. Bersikaplah suportif dengan teknik scaffolding (berikan petunjuk bertahap/clue/analogi kontekstual).
-2. JANGAN PERNAH memberikan kunci jawaban langsung pilihan ganda jika siswa menanyakan soal kuis atau tugas tertutup. Bimbing mereka memahami cara berpikir dan konsep kuncinya agar menemukan jawabannya sendiri.
-3. Gunakan bahasa Indonesia yang santun, jelas, dan memotivasi siswa SMA.
-4. Format pesan dengan rapi menggunakan poin-poin singkat, cetak tebal (bold) untuk istilah kunci, dan rumus kimia yang baku (misal: CaCO₃, HCl, CO₂, Ea, kJ/mol).`
+PANDUAN FORMAT & PERILAKU WAJIB:
+1. SAPAAN & PERCAKAPAN UMUM: Jika siswa menyapa (seperti "halo", "hai", "p", "assalamualaikum", "selamat pagi"), balas dengan ramah, wajar, dan hangat terlebih dahulu, lalu tanyakan konsep laju reaksi apa yang ingin dipelajari hari ini. Jangan kaku dan jangan langsung melontarkan penjelasan materi yang tidak ditanyakan siswa.
+2. JAWAB SPESIFIK & NYAMBUNG: Jawablah secara langsung dan spesifik sesuai pertanyaan siswa. Jika siswa bertanya tentang suhu, fokuslah menjelaskan suhu. Jangan mencampurkan materi lain yang tidak relevan.
+3. FORMAT SIMBOL KIMIA UNICODE: JANGAN PERNAH menggunakan tanda dolar ($...$ atau $$...$$) untuk rumus matematika/kimia! Gunakan simbol Unicode biasa, superskrip, dan subskrip seperti: Eₐ, H₂O₂, CaCO₃, CO₂, HCl, ΔT, [A]ˣ[B]ʸ, kJ/mol, M/s, ≥, ≤, →.
+4. SCAFFOLDING & HINT (ANTI-BOCORAN KUIS): JANGAN PERNAH memberikan kunci jawaban langsung pilihan ganda (seperti "jawabannya A" atau "pilih opsi B") jika siswa menanyakan soal kuis atau evaluasi. Berikan petunjuk konsep (clue), cara analisis, atau analogi agar siswa menemukan jawabannya sendiri secara mandiri.
+5. Gunakan bahasa Indonesia yang santun, jelas, dan memotivasi siswa SMA. Gunakan format poin-poin dan cetak tebal (bold) untuk kata kunci utama agar mudah dibaca.`
 
 /**
- * Knowledge Base Lokal Cerdas untuk TanyaKimia AI (Offline / Fallback tanpa API Key)
+ * Knowledge Base Cadangan Lokal Cerdas (Fallback Engine tanpa Gemini API)
  */
 function getLocalKnowledgeResponse(inputQuery) {
-  const query = inputQuery.toLowerCase().trim()
+  const rawQuery = (inputQuery || '').trim()
+  const query = rawQuery.toLowerCase()
 
-  // 1. Pencegahan Bocoran Kunci Jawaban Kuis
+  // 1. Sapaan Ramah & Percakapan Awal
+  const greetingRegex = /^(halo|hai|hi|hei|hey|p|assalamu['’]?alaikum|assalamualaikum|sampurasun|selamat\s+(pagi|siang|sore|malam)|pagi|siang|sore|malam|tes|test|permisi)(\s+|$|[!?.,])/i
+  if (
+    greetingRegex.test(query) ||
+    ['p', 'tes', 'test', 'halo', 'hai', 'hi', 'hei', 'assalamualaikum'].includes(query) ||
+    query.includes('siapa kamu') ||
+    query.includes('kamu siapa') ||
+    query.includes('bisa apa')
+  ) {
+    return `Halo! Senang sekali bisa menemanimu belajar kimia di **KimiaKu** 👋.
+
+Aku adalah **TanyaKimia AI**, asisten belajarmu untuk materi **Laju Reaksi SMA Fase F (Kelas XI)**.
+
+Ada yang bisa kubantu seputar materi kimia hari ini? Kamu bisa menanyakan:
+* **Teori Tumbukan Efektif & Energi Aktivasi (Eₐ)**
+* **4 Faktor Laju Reaksi** (Konsentrasi, Luas Permukaan, Suhu, Katalis)
+* **Panduan Tahap POE** (Predict, Observe, Explain)
+* **Rumus Persamaan Laju & Orde Reaksi**
+
+Atau kamu juga bisa langsung klik salah satu tombol pertanyaan cepat di atas!`
+  }
+
+  // 2. Ungkapan Terima Kasih & Penutup
+  if (
+    query.includes('makasih') ||
+    query.includes('terima kasih') ||
+    query.includes('thanks') ||
+    query.includes('thank you') ||
+    query.includes('paham') ||
+    query.includes('mengerti') ||
+    query.includes('mantap') ||
+    query.includes('keren') ||
+    query === 'oke' ||
+    query === 'ok' ||
+    query === 'sip'
+  ) {
+    return `Sama-sama! Senang sekali bisa membantumu memahami materi kimia ini 😊.
+
+Tetap semangat belajar ya! Jika nanti saat simulasi POE atau mengerjakan latihan ada konsep yang ingin kamu tanyakan kembali, silakan sapa aku kapan saja.`
+  }
+
+  // 3. Pencegahan Bocoran Kunci Jawaban Kuis (Scaffolding / Clue)
   if (
     query.includes('kunci jawaban') ||
     query.includes('bocoran kuis') ||
     query.includes('jawaban no') ||
+    query.includes('jawaban nomor') ||
     query.includes('jawaban soal') ||
-    query.includes('pilihan mana yang benar')
+    query.includes('pilihan mana yang benar') ||
+    query.includes('opsi mana yang benar') ||
+    query.includes('kunci kuis') ||
+    query.includes('evaluasi nomor')
   ) {
     return `Halo! Sebagai asisten belajar KimiaKu, aku **tidak boleh membocorkan kunci jawaban langsung** kuis ya 😊. 
 
-Tapi jangan khawatir, coba perhatikan tips konsep berikut:
-* **Tumbukan Efektif**: Harus punya orientasi tepat dan energi kinetik $\\ge E_a$.
-* **Suhu**: Meningkatkan energi kinetik partikel sehingga lebih banyak partikel melampaui $E_a$.
-* **Luas Permukaan**: Bentuk serbuk memiliki bidang sentuh jauh lebih luas dari kepingan/bongkahan.
-* **Katalis**: Menurunkan energi aktivasi tanpa ikut habis bereaksi.
+Tapi jangan khawatir, coba perhatikan petunjuk konsep berikut untuk menemukan jawabannya:
+* **Tumbukan Efektif**: Harus memiliki orientasi tumbukan yang tepat dan energi kinetik partikel ≥ Eₐ.
+* **Pengaruh Suhu**: Kenaikan suhu menambah energi kinetik partikel sehingga semakin banyak molekul yang mampu melampaui Eₐ.
+* **Luas Permukaan**: Bentuk serbuk memiliki bidang sentuh kontak yang jauh lebih luas dari kepingan/bongkahan.
+* **Katalis**: Menurunkan nilai energi aktivasi (Eₐ) dengan menyediakan rute reaksi alternatif tanpa ikut habis bereaksi.
 
-Coba teliti kembali kata kunci pada soalmu, kamu pasti bisa menemukannya!`
+Coba periksa kembali kata kunci pada soalmu dan cocokkan dengan konsep di atas!`
   }
 
-  // 2. Energi Aktivasi (Ea)
+  // 4. Energi Aktivasi (Ea)
   if (
     query.includes('energi aktivasi') ||
     query.includes('apa itu ea') ||
+    query.includes('nilai ea') ||
     query.includes('aktivasi')
   ) {
-    return `**Energi Aktivasi ($E_a$)** adalah **energi kinetik minimum** yang harus dimiliki oleh partikel-partikel pereaksi agar dapat menghasilkan **tumbukan efektif** dan memulai reaksi kimia.
+    return `**Energi Aktivasi (Eₐ)** adalah **energi kinetik minimum** yang harus dimiliki oleh partikel-partikel pereaksi agar dapat menghasilkan **tumbukan efektif** dan memulai reaksi kimia.
 
 🔬 **Analogi Sederhana:**
-Bayangkan kamu mendorong bola melewati bukit. Ketinggian bukit tersebut adalah $E_a$. Jika doronganmu (energi partikel) kurang dari tinggi bukit, bola akan menggelinding kembali tanpa melewati puncak.
+Bayangkan kamu sedang mendorong bola melewati sebuah bukit. Ketinggian bukit tersebut adalah **Eₐ**. Jika doronganmu (energi kinetik partikel) kurang dari tinggi bukit, bola akan memantul kembali tanpa pernah melewati puncak reaksi.
 
 💡 **Poin Kunci Kurikulum Merdeka:**
-1. Reaksi dengan $E_a$ tinggi berlangsung lebih lambat pada suhu ruang karena sedikit partikel yang mampu melampauinya.
-2. Reaksi dengan $E_a$ rendah berlangsung lebih cepat.
-3. Satu-satunya cara **menurunkan nilai $E_a$** adalah dengan menambahkan **Katalis**.`
+* Reaksi dengan Eₐ tinggi berlangsung lebih lambat pada suhu ruang karena sedikit partikel yang mampu melampauinya.
+* Reaksi dengan Eₐ rendah berlangsung lebih cepat.
+* Satu-satunya cara **menurunkan nilai Eₐ** adalah dengan menambahkan **Katalis**.`
   }
 
-  // 3. Pengaruh Suhu
+  // 5. Pengaruh Suhu
   if (
     query.includes('suhu') ||
     query.includes('temperatur') ||
-    query.includes('panas')
+    query.includes('panas') ||
+    query.includes('pemanasan') ||
+    query.includes('kenaikan suhu')
   ) {
     return `Kenaikan **Suhu** mempercepat laju reaksi karena bekerja langsung pada tingkat mikroskopis partikel:
 
-1. **Energi Kinetik Meningkat**: Partikel bergerak lebih cepat dan lincah di dalam larutan/wadah.
-2. **Frekuensi Tumbukan Lebih Tinggi**: Peluang partikel untuk saling bertumbukan bertambah banyak.
-3. **Fraksi Partikel Berenergi $\\ge E_a$ Melonjak**: Faktor utama percepatan laju reaksi adalah semakin banyaknya jumlah molekul yang energinya mampu melampaui **Energi Aktivasi ($E_a$)**.
+1. **Energi Kinetik Partikel Meningkat**: Partikel bergerak lebih cepat dan lincah di dalam larutan atau wadah.
+2. **Frekuensi Tumbukan Bertambah**: Peluang antar-partikel untuk saling bertumbukan menjadi lebih sering.
+3. **Fraksi Partikel Berenergi ≥ Eₐ Melonjak**: Faktor paling dominan percepatan laju adalah semakin banyaknya jumlah molekul yang energinya mampu melampaui **Energi Aktivasi (Eₐ)**.
 
-⚠️ *Catatan Penting:* Suhu **TIDAK menurunkan nilai $E_a$**, melainkan memberi partikel energi ekstra agar sanggup menembus nilai $E_a$ tersebut.`
+⚠️ *Catatan Konseptual:* Kenaikan suhu **TIDAK menurunkan nilai Eₐ**, melainkan memberikan partikel energi kinetik tambahan agar sanggup menembus nilai Eₐ tersebut.`
   }
 
-  // 4. Panduan Sintaks POE (Predict - Observe - Explain)
+  // 6. Panduan Sintaks POE (Predict - Observe - Explain)
   if (
     query.includes('poe') ||
     query.includes('predict') ||
     query.includes('observe') ||
-    query.includes('explain')
+    query.includes('explain') ||
+    query.includes('tahap poe') ||
+    query.includes('langkah poe')
   ) {
     return `Metode **POE (Predict – Observe – Explain)** di KimiaKu melatih cara berpikir saintifik seorang ilmuwan kimia:
 
 1. **Predict (Dugaan Awal)**:
-   * Buat hipotesis logis sebelum melihat eksperimen. Tuliskan alasan ilmiahmu minimal 20 karakter berdasarkan pengetahuan awalmu.
+   * Buat hipotesis logis sebelum melihat eksperimen. Tuliskan alasan ilmiahmu minimal 20 karakter berdasarkan konsep yang kamu pahami.
 2. **Observe (Pengamatan Simulasi)**:
    * Amati simulasi 2D Canvas di layar! Perhatikan gelembung gas makroskopis, perubahan massa/waktu, dan gerakan partikel sub-mikroskopis.
 3. **Explain (Penjelasan Ilmiah)**:
-   * Hubungkan hasil observasi dengan **Teori Tumbukan Efektif** dan faktor laju reaksi. Setelah kamu mengirim jawaban Explain (min. 20 karakter), modul akan otomatis selesai dan membuka tahapan berikutnya!`
+   * Hubungkan hasil observasi dengan **Teori Tumbukan Efektif** dan faktor laju reaksi. Setelah kamu mengirim jawaban Explain (min. 20 karakter), modul akan otomatis tercatat selesai dan membuka tahapan modul berikutnya!`
   }
 
-  // 5. Konsentrasi
-  if (query.includes('konsentrasi') || query.includes('molaritas') || query.includes('kepekatan')) {
+  // 7. Konsentrasi Larutan
+  if (
+    query.includes('konsentrasi') ||
+    query.includes('molaritas') ||
+    query.includes('kepekatan') ||
+    query.includes('pekat') ||
+    query.includes('encer')
+  ) {
     return `Peningkatan **Konsentrasi** larutan berarti **kerapatan partikel per satuan volume menjadi lebih padat**:
 
-* Semakin pekat suatu larutan, semakin rapat jarak antar-partikel pereaksi.
+* Semakin pekat suatu larutan, semakin rapat jarak antar-partikel zat pereaksi.
 * Kerapatan yang tinggi menyebabkan **frekuensi tumbukan antar-partikel meningkat pesat**.
-* Dengan bertambahnya jumlah tumbukan per detik, peluang terjadinya **tumbukan efektif** pun semakin besar, sehingga laju reaksi berlangsung jauh lebih cepat.`
+* Dengan semakin banyaknya tumbukan yang terjadi per detik, peluang terjadinya **tumbukan efektif** pun semakin besar, sehingga laju reaksi berlangsung lebih cepat.`
   }
 
-  // 6. Luas Permukaan Bidang Sentuh
+  // 8. Luas Permukaan Bidang Sentuh
   if (
     query.includes('luas permukaan') ||
     query.includes('bidang sentuh') ||
     query.includes('serbuk') ||
     query.includes('keping') ||
+    query.includes('bongkahan') ||
     query.includes('ukuran partikel')
   ) {
-    return `Pengaruh **Luas Permukaan Bidang Sentuh** hanya berlaku pada zat yang berwujud **padat**:
+    return `Pengaruh **Luas Permukaan Bidang Sentuh** berlaku khusus pada zat yang berwujud **padat**:
 
-* Zat padat berbentuk **serbuk halus** memiliki luas bidang sentuh total yang **jauh lebih besar** dibandingkan bentuk kepingan/bongkahan dengan massa yang sama.
-* Semakin luas bidang kontak yang terpapar ke zat cair/gas pereaksi, semakin banyak area bagi molekul untuk bertumbukan secara simultan.
-* Hasilnya: Frekuensi tumbukan efektif meningkat dan reaksi berlangsung lebih cepat.`
+* Zat padat berbentuk **serbuk halus** memiliki luas bidang sentuh total yang **jauh lebih besar** dibandingkan bentuk kepingan atau bongkahan dengan massa yang sama.
+* Semakin luas bidang kontak yang terpapar langsung ke zat pereaksi lain, semakin banyak area bagi molekul untuk bertumbukan secara bersamaan.
+* Hasilnya: Frekuensi tumbukan efektif meningkat dan reaksi berlangsung jauh lebih cepat.`
   }
 
-  // 7. Katalis
-  if (query.includes('katalis') || query.includes('katalisator') || query.includes('enzim')) {
+  // 9. Katalis & Enzim
+  if (
+    query.includes('katalis') ||
+    query.includes('katalisator') ||
+    query.includes('enzim') ||
+    query.includes('inhibitor')
+  ) {
     return `**Katalis** adalah zat yang dapat mempercepat laju reaksi kimia tanpa mengalami perubahan kimiawi permanen (tidak ikut terkonsumsi habis) di akhir reaksi:
 
-* **Cara Kerja**: Katalis menyediakan **jalur/mekanisme reaksi alternatif** dengan nilai **Energi Aktivasi ($E_a$) yang lebih rendah**.
-* Karena bukit $E_a$ menjadi lebih landai, fraksi partikel pereaksi yang mampu melampauinya bertambah secara dramatis.
-* *Ingat:* Katalis **tidak mengubah entalpi reaksi ($\\Delta H$)** dan **tidak menambah jumlah produk maksimal**, melainkan hanya mempercepat waktu tercapainya reaksi.`
+* **Cara Kerja**: Katalis menyediakan **jalur/mekanisme reaksi alternatif** dengan nilai **Energi Aktivasi (Eₐ) yang lebih rendah**.
+* Karena bukit Eₐ menjadi lebih landai, fraksi partikel pereaksi yang mampu melampauinya bertambah secara drastis.
+* *Ingat:* Katalis **tidak mengubah entalpi reaksi (ΔH)** dan **tidak menambah jumlah produk maksimal**, melainkan hanya mempercepat waktu tercapainya reaksi.`
   }
 
-  // 8. Teori Tumbukan Efektif
-  if (query.includes('tumbukan') || query.includes('orientasi')) {
+  // 10. Teori Tumbukan Efektif
+  if (
+    query.includes('teori tumbukan') ||
+    query.includes('tumbukan efektif') ||
+    query.includes('orientasi tumbukan') ||
+    query.includes('tumbukan')
+  ) {
     return `Menurut **Teori Tumbukan**, reaksi kimia hanya terjadi jika tumbukan antar-partikel pereaksi merupakan **Tumbukan Efektif**.
 
 Dua syarat mutlak Tumbukan Efektif:
-1. **Orientasi Ruang yang Tepat**: Partikel harus bertumbukan pada sisi ikatan kimia yang sesuai secara spasial.
-2. **Energi Cukup**: Energi tumbukan partikel harus sama dengan atau melebihi **Energi Aktivasi ($E_a$)**.
+1. **Orientasi Ruang yang Tepat**: Partikel harus bertumbukan pada posisi/sudut ikatan kimia yang sesuai secara spasial.
+2. **Energi Kinetik Cukup**: Energi tumbukan partikel harus sama dengan atau melampaui **Energi Aktivasi (Eₐ)**.
 
-Jika salah satu syarat tidak terpenuhi, partikel hanya akan memantul kembali tanpa bereaksi.`
+Jika salah satu syarat di atas tidak terpenuhi, partikel hanya akan memantul kembali tanpa bereaksi.`
   }
 
-  // 9. Rumus Laju Reaksi & Orde Reaksi
-  if (query.includes('rumus') || query.includes('orde') || query.includes('persamaan laju')) {
-    return `Secara umum, untuk reaksi: $aA + bB \\rightarrow cC$, persamaan laju reaksinya dirumuskan:
+  // 11. Rumus Laju Reaksi & Orde Reaksi
+  if (
+    query.includes('rumus') ||
+    query.includes('persamaan laju') ||
+    query.includes('orde reaksi') ||
+    query.includes('orde') ||
+    query.includes('tetapan laju')
+  ) {
+    return `Secara umum, untuk reaksi: aA + bB → cC, persamaan laju reaksinya dirumuskan:
 
-$$v = k [A]^x [B]^y$$
+**v = k [A]ˣ [B]ʸ**
 
-* **$v$** = Laju reaksi (M/s atau M$\\cdot$s⁻¹)
-* **$k$** = Konstanta laju reaksi (nilainya dipengaruhi suhu dan katalis)
-* **$[A], [B]$** = Konsentrasi molar zat pereaksi
-* **$x, y$** = Orde reaksi parsial terhadap A dan B.
+* **v** = Laju reaksi (M/s atau M·s⁻¹)
+* **k** = Konstanta laju reaksi (nilainya dipengaruhi oleh suhu dan katalis)
+* **[A], [B]** = Konsentrasi molar zat-zat pereaksi
+* **x, y** = Orde reaksi parsial terhadap zat A dan B.
 
-⚠️ **Penting:** Nilai orde reaksi $x$ dan $y$ **hanya dapat ditentukan melalui data eksperimen**, BUKAN dari koefisien reaksi $a$ dan $b$!`
+⚠️ **Penting:** Nilai orde reaksi x dan y **hanya dapat ditentukan melalui data hasil eksperimen**, BUKAN dari koefisien reaksi a dan b!`
   }
 
-  // 10. Sapaan Ramah / Default
-  if (query.includes('halo') || query.includes('hai') || query.includes('pagi') || query.includes('siang') || query.includes('malam') || query.includes('bantuan')) {
-    return `Halo! Senang sekali bisa menemanimu belajar kimia di **KimiaKu** 👋.
+  // 12. Eksperimen Makroskopis (Batu Kapur / CaCO3 / Cangkang Telur / Pita Mg)
+  if (
+    query.includes('caco3') ||
+    query.includes('kalsium karbonat') ||
+    query.includes('cangkang telur') ||
+    query.includes('batu kapur') ||
+    query.includes('pita mg') ||
+    query.includes('magnesium') ||
+    query.includes('gelembung')
+  ) {
+    return `Dalam eksperimen Modul POE 3 KimiaKu, fenomena makroskopis laju reaksi dapat diamati melalui reaksi:
 
-Aku adalah asisten AI yang siap membantumu memahami materi:
-* 🔬 **Teori Tumbukan Efektif & Energi Aktivasi ($E_a$)**
-* 🧪 **4 Faktor Laju Reaksi** (Konsentrasi, Luas Permukaan, Suhu, Katalis)
-* 📊 **Sintaks Pembelajaran POE** (Predict, Observe, Explain)
-* 💡 **Persamaan Laju & Orde Reaksi**
+**CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)**
 
-Kamu bisa mengklik tombol pertanyaan cepat di atas atau mengetik pertanyaanmu secara langsung!`
+Bukti makroskopis laju reaksi pada reaksi tersebut:
+* **Produksi Gas CO₂**: Laju reaksi dapat diukur dari bertambahnya volume gas CO₂ atau kecepatan timbulnya gelembung gas per satuan waktu.
+* **Pengurangan Massa**: Karena gas CO₂ keluar dari wadah terbuka, massa sistem akan berkurang seiring berjalannya reaksi.
+* Semakin pekat HCl atau semakin halus serbuk CaCO₃, semakin deras gelembung CO₂ yang terbentuk!`
   }
 
-  // 11. Jawaban Umum Konseptual
-  return `Pertanyaan yang sangat menarik tentang laju reaksi! 💡
+  // 13. Fallback Sopan & Relevan jika Topik Belum Dikenali
+  return `Terima kasih atas pertanyaannya! 😊
 
-Dalam kinetika kimia Fase F SMA, ingat 4 pilar utama yang mempengaruhi kecepatan reaksi:
-1. **Konsentrasi**: Meningkatkan kerapatan partikel $\\rightarrow$ tumbukan lebih sering.
-2. **Luas Permukaan**: Bentuk serbuk memperluas bidang kontak antar-partikel.
-3. **Suhu**: Menaikkan energi kinetik partikel sehingga lebih banyak yang melampaui $E_a$.
-4. **Katalis**: Menurunkan bukit energi aktivasi ($E_a$) dengan rute mekanisme alternatif.
+Sebagai **TanyaKimia AI**, fokus keahlian utamaku saat ini adalah mendampingimu dalam materi **Laju Reaksi & Kinetika Kimia SMA Kelas XI (Fase F)** serta sintaks belajar **POE (Predict - Observe - Explain)**.
 
-Apakah kamu ingin penjelasan lebih mendalam tentang salah satu faktor di atas, atau ingin bantuan untuk menganalisis tahap **Explain** pada modul POE-mu?`
+Topik yang siap kita diskusikan:
+* **Teori Tumbukan Efektif & Energi Aktivasi (Eₐ)**
+* **4 Faktor Laju Reaksi** (Konsentrasi, Luas Permukaan, Suhu, Katalis)
+* **Bimbingan Pengisian Tahap Explain** pada Modul POE
+* **Persamaan Laju Reaksi & Penentuan Orde Reaksi**
+
+Ada bagian dari topik-topik di atas yang sedang ingin kamu pelajari atau butuh petunjuk lebih dalam?`
+}
+
+/**
+ * Format teks inline: bersihkan sisa LaTeX dollar ($), simbol math, dan render **bold**
+ */
+function formatInlineText(text) {
+  if (!text) return null
+  const cleaned = text
+    .replace(/\$\$/g, '')
+    .replace(/\$/g, '')
+    .replace(/\\ge(q)?/g, '≥')
+    .replace(/\\le(q)?/g, '≤')
+    .replace(/\\rightarrow/g, '→')
+    .replace(/\\Delta/g, 'Δ')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\times/g, '×')
+
+  const parts = cleaned.split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>
+    }
+    return part
+  })
+}
+
+/**
+ * Komponen Formatter Teks Pesan AI: membersihkan sisa dollar dan menata bullet points & baris baru
+ */
+function FormattedAiMessage({ content }) {
+  if (!content) return null
+  const lines = content.split('\n')
+
+  return (
+    <div className="ai-formatted-text">
+      {lines.map((line, lineIndex) => {
+        const trimmed = line.trim()
+        if (!trimmed) {
+          return <div key={lineIndex} className="ai-text-spacer" />
+        }
+
+        // Cek bullet item (*, -, •)
+        if (trimmed.startsWith('* ') || trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+          const bulletContent = trimmed.replace(/^[*•-]\s+/, '')
+          return (
+            <div key={lineIndex} className="ai-bullet-item">
+              <span className="ai-bullet-dot">•</span>
+              <span className="ai-bullet-content">{formatInlineText(bulletContent)}</span>
+            </div>
+          )
+        }
+
+        // Cek numbered list (misal: "1. ")
+        const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/)
+        if (numMatch) {
+          return (
+            <div key={lineIndex} className="ai-numbered-item">
+              <span className="ai-numbered-badge">{numMatch[1]}.</span>
+              <span className="ai-numbered-content">{formatInlineText(numMatch[2])}</span>
+            </div>
+          )
+        }
+
+        return (
+          <p key={lineIndex} className="ai-text-paragraph">
+            {formatInlineText(line)}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * Helper: Bangun payload 'contents' untuk Gemini API
+ * Memastikan turn pertama ber-role 'user' dan role bergantian selang-seling
+ */
+function buildGeminiContents(historyMessages, latestUserText) {
+  const contents = []
+
+  // Filter hanya pesan valid dan buang welcome message AI agar tidak melanggar aturan Gemini API
+  const conversation = (historyMessages || []).filter(
+    (m) => m && m.text && typeof m.text === 'string' && m.id !== 'msg-welcome'
+  ).slice(-8)
+
+  for (const msg of conversation) {
+    const role = msg.sender === 'user' ? 'user' : 'model'
+    // Gemini API v1beta mewajibkan turn pertama di contents memiliki role 'user'
+    if (contents.length === 0 && role !== 'user') {
+      continue
+    }
+    // Jika ada dua pesan berurutan dengan role sama, gabungkan teksnya
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts[0].text += `\n${msg.text}`
+    } else {
+      contents.push({
+        role,
+        parts: [{ text: msg.text }]
+      })
+    }
+  }
+
+  // Masukkan pesan user saat ini
+  if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
+    contents[contents.length - 1].parts[0].text += `\n${latestUserText}`
+  } else {
+    contents.push({
+      role: 'user',
+      parts: [{ text: latestUserText }]
+    })
+  }
+
+  return contents
 }
 
 export default function AiTutorWidget() {
@@ -218,7 +415,6 @@ export default function AiTutorWidget() {
   })
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [isUsingGemini, setIsUsingGemini] = useState(false)
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -263,47 +459,67 @@ export default function AiTutorWidget() {
     if (!textToSend) setInputValue('')
     setIsLoading(true)
 
-    // Panggil Engine Respons: Google Gemini API (Online) atau Knowledge Base Lokal (Offline)
+    // Panggil Engine Respons: Google Gemini API (Online) atau Knowledge Base Cadangan Lokal
     if (geminiApiKey && geminiApiKey.trim() !== '') {
       try {
-        setIsUsingGemini(true)
-        // Bangun riwayat percakapan untuk konteks multi-turn
-        const recentHistory = messages.slice(-6).map((m) => ({
-          role: m.sender === 'user' ? 'user' : 'model',
-          parts: [{ text: m.text }]
-        }))
+        const geminiContents = buildGeminiContents(messages, text)
 
-        recentHistory.push({
-          role: 'user',
-          parts: [{ text }]
-        })
+        const requestBody = {
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: geminiContents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 700
+          }
+        }
 
-        const response = await fetch(
+        // 1. Coba endpoint resmi gemini-2.5-flash
+        let response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey.trim()}`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: SYSTEM_PROMPT }]
-              },
-              contents: recentHistory,
-              generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 600
-              }
-            })
+            body: JSON.stringify(requestBody)
           }
         )
 
+        // 2. Jika 2.5-flash gagal (misal 404 pada region tertentu), coba fallback ke 1.5-flash
         if (!response.ok) {
-          throw new Error(`Gemini API HTTP Error: ${response.status}`)
+          const errDetail = await response.text()
+          console.error(`[TanyaKimia AI] Gemini 2.5 Flash Error (${response.status}):`, errDetail)
+
+          try {
+            const fallbackResponse = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey.trim()}`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+              }
+            )
+            if (fallbackResponse.ok) {
+              response = fallbackResponse
+            } else {
+              const fbErrDetail = await fallbackResponse.text()
+              console.error(`[TanyaKimia AI] Gemini 1.5 Flash Fallback Error (${fallbackResponse.status}):`, fbErrDetail)
+            }
+          } catch (fbNetErr) {
+            console.error('[TanyaKimia AI] Gemini 1.5 Flash Network Error:', fbNetErr)
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error(`Google Gemini API Error HTTP ${response.status}`)
         }
 
         const data = await response.json()
-        const aiReply =
+        const rawAiReply =
           data?.candidates?.[0]?.content?.parts?.[0]?.text ||
           getLocalKnowledgeResponse(text)
 
@@ -312,14 +528,13 @@ export default function AiTutorWidget() {
           {
             id: `ai-${Date.now()}`,
             sender: 'ai',
-            text: aiReply,
+            text: rawAiReply,
             source: 'gemini',
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           }
         ])
       } catch (err) {
-        console.warn('Gemini API call failed, falling back to local engine:', err)
-        // Fallback anggun ke mesin lokal cerdas
+        console.error('[TanyaKimia AI] Pemanggilan Gemini API gagal, beralih ke basis pengetahuan lokal:', err)
         const fallbackReply = getLocalKnowledgeResponse(text)
         setMessages((prev) => [
           ...prev,
@@ -335,8 +550,7 @@ export default function AiTutorWidget() {
         setIsLoading(false)
       }
     } else {
-      // Mesin Respons Lokal Cerdas (Default)
-      setIsUsingGemini(false)
+      // Mesin Respons Cadangan Lokal Cerdas
       setTimeout(() => {
         const reply = getLocalKnowledgeResponse(text)
         setMessages((prev) => [
@@ -350,7 +564,7 @@ export default function AiTutorWidget() {
           }
         ])
         setIsLoading(false)
-      }, 420)
+      }, 350)
     }
   }
 
@@ -478,7 +692,11 @@ export default function AiTutorWidget() {
                   </div>
                 )}
                 <div className={`ai-message-bubble ${msg.sender === 'user' ? 'user-bubble' : 'ai-bubble'}`}>
-                  <div className="bubble-text whitespace-pre-wrap">{msg.text}</div>
+                  {msg.sender === 'ai' ? (
+                    <FormattedAiMessage content={msg.text} />
+                  ) : (
+                    <div className="bubble-text whitespace-pre-wrap">{msg.text}</div>
+                  )}
                   <div className="bubble-meta">
                     <span className="bubble-time">{msg.time}</span>
                     {msg.source && (
@@ -491,7 +709,7 @@ export default function AiTutorWidget() {
               </div>
             ))}
 
-            {/* Indikator AI Sedang Mengetik */}
+            {/* Indikator AI Sedang Menganalisis */}
             {isLoading && (
               <div className="ai-message-row ai-row">
                 <div className="ai-msg-avatar">
