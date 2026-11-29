@@ -6,6 +6,7 @@ import ModuleDetailPage from './components/ModuleDetailPage'
 import SearchBar from './components/SearchBar'
 import FeaturesSection from './components/FeaturesSection'
 import KuisLajuReaksi from './components/KuisLajuReaksi'
+import KuisDiagnostik from './components/KuisDiagnostik'
 import PanelGuru from './components/PanelGuru'
 import ReferensiSection from './components/ReferensiSection'
 import LoginPage from './components/LoginPage'
@@ -42,7 +43,10 @@ function parseLocationState() {
           moduleTab: tab
         }
       }
-      if (route === 'kuis' || route === 'kuis-diagnostik' || route === 'quiz') {
+      if (route === 'diagnostik' || route === 'kuis-diagnostik') {
+        return { view: 'diagnostik', moduleId: null, moduleTab: 'materi' }
+      }
+      if (route === 'kuis' || route === 'quiz') {
         return { view: 'kuis', moduleId: null, moduleTab: 'materi' }
       }
       if (route === 'guru' || route === 'panel-guru') {
@@ -557,6 +561,10 @@ export default function App() {
               />
             </div>
           )
+        ) : activeView === 'diagnostik' ? (
+          <div className="isolated-page-view kuis-page-view">
+            <KuisDiagnostik onBack={() => handleNavigate('dashboard')} />
+          </div>
         ) : activeView === 'kuis' ? (
           <div className="isolated-page-view kuis-page-view">
             <KuisLajuReaksi

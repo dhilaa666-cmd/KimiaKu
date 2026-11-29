@@ -10104,3 +10104,77 @@ button.badge-chip.clickable:hover {
   color: #134E4A;
   margin: 0;
 }
+
+/* --------------------------------------------------------
+   KUIS DIAGNOSTIK LAJU REAKSI (5 SOAL KONSEP & MISKONSEPSI)
+   -------------------------------------------------------- */
+.diag-category-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.diag-category-badge.tone-excellent {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.diag-category-badge.tone-good {
+  background: rgba(13, 148, 136, 0.14);
+  color: #0F766E;
+}
+
+.diag-category-badge.tone-moderate {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+.diag-category-badge.tone-needs-work {
+  background: rgba(239, 68, 68, 0.14);
+  color: #B91C1C;
+}
+
+.diag-review-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.diag-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.84rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.diag-meta-row.is-ok {
+  background: rgba(16, 185, 129, 0.1);
+  color: #065F46;
+}
+
+.diag-meta-row.is-wrong {
+  background: rgba(239, 68, 68, 0.08);
+  color: #991B1B;
+}
+
+.diag-meta-row.is-key {
+  background: rgba(13, 148, 136, 0.09);
+  color: #115E59;
+}
+
+.diag-warning-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

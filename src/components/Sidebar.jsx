@@ -2,6 +2,7 @@ import React from 'react'
 import {
   LayoutDashboard,
   Layers,
+  ClipboardCheck,
   HelpCircle,
   GraduationCap,
   Bookmark,
@@ -41,6 +42,12 @@ export default function Sidebar({
       label: 'Modul POE',
       sublabel: '3 Modul Laju Reaksi',
       icon: Layers
+    },
+    {
+      id: 'diagnostik',
+      label: 'Kuis Diagnostik',
+      sublabel: '5 Soal Konsep & Miskonsepsi',
+      icon: ClipboardCheck
     },
     {
       id: 'kuis',

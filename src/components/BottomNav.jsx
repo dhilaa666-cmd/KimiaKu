@@ -2,6 +2,7 @@ import React from 'react'
 import {
   Home,
   BookOpen,
+  ClipboardCheck,
   HelpCircle,
   GraduationCap,
   Bookmark,
@@ -19,6 +20,11 @@ export default function BottomNav({ currentView, onNavigate, isTeacher = false }
       id: 'modul',
       label: 'Materi',
       icon: BookOpen
+    },
+    {
+      id: 'diagnostik',
+      label: 'Diagnostik',
+      icon: ClipboardCheck
     },
     {
       id: 'kuis',
