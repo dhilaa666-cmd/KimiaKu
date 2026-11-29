@@ -30,12 +30,16 @@ export default function ResponsiveLayout({
   onResetProgress,
   onOpenSearch,
   onOpenTour,
+  onToggleCalculator,
+  isCalculatorOpen: isCalculatorOpenProp,
   isTeacher,
   isModulLocked = false,
   isEvaluasiLocked = false
 }) {
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
-  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false)
+  const [localCalculatorOpen, setLocalCalculatorOpen] = useState(false)
+  const calcOpen = typeof isCalculatorOpenProp === 'boolean' ? isCalculatorOpenProp : localCalculatorOpen
+  const toggleCalculator = onToggleCalculator || (() => setLocalCalculatorOpen((prev) => !prev))
   const verifiedTeacher = typeof isTeacher === 'boolean' ? isTeacher : checkIsTeacher(currentUser)
 
   const percent = Math.round((completedTopicsCount / totalTopicsCount) * 100)
@@ -96,11 +100,12 @@ export default function ResponsiveLayout({
           <div className="header-actions-right">
             <button
               type="button"
-              className="btn-header-calculator"
+              className={`btn-header-calculator btn-header-calc ${calcOpen ? 'is-active' : ''}`}
               data-tour-id="btn-header-calculator"
-              onClick={() => setIsCalculatorOpen((prev) => !prev)}
+              onClick={toggleCalculator}
               title="Kalkulator Ilmiah (Hitung laju reaksi, log, pangkat, akar)"
               aria-label="Buka Kalkulator Ilmiah"
+              aria-expanded={calcOpen}
             >
               <Calculator size={15} />
               <span>Kalkulator</span>
@@ -160,9 +165,9 @@ export default function ResponsiveLayout({
             <div className="mobile-header-actions">
               <button
                 type="button"
-                className="mobile-quick-search-btn mobile-calculator-btn"
+                className={`mobile-quick-search-btn mobile-calculator-btn ${calcOpen ? 'is-active' : ''}`}
                 data-tour-id="btn-header-calculator"
-                onClick={() => setIsCalculatorOpen((prev) => !prev)}
+                onClick={toggleCalculator}
                 aria-label="Kalkulator Ilmiah"
                 title="Kalkulator Ilmiah"
               >
@@ -343,8 +348,9 @@ export default function ResponsiveLayout({
 
       {/* Widget Kalkulator Ilmiah Melayang */}
       <KalkulatorWidget
-        isOpen={isCalculatorOpen}
-        onClose={() => setIsCalculatorOpen(false)}
+        isOpen={calcOpen}
+        onToggle={toggleCalculator}
+        onClose={() => (onToggleCalculator ? onToggleCalculator() : setLocalCalculatorOpen(false))}
       />
     </div>
   )

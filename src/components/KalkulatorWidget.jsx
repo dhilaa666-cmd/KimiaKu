@@ -1,385 +1,319 @@
-import React, { useState } from 'react'
-import {
-  Calculator,
-  X,
-  RotateCcw,
-  Delete,
-  Sparkles,
-  FlaskConical,
-  HelpCircle,
-  Minimize2
-} from 'lucide-react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Calculator, X, Delete, GripHorizontal } from 'lucide-react'
+import { evaluateExpression, formatCalculatorResult } from '../utils/calculatorParser'
 
-export default function KalkulatorWidget({ isOpen, onClose }) {
-  const [display, setDisplay] = useState('0')
-  const [formula, setFormula] = useState('')
-  const [activeTab, setActiveTab] = useState('calc') // 'calc' | 'kimia'
-  const [memory, setMemory] = useState(null)
-  const [isNewNumber, setIsNewNumber] = useState(true)
+const CALC_BUTTONS = [
+  { label: 'AC', type: 'clear', variant: 'danger', title: 'Bersihkan semua (C)' },
+  { label: '(', value: '(', type: 'input', variant: 'func' },
+  { label: ')', value: ')', type: 'input', variant: 'func' },
+  { label: 'DEL', type: 'backspace', variant: 'func', title: 'Hapus satu karakter (Backspace)' },
 
-  if (!isOpen) return null
+  { label: 'log', value: 'log(', type: 'input', variant: 'sci', title: 'Logaritma basis 10' },
+  { label: '√', value: '√(', type: 'input', variant: 'sci', title: 'Akar kuadrat' },
+  { label: 'xʸ', value: '^', type: 'input', variant: 'sci', title: 'Pangkat (contoh: 2^3)' },
+  { label: '÷', value: '÷', type: 'input', variant: 'op' },
 
-  const handleDigit = (digit) => {
-    if (isNewNumber || display === '0') {
-      setDisplay(String(digit))
-      setIsNewNumber(false)
-    } else {
-      setDisplay((prev) => prev + digit)
+  { label: '7', value: '7', type: 'input', variant: 'num' },
+  { label: '8', value: '8', type: 'input', variant: 'num' },
+  { label: '9', value: '9', type: 'input', variant: 'num' },
+  { label: '×', value: '×', type: 'input', variant: 'op' },
+
+  { label: '4', value: '4', type: 'input', variant: 'num' },
+  { label: '5', value: '5', type: 'input', variant: 'num' },
+  { label: '6', value: '6', type: 'input', variant: 'num' },
+  { label: '−', value: '-', type: 'input', variant: 'op' },
+
+  { label: '1', value: '1', type: 'input', variant: 'num' },
+  { label: '2', value: '2', type: 'input', variant: 'num' },
+  { label: '3', value: '3', type: 'input', variant: 'num' },
+  { label: '+', value: '+', type: 'input', variant: 'op' },
+
+  { label: '×10ˣ', type: 'exp', variant: 'sci', title: 'Notasi ilmiah (contoh: 2.5e-3)' },
+  { label: '0', value: '0', type: 'input', variant: 'num' },
+  { label: '.', value: '.', type: 'input', variant: 'num' },
+  { label: '=', type: 'equals', variant: 'equals', title: 'Hitung hasil (Enter)' }
+]
+
+export default function KalkulatorWidget({ isOpen, onToggle, onClose }) {
+  const [expression, setExpression] = useState('')
+  const [historyExpr, setHistoryExpr] = useState('')
+  const [displayResult, setDisplayResult] = useState('0')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [justEvaluated, setJustEvaluated] = useState(false)
+
+  // Posisi melayang draggable pada desktop
+  const [position, setPosition] = useState(null)
+  const dragStateRef = useRef({ dragging: false, offsetX: 0, offsetY: 0 })
+  const panelRef = useRef(null)
+
+  const handleClear = useCallback(() => {
+    setExpression('')
+    setHistoryExpr('')
+    setDisplayResult('0')
+    setErrorMsg('')
+    setJustEvaluated(false)
+  }, [])
+
+  const handleBackspace = useCallback(() => {
+    setErrorMsg('')
+    if (justEvaluated) {
+      setJustEvaluated(false)
     }
-  }
+    setExpression((prev) => {
+      if (!prev) return ''
+      if (prev.endsWith('log(')) return prev.slice(0, -4)
+      if (prev.endsWith('√(')) return prev.slice(0, -2)
+      return prev.slice(0, -1)
+    })
+  }, [justEvaluated])
 
-  const handleDecimal = () => {
-    if (isNewNumber) {
-      setDisplay('0.')
-      setIsNewNumber(false)
-    } else if (!display.includes('.')) {
-      setDisplay((prev) => prev + '.')
-    }
-  }
+  const appendInput = useCallback(
+    (val) => {
+      setErrorMsg('')
+      const isOperator = ['+', '-', '×', '÷', '^'].includes(val)
 
-  const handleClear = () => {
-    setDisplay('0')
-    setFormula('')
-    setIsNewNumber(true)
-  }
+      setExpression((prev) => {
+        if (justEvaluated) {
+          setJustEvaluated(false)
+          if (isOperator && displayResult !== 'Error') {
+            return `${displayResult}${val}`
+          }
+          return val
+        }
+        return `${prev}${val}`
+      })
+    },
+    [justEvaluated, displayResult]
+  )
 
-  const handleDelete = () => {
-    if (display.length > 1) {
-      setDisplay((prev) => prev.slice(0, -1))
-    } else {
-      setDisplay('0')
-      setIsNewNumber(true)
-    }
-  }
+  const handleExp = useCallback(() => {
+    setErrorMsg('')
+    setExpression((prev) => {
+      if (justEvaluated) {
+        setJustEvaluated(false)
+        if (displayResult !== 'Error') {
+          return `${displayResult}e`
+        }
+        return '1e'
+      }
+      const lastChar = prev.slice(-1)
+      if (!prev || ['+', '-', '×', '÷', '^', '('].includes(lastChar)) {
+        return `${prev}1e`
+      }
+      if (lastChar === 'e' || lastChar === 'E') {
+        return prev
+      }
+      return `${prev}e`
+    })
+  }, [justEvaluated, displayResult])
 
-  const handleOperator = (op) => {
-    setFormula(`${display} ${op} `)
-    setIsNewNumber(true)
-  }
+  const handleEvaluate = useCallback(() => {
+    const targetExpr = expression.trim()
+    if (!targetExpr) return
 
-  const handleCalculate = () => {
-    if (!formula) return
     try {
-      const fullExpression = formula + display
-      // Ganti simbol visual dengan operator JS
-      const sanitized = fullExpression
-        .replace(/×/g, '*')
-        .replace(/÷/g, '/')
-        .replace(/\^/g, '**')
+      const value = evaluateExpression(targetExpr)
+      const formatted = formatCalculatorResult(value)
+      setHistoryExpr(`${targetExpr} =`)
+      setDisplayResult(formatted)
+      setErrorMsg('')
+      setJustEvaluated(true)
+    } catch (err) {
+      setHistoryExpr(targetExpr)
+      setDisplayResult('Error')
+      setErrorMsg(err?.message || 'Ekspresi tidak valid')
+      setJustEvaluated(false)
+    }
+  }, [expression])
 
-      // Evaluasi ekspresi matematis sederhana secara aman
-      // Hanya izinkan angka, operator dasar, dan spasi
-      if (!/^[0-9+\-*/. ()**]+$/.test(sanitized)) {
-        setDisplay('Error')
+  const handleButtonClick = (btn) => {
+    if (btn.type === 'clear') {
+      handleClear()
+    } else if (btn.type === 'backspace') {
+      handleBackspace()
+    } else if (btn.type === 'equals') {
+      handleEvaluate()
+    } else if (btn.type === 'exp') {
+      handleExp()
+    } else {
+      appendInput(btn.value)
+    }
+  }
+
+  // Dukungan input langsung dari keyboard laptop saat kalkulator terbuka
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (e) => {
+      const tag = document.activeElement?.tagName?.toLowerCase()
+      const isTypingInField =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        document.activeElement?.isContentEditable
+
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
         return
       }
 
-      // eslint-disable-next-line no-new-func
-      const result = Function(`'use strict'; return (${sanitized})`)()
-      if (typeof result === 'number' && !Number.isNaN(result) && Number.isFinite(result)) {
-        // Bulatkan jika desimal terlalu panjang
-        const formatted = Math.round(result * 1e8) / 1e8
-        setDisplay(String(formatted))
-        setFormula('')
-        setIsNewNumber(true)
-      } else {
-        setDisplay('Error')
+      if (isTypingInField) return
+
+      if ((e.key >= '0' && e.key <= '9') || e.key === '.' || e.key === '(' || e.key === ')' || e.key === '^') {
+        e.preventDefault()
+        appendInput(e.key)
+      } else if (e.key === '+') {
+        e.preventDefault()
+        appendInput('+')
+      } else if (e.key === '-') {
+        e.preventDefault()
+        appendInput('-')
+      } else if (e.key === '*') {
+        e.preventDefault()
+        appendInput('×')
+      } else if (e.key === '/') {
+        e.preventDefault()
+        appendInput('÷')
+      } else if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault()
+        handleExp()
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault()
+        handleEvaluate()
+      } else if (e.key === 'Backspace') {
+        e.preventDefault()
+        handleBackspace()
+      } else if (e.key === 'Delete' || e.key === 'c' || e.key === 'C') {
+        e.preventDefault()
+        handleClear()
       }
-    } catch {
-      setDisplay('Error')
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose, appendInput, handleExp, handleEvaluate, handleBackspace, handleClear])
+
+  // Dragging untuk jendela kalkulator di desktop
+  useEffect(() => {
+    const handlePointerMove = (e) => {
+      if (!dragStateRef.current.dragging || !panelRef.current) return
+      const panelRect = panelRef.current.getBoundingClientRect()
+      const maxX = Math.max(8, window.innerWidth - panelRect.width - 8)
+      const maxY = Math.max(8, window.innerHeight - panelRect.height - 8)
+      const nextX = Math.min(maxX, Math.max(8, e.clientX - dragStateRef.current.offsetX))
+      const nextY = Math.min(maxY, Math.max(8, e.clientY - dragStateRef.current.offsetY))
+      setPosition({ left: nextX, top: nextY })
+    }
+
+    const handlePointerUp = () => {
+      dragStateRef.current.dragging = false
+    }
+
+    window.addEventListener('pointermove', handlePointerMove)
+    window.addEventListener('pointerup', handlePointerUp)
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerup', handlePointerUp)
+    }
+  }, [])
+
+  const handleDragStart = (e) => {
+    if (window.innerWidth < 640 || !panelRef.current) return
+    if (e.target.closest('button')) return
+    const rect = panelRef.current.getBoundingClientRect()
+    dragStateRef.current = {
+      dragging: true,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top
     }
   }
 
-  // Operasi Ilmiah Unary (Langsung dihitung ke nilai saat ini)
-  const handleScientificUnary = (type) => {
-    const val = parseFloat(display)
-    if (Number.isNaN(val)) return
-
-    let result = 0
-    switch (type) {
-      case 'sqr':
-        result = val * val
-        setFormula(`sqr(${val})`)
-        break
-      case 'sqrt':
-        if (val < 0) {
-          setDisplay('Error')
-          return
-        }
-        result = Math.sqrt(val)
-        setFormula(`√(${val})`)
-        break
-      case 'log':
-        if (val <= 0) {
-          setDisplay('Error')
-          return
-        }
-        result = Math.log10(val)
-        setFormula(`log(${val})`)
-        break
-      case 'ln':
-        if (val <= 0) {
-          setDisplay('Error')
-          return
-        }
-        result = Math.log(val)
-        setFormula(`ln(${val})`)
-        break
-      case 'inv':
-        if (val === 0) {
-          setDisplay('Error')
-          return
-        }
-        result = 1 / val
-        setFormula(`1/(${val})`)
-        break
-      case 'sign':
-        result = -val
-        break
-      case 'percent':
-        result = val / 100
-        break
-      default:
-        return
-    }
-
-    const formatted = Math.round(result * 1e8) / 1e8
-    setDisplay(String(formatted))
-    setIsNewNumber(true)
-  }
-
-  const handleConstant = (c) => {
-    if (c === 'pi') {
-      setDisplay(String(Math.round(Math.PI * 1e8) / 1e8))
-      setIsNewNumber(false)
-    } else if (c === 'e') {
-      setDisplay(String(Math.round(Math.E * 1e8) / 1e8))
-      setIsNewNumber(false)
-    }
-  }
-
-  // Kalkulator Rumus Kimia Laju Reaksi
-  const applyChemistryTemplate = (templateKey) => {
-    switch (templateKey) {
-      case 'laju':
-        // v = dC / dt
-        setFormula('ΔC ÷ Δt = ')
-        setDisplay('0')
-        setIsNewNumber(true)
-        break
-      case 'suhu':
-        // v2 = v1 * 2^((T2-T1)/10)
-        setFormula('v₁ × 2^((T₂-T₁)/10) ')
-        setDisplay('2')
-        setIsNewNumber(true)
-        break
-      case 't_paruh':
-        // t1/2 = 0.693 / k
-        setDisplay(String(Math.round((0.693 / (parseFloat(display) || 1)) * 1e6) / 1e6))
-        setFormula('0.693 ÷ k = ')
-        setIsNewNumber(true)
-        break
-      default:
-        break
-    }
-  }
+  const primaryDisplayText = justEvaluated ? displayResult : expression || displayResult
 
   return (
-    <aside
-      className="kalkulator-widget-floating animate-fadeIn"
-      role="dialog"
-      aria-label="Kalkulator Ilmiah Kimia"
-    >
-      {/* Header Bar */}
-      <div className="kalkulator-header">
-        <div className="kalkulator-title-wrap">
-          <div className="kalkulator-icon-badge">
-            <Calculator size={16} />
-          </div>
-          <div>
-            <h4 className="kalkulator-title">Kalkulator Ilmiah</h4>
-            <span className="kalkulator-sub">Kinetika Kimia Fase F</span>
-          </div>
-        </div>
-        <div className="kalkulator-header-actions">
-          <button
-            type="button"
-            className="btn-calc-tab-toggle"
-            onClick={() => setActiveTab(activeTab === 'calc' ? 'kimia' : 'calc')}
-            title="Ganti ke Template Rumus Kimia"
+    <>
+      {/* Tombol Mengambang (Floating Action Button) di Pojok Kanan Bawah */}
+      <button
+        type="button"
+        className={`calc-fab-btn ${isOpen ? 'is-active' : ''}`}
+        onClick={onToggle}
+        title={isOpen ? 'Tutup Kalkulator' : 'Buka Kalkulator Ilmiah'}
+        aria-label={isOpen ? 'Tutup Kalkulator' : 'Buka Kalkulator Ilmiah'}
+        aria-expanded={isOpen}
+      >
+        <Calculator size={20} />
+        <span className="calc-fab-label hidden sm:inline">Kalkulator</span>
+      </button>
+
+      {/* Jendela Kalkulator Melayang Kompak (Tidak menutupi seluruh layar) */}
+      {isOpen && (
+        <aside
+          ref={panelRef}
+          className="calc-floating-panel"
+          style={
+            position
+              ? { left: `${position.left}px`, top: `${position.top}px`, right: 'auto', bottom: 'auto' }
+              : undefined
+          }
+          role="dialog"
+          aria-label="Kalkulator Ilmiah KimiaKu"
+        >
+          <div
+            className="calc-panel-header"
+            onPointerDown={handleDragStart}
+            title="Seret untuk memindahkan kalkulator"
           >
-            <FlaskConical size={14} />
-            <span>{activeTab === 'calc' ? 'Rumus Laju' : 'Kalkulator'}</span>
-          </button>
-          <button
-            type="button"
-            className="btn-calc-close"
-            onClick={onClose}
-            title="Tutup Kalkulator"
-            aria-label="Tutup Kalkulator"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </div>
-
-      {/* Layar Tampilan Angka */}
-      <div className="kalkulator-display-screen">
-        <div className="calc-formula-text">{formula || '\u00A0'}</div>
-        <div className="calc-result-text">{display}</div>
-      </div>
-
-      {activeTab === 'calc' ? (
-        /* Keyboard Ilmiah & Numerik */
-        <div className="kalkulator-keyboard-grid">
-          {/* Baris Fungsi Ilmiah 1 */}
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('log')}>
-            log
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('ln')}>
-            ln
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('sqrt')}>
-            √x
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('sqr')}>
-            x²
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleOperator('^')}>
-            xʸ
-          </button>
-
-          {/* Baris Fungsi Ilmiah 2 */}
-          <button type="button" className="btn-calc-fn" onClick={() => handleConstant('pi')}>
-            π
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleConstant('e')}>
-            e
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('inv')}>
-            1/x
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('percent')}>
-            %
-          </button>
-          <button type="button" className="btn-calc-del" onClick={handleDelete} title="Hapus Karakter Terakhir">
-            <Delete size={14} />
-          </button>
-
-          {/* Baris 1 Angka */}
-          <button type="button" className="btn-calc-clear" onClick={handleClear}>
-            C
-          </button>
-          <button type="button" className="btn-calc-fn" onClick={() => handleScientificUnary('sign')}>
-            ±
-          </button>
-          <button type="button" className="btn-calc-op" onClick={() => handleOperator('÷')}>
-            ÷
-          </button>
-          <button type="button" className="btn-calc-op" onClick={() => handleOperator('×')}>
-            ×
-          </button>
-          <button type="button" className="btn-calc-op" onClick={() => handleOperator('-')}>
-            −
-          </button>
-
-          {/* Baris 2 Angka */}
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('7')}>
-            7
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('8')}>
-            8
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('9')}>
-            9
-          </button>
-          <button type="button" className="btn-calc-op" onClick={() => handleOperator('+')}>
-            +
-          </button>
-          <button type="button" className="btn-calc-eq row-span-2" onClick={handleCalculate}>
-            =
-          </button>
-
-          {/* Baris 3 Angka */}
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('4')}>
-            4
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('5')}>
-            5
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('6')}>
-            6
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('1')}>
-            1
-          </button>
-
-          {/* Baris 4 Angka */}
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('2')}>
-            2
-          </button>
-          <button type="button" className="btn-calc-num" onClick={() => handleDigit('3')}>
-            3
-          </button>
-          <button type="button" className="btn-calc-num col-span-2" onClick={() => handleDigit('0')}>
-            0
-          </button>
-          <button type="button" className="btn-calc-num" onClick={handleDecimal}>
-            .
-          </button>
-        </div>
-      ) : (
-        /* Pintasan Rumus Laju Reaksi Cepat */
-        <div className="kalkulator-chemistry-helper">
-          <div className="chem-helper-intro">
-            <Sparkles size={14} className="text-rose-500" />
-            <span>Pintasan Rumus Cepat Kinetika Kimia:</span>
-          </div>
-
-          <div className="chem-template-list">
+            <div className="calc-header-title">
+              <GripHorizontal size={15} className="calc-drag-grip" />
+              <Calculator size={15} className="text-teal" />
+              <span>Kalkulator Ilmiah</span>
+            </div>
             <button
               type="button"
-              className="chem-template-item"
-              onClick={() => {
-                applyChemistryTemplate('laju')
-                setActiveTab('calc')
-              }}
+              className="calc-close-btn"
+              onClick={onClose}
+              aria-label="Tutup Kalkulator"
+              title="Tutup (Esc)"
             >
-              <div className="chem-template-formula">v = Δ[C] / Δt</div>
-              <div className="chem-template-desc">Menghitung laju reaksi dari perubahan konsentrasi dan waktu</div>
-            </button>
-
-            <button
-              type="button"
-              className="chem-template-item"
-              onClick={() => {
-                applyChemistryTemplate('suhu')
-                setActiveTab('calc')
-              }}
-            >
-              <div className="chem-template-formula">v₂ = v₁ × 2^((T₂-T₁)/10)</div>
-              <div className="chem-template-desc">Kenaikan laju setiap kenaikan suhu 10°C (faktor 2)</div>
-            </button>
-
-            <button
-              type="button"
-              className="chem-template-item"
-              onClick={() => {
-                applyChemistryTemplate('t_paruh')
-                setActiveTab('calc')
-              }}
-            >
-              <div className="chem-template-formula">t₁/₂ = 0.693 / k</div>
-              <div className="chem-template-desc">Waktu paruh untuk reaksi orde pertama</div>
+              <X size={15} />
             </button>
           </div>
-        </div>
+
+          {/* Layar Riwayat Ekspresi & Hasil Utama */}
+          <div className="calc-display-screen">
+            <div className="calc-history-line" title={historyExpr}>
+              {errorMsg ? (
+                <span className="calc-error-hint">{errorMsg}</span>
+              ) : (
+                historyExpr || (expression ? 'Ketik atau klik =' : 'Siap menghitung')
+              )}
+            </div>
+            <div className="calc-main-output" title={primaryDisplayText}>
+              {primaryDisplayText}
+            </div>
+          </div>
+
+          {/* Grid Tombol Kalkulator */}
+          <div className="calc-keypad-grid">
+            {CALC_BUTTONS.map((btn) => (
+              <button
+                key={btn.label}
+                type="button"
+                className={`calc-key-btn variant-${btn.variant}`}
+                onClick={() => handleButtonClick(btn)}
+                title={btn.title || btn.label}
+              >
+                {btn.type === 'backspace' ? <Delete size={15} /> : btn.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="calc-keyboard-hint">
+            Keyboard: <code>0–9</code> <code>+ - * / ^</code> <code>e</code> (×10ˣ) • <code>Enter</code> = • <code>Esc</code> tutup
+          </div>
+        </aside>
       )}
-
-      {/* Footer Info */}
-      <div className="kalkulator-footer">
-        <small>Mendukung operasi pangkat (xʸ), logaritma (log/ln), dan akar (√x).</small>
-      </div>
-    </aside>
+    </>
   )
 }
