@@ -14,43 +14,37 @@ import {
   deletePoeSubmissionFromCloudAndLocal,
   resetAllClassTestSubmissions
 } from '../utils/storage.js'
-import * as lajuData from '../data/lajuReaksiData'
+import { kuisDiagnostik5Soal } from '../data/kuisDiagnostikData'
+import { kuisDiagnostik as kuisEvaluasi10Soal } from '../data/lajuReaksiData'
 import { MODULES_DATA } from '../data/modulesData'
 import { checkIsTeacher } from '../lib/authConfig'
 
 export { getStudentIdentity }
 
-const kuisDiagnostikList = Array.isArray(lajuData.kuisDiagnostik) ? lajuData.kuisDiagnostik : []
-
-const kuisEvaluasiList = (() => {
-  if (Array.isArray(lajuData.kuisEvaluasi)) return lajuData.kuisEvaluasi
-  if (Array.isArray(lajuData.soalEvaluasi)) return lajuData.soalEvaluasi
-  if (Array.isArray(lajuData.quizQuestions)) return lajuData.quizQuestions
-  if (Array.isArray(lajuData.kuisLajuReaksi)) return lajuData.kuisLajuReaksi
-  const found = Object.entries(lajuData).find(
-    ([k, v]) => k !== 'kuisDiagnostik' && Array.isArray(v) && v.length >= 5 && v[0]?.pertanyaan
-  )
-  return found ? found[1] : []
-})()
+const diagBank = Array.isArray(kuisDiagnostik5Soal) ? kuisDiagnostik5Soal.slice(0, 5) : []
+const evalBank = Array.isArray(kuisEvaluasi10Soal) ? kuisEvaluasi10Soal : []
 
 function getQuizCategory(quiz) {
   if (!quiz) return 'evaluasi'
-  const t = String(quiz.quizType || quiz.type || quiz.quizCategory || quiz.jenisKuis || '').toLowerCase()
-  if (t.includes('diag')) return 'diagnostik'
-  if (t.includes('eval')) return 'evaluasi'
+  const explicit = String(
+    quiz.quizType || quiz.type || quiz.kind || quiz.activityId || quiz.moduleId || ''
+  ).toLowerCase()
+  if (explicit.includes('diag')) return 'diagnostik'
+  if (explicit.includes('eval')) return 'evaluasi'
 
   const idStr = String(quiz.id || '').toLowerCase()
   const titleStr = String(quiz.activity || quiz.quizTitle || quiz.title || '').toLowerCase()
   if (idStr.includes('diag') || titleStr.includes('diagnostik')) return 'diagnostik'
   if (idStr.includes('eval') || titleStr.includes('evaluasi')) return 'evaluasi'
-  if (quiz.totalQuestions === 5) return 'diagnostik'
-  if (quiz.totalQuestions === 10) return 'evaluasi'
 
   if (quiz.answers && typeof quiz.answers === 'object') {
     const keys = Object.keys(quiz.answers)
-    const diagIds = new Set(kuisDiagnostikList.map((s) => String(s.id)))
+    if (keys.length > 5) return 'evaluasi'
+    const diagIds = new Set(diagBank.map((s) => String(s.id)))
     if (keys.length > 0 && keys.every((k) => diagIds.has(String(k)))) return 'diagnostik'
   }
+
+  if (quiz.totalQuestions === 5) return 'diagnostik'
   return 'evaluasi'
 }
 
@@ -372,11 +366,12 @@ export default function PanelGuru({
             <div className="guru-answers-grid">
               {questionBank.map((soal, idx) => {
                 const choice = selectedAttempt.answers?.[soal.id]
-                const ok = choice === soal.jawabanBenar
+                const targetKey = soal.jawabanBenar || soal.kunci
+                const ok = choice === targetKey
                 return (
                   <div key={soal.id} className={`guru-answer-item ${ok ? 'correct' : 'incorrect'}`}>
                     <div className="answer-item-header">
-                      <span className="question-num-tag">Nomor {idx + 1} • {soal.faktor || label}</span>
+                      <span className="question-num-tag">Nomor {idx + 1} • {soal.faktor || soal.kategori || label}</span>
                       <span className={`eval-badge ${ok ? 'eval-pass' : 'eval-fail'}`}>
                         {ok ? <><CheckCircle2 size={14} /><span>Benar (+{pts})</span></> : <><XCircle size={14} /><span>Salah (0)</span></>}
                       </span>
@@ -389,7 +384,7 @@ export default function PanelGuru({
                       </div>
                       <div className="comp-row">
                         <span>Kunci Jawaban:</span>
-                        <strong>Opsi {soal.jawabanBenar}</strong>
+                        <strong>Opsi {targetKey}</strong>
                       </div>
                     </div>
                     {soal.pembahasan && (
@@ -447,7 +442,7 @@ export default function PanelGuru({
           <div className="guru-role-pill"><Users size={14} /><span>Asesmen Kelas Kimia Fase F</span></div>
           <h1 className="guru-hero-title">Evaluasi Hasil Kuis & Tugas Sintaks POE</h1>
           <p className="guru-hero-desc">
-            Pantau konsepsi awal pada <strong>Kuis Diagnostik</strong>, beri skor & umpan balik pada tahapan <strong>Predict–Observe–Explain</strong>, serta rekap ketuntasan <strong>Kuis Evaluasi</strong>.
+            Pantau konsepsi awal pada <strong>Kuis Diagnostik (5 Soal)</strong>, beri skor & umpan balik pada tahapan <strong>Predict–Observe–Explain</strong>, serta rekap ketuntasan <strong>Kuis Evaluasi (10 Soal)</strong>.
           </p>
         </div>
 
@@ -475,7 +470,7 @@ export default function PanelGuru({
       </div>
 
       {activeTab === 'diagnostik' && renderQuizSection(
-        diagnostikQuizzes, selectedDiagAttempt, setSelectedDiagId, kuisDiagnostikList, 'Kuis Diagnostik',
+        diagnostikQuizzes, selectedDiagAttempt, setSelectedDiagId, diagBank, 'Kuis Diagnostik',
         'Siswa belum menyelesaikan Kuis Diagnostik (5 soal konsepsi awal).'
       )}
 
@@ -581,7 +576,7 @@ export default function PanelGuru({
       )}
 
       {activeTab === 'evaluasi' && renderQuizSection(
-        evaluasiQuizzes, selectedEvalAttempt, setSelectedEvalId, kuisEvaluasiList, 'Kuis Evaluasi',
+        evaluasiQuizzes, selectedEvalAttempt, setSelectedEvalId, evalBank, 'Kuis Evaluasi',
         'Siswa belum menyelesaikan Kuis Evaluasi Akhir (10 soal).'
       )}
 
