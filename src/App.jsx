@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import ResponsiveLayout from './components/ResponsiveLayout'
 import HeroSection from './components/HeroSection'
+import PetunjukPenggunaan from './components/PetunjukPenggunaan'
 import TopicCards from './components/TopicCards'
 import ModuleDetailPage from './components/ModuleDetailPage'
 import SearchBar from './components/SearchBar'
@@ -609,14 +610,21 @@ export default function App() {
           </div>
         ) : (
           <div className="isolated-page-view dashboard-page-view">
-            <HeroSection
-              onStartLearning={handleStartLearning}
-              onExplorePoe={() => handleOpenModule('faktor-laju', 'simulasi')}
-              onOpenKuis={handleOpenKuis}
-              currentUser={currentUser}
-              isGuest={isGuest}
-            />
-            <FeaturesSection />
+            <div className="beranda-two-col-layout">
+              <aside className="beranda-guide-col" aria-label="Petunjuk Penggunaan KimiaKu">
+                <PetunjukPenggunaan onNavigate={handleNavigate} isTeacher={isTeacher} />
+              </aside>
+              <div className="beranda-main-col">
+                <HeroSection
+                  onStartLearning={handleStartLearning}
+                  onExplorePoe={() => handleOpenModule('faktor-laju', 'simulasi')}
+                  onOpenKuis={handleOpenKuis}
+                  currentUser={currentUser}
+                  isGuest={isGuest}
+                />
+                <FeaturesSection />
+              </div>
+            </div>
           </div>
         )}
 
