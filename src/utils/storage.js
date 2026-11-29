@@ -9,7 +9,7 @@
  *   Klaim data hanya diperbolehkan untuk record guest yang belum memiliki pemilik.
  */
 
-import { doc, setDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore'
+import { doc, setDoc, deleteDoc, updateDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 
 // Kunci penyimpanan localStorage
@@ -98,8 +98,9 @@ export function getDefaultRecord(userId = null) {
     userEmail: null,
     moduleId: MODULE_ID,
     activityId: ACTIVITY_ID,
+    quizType: 'evaluasi',
     questionVersion: QUESTION_VERSION,
-    kind: 'diagnostic',
+    kind: 'evaluasi',
     answers: {},
     score: null,
     completedAt: null,
@@ -118,12 +119,12 @@ export function getDefaultRecord(userId = null) {
 export function isQuotaExceededError(err) {
   return Boolean(
     err &&
-      (err.name === 'QuotaExceededError' ||
-        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-        err.code === 22 ||
-        err.code === 1014 ||
-        err.number === -2147024882 ||
-        (typeof err.message === 'string' && err.message.toLowerCase().includes('quota')))
+    (err.name === 'QuotaExceededError' ||
+      err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+      err.code === 22 ||
+      err.code === 1014 ||
+      err.number === -2147024882 ||
+      (typeof err.message === 'string' && err.message.toLowerCase().includes('quota')))
   )
 }
 
@@ -166,8 +167,9 @@ export function getStoredQuizData(userId = null) {
       userEmail: parsed.userEmail || null,
       moduleId: parsed.moduleId || MODULE_ID,
       activityId: parsed.activityId || ACTIVITY_ID,
+      quizType: parsed.quizType || (parsed.activityId?.includes('diagnostik') ? 'diagnostik' : 'evaluasi'),
       questionVersion: parsed.questionVersion || QUESTION_VERSION,
-      kind: parsed.kind || 'diagnostic',
+      kind: parsed.kind || (parsed.quizType === 'diagnostik' ? 'diagnostik' : 'evaluasi'),
       answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
       score: typeof parsed.score === 'number' ? parsed.score : null,
       completedAt: parsed.completedAt || null,
@@ -266,12 +268,33 @@ export function saveQuizDraft(answers, userId = null) {
  * @param {string|null} [userId=null]
  * @returns {{ success: boolean, error: Error | null, isQuotaExceeded: boolean, record: Object } & Object}
  */
-export function saveQuizSubmission({ answers, score }, userId = null) {
+export function saveQuizSubmission(
+  {
+    answers,
+    score,
+    quizType = 'evaluasi',
+    activityId = null,
+    kind = null,
+    questionVersion = QUESTION_VERSION,
+    moduleId = null
+  },
+  userId = null
+) {
   const accountKey = resolveAccountKey(userId)
   const current = getStoredQuizData(accountKey)
+  const resolvedQuizType = quizType || current.quizType || (activityId?.includes('diagnostik') ? 'diagnostik' : 'evaluasi')
+  const resolvedActivityId =
+    activityId ||
+    (resolvedQuizType === 'diagnostik' ? 'kuis-diagnostik' : ACTIVITY_ID)
+
   const updated = {
     ...current,
     ownerId: accountKey,
+    quizType: resolvedQuizType,
+    activityId: resolvedActivityId,
+    moduleId: moduleId || (resolvedQuizType === 'diagnostik' ? 'diagnostik' : MODULE_ID),
+    questionVersion: questionVersion || current.questionVersion || QUESTION_VERSION,
+    kind: kind || resolvedQuizType,
     answers: answers || current.answers || {},
     score: Math.round(score),
     completedAt: new Date().toISOString(),
@@ -513,10 +536,11 @@ export async function syncQuizToFirestore(user, customRecord = null) {
       ownerId: user.uid,
       alias: pendingRecord.alias,
       userEmail: pendingRecord.userEmail,
-      moduleId: pendingRecord.moduleId || MODULE_ID,
-      activityId: pendingRecord.activityId || ACTIVITY_ID,
+      moduleId: pendingRecord.moduleId || (pendingRecord.quizType === 'diagnostik' ? 'diagnostik' : MODULE_ID),
+      activityId: pendingRecord.activityId || (pendingRecord.quizType === 'diagnostik' ? 'kuis-diagnostik' : ACTIVITY_ID),
+      quizType: pendingRecord.quizType || (pendingRecord.activityId?.includes('diagnostik') ? 'diagnostik' : 'evaluasi'),
       questionVersion: pendingRecord.questionVersion || QUESTION_VERSION,
-      kind: pendingRecord.kind || 'diagnostic',
+      kind: pendingRecord.kind || (pendingRecord.quizType === 'diagnostik' ? 'diagnostik' : 'evaluasi'),
       answers: pendingRecord.answers || {},
       score: typeof pendingRecord.score === 'number' ? pendingRecord.score : null,
       completedAt: pendingRecord.completedAt || new Date().toISOString(),
@@ -594,6 +618,10 @@ export function getDefaultPoeRecord(moduleId) {
     explainText: '',
     isSubmitted: false,
     submittedAt: null,
+    status: 'Menunggu Review',
+    grade: null,
+    feedback: '',
+    reviewedAt: null,
     syncStatus: SYNC_STATUS.LOCAL,
     syncError: null,
     ownerId: GUEST_USER_ID,
@@ -725,6 +753,10 @@ export function savePoeSubmission({
     ownerId,
     alias,
     userEmail,
+    status: existing.status || 'Menunggu Review',
+    grade: existing.grade ?? null,
+    feedback: existing.feedback ?? '',
+    reviewedAt: existing.reviewedAt ?? null,
     syncStatus: ownerId !== GUEST_USER_ID ? SYNC_STATUS.PENDING : SYNC_STATUS.LOCAL,
     syncError: null
   }
@@ -812,6 +844,10 @@ export async function syncPoeToFirestore(user, moduleId) {
       predictText: pendingRecord.predictText,
       observeNotes: pendingRecord.observeNotes,
       explainText: pendingRecord.explainText,
+      status: pendingRecord.status || 'Menunggu Review',
+      grade: typeof pendingRecord.grade === 'number' ? pendingRecord.grade : null,
+      feedback: pendingRecord.feedback || '',
+      reviewedAt: pendingRecord.reviewedAt || null,
       submittedAt: pendingRecord.submittedAt || new Date().toISOString(),
       receivedAt: serverTimestamp(),
       lastSyncedAt: new Date().toISOString()
@@ -899,6 +935,8 @@ export function getAllLocalQuizSubmissions() {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i)
       if (!key) continue
+
+      // 1. Kuis utama / slot kuis aktif
       if (
         key.startsWith(STORAGE_PREFIX + 'kuis-data-') ||
         key === STORAGE_KEY_QUIZ ||
@@ -920,6 +958,61 @@ export function getAllLocalQuizSubmissions() {
           }
         } catch (e) {
           console.warn(`Gagal parse rekaman kuis lokal dari key [${key}]:`, e)
+        }
+      }
+
+      // 2. Arsip riwayat kuis
+      if (key.startsWith(STORAGE_PREFIX + 'kuis-history-')) {
+        try {
+          const raw = window.localStorage.getItem(key)
+          if (raw) {
+            const list = JSON.parse(raw)
+            if (Array.isArray(list)) {
+              list.forEach((item) => {
+                if (item && item.id && !seenIds.has(item.id)) {
+                  seenIds.add(item.id)
+                  submissions.push(item)
+                }
+              })
+            }
+          }
+        } catch (e) {
+          console.warn(e)
+        }
+      }
+
+      // 3. Rekaman Kuis Diagnostik (5 Soal)
+      if (key.startsWith(STORAGE_PREFIX + 'diagnostik-data-')) {
+        try {
+          const raw = window.localStorage.getItem(key)
+          if (raw) {
+            const diag = JSON.parse(raw)
+            if (diag && (diag.isSubmitted || typeof diag.score === 'number')) {
+              const accId = key.replace(STORAGE_PREFIX + 'diagnostik-data-', '')
+              const diagId = diag.id || `diag-${accId}`
+              if (!seenIds.has(diagId)) {
+                seenIds.add(diagId)
+                submissions.push({
+                  id: diagId,
+                  ownerId: accId,
+                  alias: accId === GUEST_USER_ID ? 'Tamu' : `Siswa (${accId.slice(0, 6)})`,
+                  userEmail: null,
+                  moduleId: 'diagnostik',
+                  activityId: 'kuis-diagnostik',
+                  quizType: 'diagnostik',
+                  kind: 'diagnostik',
+                  questionVersion: 'v1',
+                  answers: diag.answers || {},
+                  score: typeof diag.score === 'number' ? diag.score : null,
+                  completedAt: diag.submittedAt || diag.updatedAt || new Date().toISOString(),
+                  isSubmitted: Boolean(diag.isSubmitted),
+                  syncStatus: SYNC_STATUS.LOCAL
+                })
+              }
+            }
+          }
+        } catch (e) {
+          console.warn(e)
         }
       }
     }
@@ -1040,6 +1133,228 @@ export async function fetchClassQuizSubmissions() {
 }
 
 /**
+ * Menyimpan penilaian dan umpan balik guru untuk tugas POE siswa
+ * Menyimpan ke Firestore (jika aktif) dan ke localStorage per akun siswa
+ */
+export async function saveTeacherPoeGrading({
+  ownerId,
+  moduleId,
+  recordId,
+  grade,
+  feedback
+}) {
+  const accountKey = resolveAccountKey(ownerId)
+  const numGrade =
+    typeof grade === 'number'
+      ? Math.max(0, Math.min(100, Math.round(grade)))
+      : grade !== null && grade !== undefined && grade !== ''
+        ? Math.max(0, Math.min(100, Math.round(Number(grade))))
+        : null
+  const status = numGrade !== null ? `Terverifikasi (Nilai: ${numGrade})` : 'Terverifikasi'
+  const reviewedAt = new Date().toISOString()
+
+  // 1. Simpan ke localStorage siswa
+  const all = getAllStoredPoeSubmissions(accountKey)
+  const existing = all[moduleId] || getDefaultPoeRecord(moduleId)
+  const updated = {
+    ...existing,
+    status,
+    grade: numGrade,
+    feedback: feedback || '',
+    reviewedAt
+  }
+  all[moduleId] = updated
+
+  try {
+    window.localStorage.setItem(getPoeStorageKey(accountKey), JSON.stringify(all))
+    if (accountKey === GUEST_USER_ID) {
+      window.localStorage.setItem(STORAGE_KEY_POE_RECORDS, JSON.stringify(all))
+    }
+  } catch (err) {
+    console.warn('Gagal menyimpan nilai POE ke localStorage:', err)
+  }
+
+  // 2. Simpan ke Firestore
+  if (db && accountKey !== GUEST_USER_ID) {
+    try {
+      const docId = recordId || `${accountKey}_${moduleId}`
+      const docRef = doc(db, 'poe_submissions', docId)
+      await setDoc(
+        docRef,
+        {
+          status,
+          grade: numGrade,
+          feedback: feedback || '',
+          reviewedAt: serverTimestamp(),
+          lastSyncedAt: new Date().toISOString()
+        },
+        { merge: true }
+      )
+    } catch (err) {
+      console.warn('Gagal menyimpan nilai POE ke Firestore:', err)
+    }
+  }
+
+  return { success: true, record: updated }
+}
+
+/**
+ * Menghapus rekaman kuis tertentu dari Firestore dan localStorage
+ */
+export async function deleteQuizSubmissionFromCloudAndLocal(quizId, ownerId) {
+  const accountKey = resolveAccountKey(ownerId)
+
+  // 1. Hapus dari Firestore
+  if (db && quizId) {
+    try {
+      const docRef = doc(db, 'submissions', quizId)
+      await deleteDoc(docRef)
+    } catch (err) {
+      console.warn('Gagal menghapus kuis dari Firestore:', err)
+    }
+  }
+
+  // 2. Hapus / reset dari localStorage
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      // Periksa key kuis aktif
+      const mainKey = getQuizStorageKey(accountKey)
+      const raw = window.localStorage.getItem(mainKey)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed.id === quizId) {
+          window.localStorage.removeItem(mainKey)
+        }
+      }
+
+      // Periksa key history
+      const histKey = getQuizHistoryStorageKey(accountKey)
+      const rawHist = window.localStorage.getItem(histKey)
+      if (rawHist) {
+        const hist = JSON.parse(rawHist)
+        if (Array.isArray(hist)) {
+          const filtered = hist.filter((item) => item.id !== quizId)
+          window.localStorage.setItem(histKey, JSON.stringify(filtered))
+        }
+      }
+
+      // Periksa key diagnostik jika relevan
+      const diagKey = `${STORAGE_PREFIX}diagnostik-data-${accountKey}`
+      const rawDiag = window.localStorage.getItem(diagKey)
+      if (rawDiag) {
+        const parsedDiag = JSON.parse(rawDiag)
+        if (
+          parsedDiag.id === quizId ||
+          quizId.startsWith('diag-') ||
+          quizId.includes('diagnostik')
+        ) {
+          window.localStorage.removeItem(diagKey)
+          window.localStorage.removeItem(`${STORAGE_PREFIX}diagnostik-completed-${accountKey}`)
+        }
+      }
+
+      if (accountKey === GUEST_USER_ID) {
+        window.localStorage.removeItem(STORAGE_KEY_QUIZ)
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY)
+      }
+    } catch (err) {
+      console.warn('Gagal membersihkan kuis dari localStorage:', err)
+    }
+  }
+
+  return { success: true }
+}
+
+/**
+ * Menghapus rekaman tugas POE siswa tertentu dari Firestore dan localStorage
+ */
+export async function deletePoeSubmissionFromCloudAndLocal(poeId, ownerId, moduleId) {
+  const accountKey = resolveAccountKey(ownerId)
+  const docId = poeId || `${accountKey}_${moduleId}`
+
+  // 1. Hapus dari Firestore
+  if (db && docId) {
+    try {
+      const docRef = doc(db, 'poe_submissions', docId)
+      await deleteDoc(docRef)
+    } catch (err) {
+      console.warn('Gagal menghapus POE dari Firestore:', err)
+    }
+  }
+
+  // 2. Hapus dari localStorage
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const targetKey = getPoeStorageKey(accountKey)
+      const all = getAllStoredPoeSubmissions(accountKey)
+      if (moduleId && all[moduleId]) {
+        delete all[moduleId]
+        window.localStorage.setItem(targetKey, JSON.stringify(all))
+        if (accountKey === GUEST_USER_ID) {
+          window.localStorage.setItem(STORAGE_KEY_POE_RECORDS, JSON.stringify(all))
+        }
+      }
+    } catch (err) {
+      console.warn('Gagal membersihkan POE dari localStorage:', err)
+    }
+  }
+
+  return { success: true }
+}
+
+/**
+ * Menghapus SELURUH data pengerjaan kuis dan POE uji coba kelas
+ */
+export async function resetAllClassTestSubmissions() {
+  // 1. Hapus semua data dari Firestore jika online
+  if (db) {
+    try {
+      const subSnap = await getDocs(collection(db, 'submissions'))
+      const delSubs = []
+      subSnap.forEach((d) => delSubs.push(deleteDoc(doc(db, 'submissions', d.id))))
+      await Promise.all(delSubs)
+    } catch (err) {
+      console.warn('Gagal membersihkan submissions dari Firestore:', err)
+    }
+
+    try {
+      const poeSnap = await getDocs(collection(db, 'poe_submissions'))
+      const delPoes = []
+      poeSnap.forEach((d) => delPoes.push(deleteDoc(doc(db, 'poe_submissions', d.id))))
+      await Promise.all(delPoes)
+    } catch (err) {
+      console.warn('Gagal membersihkan poe_submissions dari Firestore:', err)
+    }
+  }
+
+  // 2. Hapus seluruh data kuis, POE, dan diagnostik di peramban lokal
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const keysToRemove = []
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i)
+        if (!k) continue
+        if (
+          k.startsWith('kimiaku-kuis-') ||
+          k.startsWith('kimiaku-poe-') ||
+          k.startsWith('kimiaku-diagnostik-') ||
+          k === STORAGE_KEY_QUIZ ||
+          k === STORAGE_KEY_POE_RECORDS ||
+          k === LEGACY_STORAGE_KEY
+        ) {
+          keysToRemove.push(k)
+        }
+      }
+      keysToRemove.forEach((k) => window.localStorage.removeItem(k))
+    } catch (err) {
+      console.warn('Gagal membersihkan localStorage kelas:', err)
+    }
+  }
+
+  return { success: true }
+}
+
+/**
  * Mengambil daftar seluruh tugas POE siswa untuk Panel Guru
  * Membaca dari koleksi Firestore 'poe_submissions' jika Firebase aktif,
  * dan menggabungkan / fallback ke data lokal (Temuan 03-06).
@@ -1098,3 +1413,8 @@ export async function fetchClassPoeSubmissions() {
     }
   }
 }
+
+/**
+ * Menyimpan penilaian dan umpan balik guru untuk tugas POE siswa
+ * Menyimpan ke Firestore (jika aktif) dan ke localStorage per akun siswa
+ */

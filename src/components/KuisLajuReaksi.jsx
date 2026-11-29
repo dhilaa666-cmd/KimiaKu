@@ -106,7 +106,15 @@ export default function KuisLajuReaksi({ onBack, onCompleteScore, currentUser = 
 
     // Temuan 03-02 & 03-09: Simpan ke localStorage dengan isolasi UID
     const uid = currentUser?.uid || auth?.currentUser?.uid || GUEST_USER_ID
-    const saved = saveQuizResult({ answers, score: finalScore }, uid)
+    const saved = saveQuizResult({
+      answers,
+      score: finalScore,
+      quizType: 'evaluasi',
+      activityId: 'kuis-evaluasi',
+      kind: 'evaluasi',
+      questionVersion: 'v1',
+      moduleId: 'evaluasi'
+    }, uid)
     if (saved && saved.success === false) {
       setStorageWarning(
         saved.isQuotaExceeded

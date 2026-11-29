@@ -46,8 +46,8 @@ export function saveDraftAnswers(answers, userId = null) {
   return saveQuizDraft(answers, userId)
 }
 
-export function saveQuizResult({ answers, score }, userId = null) {
-  return saveQuizSubmission({ answers, score }, userId)
+export function saveQuizResult({ answers, score, ...rest }, userId = null) {
+  return saveQuizSubmission({ answers, score, ...rest }, userId)
 }
 
 export function resetQuizStore(userId = null) {

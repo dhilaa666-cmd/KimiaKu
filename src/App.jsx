@@ -411,43 +411,77 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
+  // Helper normalisasi ID modul ke format baku kanonikal ('faktor-laju', 'teori-tumbukan', 'makroskopis-fenomena')
+  const toCanonicalModuleId = (id) => {
+    if (!id || typeof id !== 'string') return null
+    const clean = id.toLowerCase().trim()
+    if (clean === 'modul-1' || clean === 'faktor-laju') return 'faktor-laju'
+    if (clean === 'modul-2' || clean === 'teori-tumbukan') return 'teori-tumbukan'
+    if (clean === 'modul-3' || clean === 'makroskopis-fenomena') return 'makroskopis-fenomena'
+    return null
+  }
+
   const handleToggleTopic = (topicId) => {
+    const canonical = toCanonicalModuleId(topicId)
+    if (!canonical) return
     setCompletedTopics((prev) => {
-      if (prev.includes(topicId)) {
-        return prev.filter((id) => id !== topicId)
+      const currentSet = new Set(prev.map(toCanonicalModuleId).filter(Boolean))
+      if (currentSet.has(canonical)) {
+        currentSet.delete(canonical)
       } else {
-        if (topicId === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
-        if (topicId === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
-        if (topicId === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
-        return [...prev, topicId]
+        currentSet.add(canonical)
+        if (canonical === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
+        if (canonical === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
+        if (canonical === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
       }
+      return Array.from(currentSet)
     })
   }
 
-  const handleSaveQuizScore = (moduleId, score) => {
+  const handleSaveQuizScore = (activityKey, score) => {
     setQuizScores((prev) => ({
       ...prev,
-      [moduleId]: Math.max(prev[moduleId] || 0, score)
+      [activityKey]: Math.max(prev[activityKey] || 0, score)
     }))
-    if (score >= 60 && !completedTopics.includes(moduleId)) {
-      setCompletedTopics((prev) => [...prev, moduleId])
+    // Hanya modul kanonikal yang dapat dicatat sebagai completedTopics (bukan kuis diagnostik / evaluasi)
+    const canonical = toCanonicalModuleId(activityKey)
+    if (canonical && score >= 60) {
+      setCompletedTopics((prev) => {
+        const currentSet = new Set(prev.map(toCanonicalModuleId).filter(Boolean))
+        currentSet.add(canonical)
+        return Array.from(currentSet)
+      })
     }
   }
 
   const handleCompletePoe = (moduleId) => {
+    const canonical = toCanonicalModuleId(moduleId)
+    if (!canonical) return
+
     setPoeRecords((prev) => {
-      if (!prev.includes(moduleId)) {
-        if (moduleId === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
-        if (moduleId === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
-        if (moduleId === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
-        return [...prev, moduleId]
+      const currentSet = new Set(prev.map(toCanonicalModuleId).filter(Boolean))
+      if (!currentSet.has(canonical)) {
+        currentSet.add(canonical)
+        if (canonical === 'faktor-laju') setProgression((p) => ({ ...p, modul1Done: true }))
+        if (canonical === 'teori-tumbukan') setProgression((p) => ({ ...p, modul2Done: true }))
+        if (canonical === 'makroskopis-fenomena') setProgression((p) => ({ ...p, modul3Done: true }))
       }
-      return prev
+      return Array.from(currentSet)
+    })
+
+    setCompletedTopics((prev) => {
+      const currentSet = new Set(prev.map(toCanonicalModuleId).filter(Boolean))
+      currentSet.add(canonical)
+      return Array.from(currentSet)
     })
   }
 
   const handleResetProgress = () => {
-    if (window.confirm('Apakah Anda yakin ingin mengatur ulang semua progres belajar, simulasi POE, dan skor kuis?')) {
+    if (
+      window.confirm(
+        'Apakah Anda yakin ingin mengatur ulang semua progres belajar, simulasi POE, dan skor kuis?'
+      )
+    ) {
       const accId = currentUser?.uid || (isGuest ? 'guest' : 'guest')
       setCompletedTopics([])
       setQuizScores({})
@@ -461,21 +495,25 @@ export default function App() {
         evaluasiDone: false
       })
       try {
+        localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}${accId}`)
         localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}-${accId}`)
-        if (accId === 'guest') {
-          localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}guest`)
-        }
-      } catch (e) {
-        console.warn(e)
-      }
-      try {
+        localStorage.removeItem(`${STORAGE_PROGRESSION_PREFIX}guest`)
+        localStorage.removeItem(`kimiaku-diagnostik-data-${accId}`)
+        localStorage.removeItem(`kimiaku-diagnostik-completed-${accId}`)
+        localStorage.removeItem(`kimiaku-diagnostik-data-guest`)
+        localStorage.removeItem(`kimiaku-diagnostik-completed-guest`)
         localStorage.removeItem(`${STORAGE_PROGRESS_KEY}-${accId}`)
         localStorage.removeItem(`${STORAGE_QUIZ_KEY}-${accId}`)
         localStorage.removeItem(`${STORAGE_POE_KEY}-${accId}`)
+        localStorage.removeItem(`kimiaku-kuis-data-${accId}`)
+        localStorage.removeItem(`kimiaku-poe-submissions-${accId}`)
         if (accId === 'guest') {
           localStorage.removeItem(STORAGE_PROGRESS_KEY)
           localStorage.removeItem(STORAGE_QUIZ_KEY)
           localStorage.removeItem(STORAGE_POE_KEY)
+          localStorage.removeItem('kimiaku-kuis-data')
+          localStorage.removeItem('kimiaku-poe-submissions')
+          localStorage.removeItem('kimiaku:laju-reaksi:v1')
         }
       } catch (e) {
         console.warn('Gagal membersihkan data:', e)

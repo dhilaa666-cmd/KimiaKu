@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { kuisDiagnostik5Soal, getDiagnosticCategory } from '../data/kuisDiagnostikData'
-import { resolveAccountKey } from '../utils/storage'
+import { resolveAccountKey, saveQuizSubmission, syncQuizToFirestore } from '../utils/storage'
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E']
 
@@ -197,6 +197,23 @@ export default function KuisDiagnostik({
         })
       )
       localStorage.setItem(`kimiaku-diagnostik-completed-${accKey}`, 'true')
+
+      // Sinkronkan ke modul storage kuis resmi dan cloud
+      const saved = saveQuizSubmission({
+        answers,
+        score: finalScore,
+        quizType: 'diagnostik',
+        activityId: 'kuis-diagnostik',
+        kind: 'diagnostik',
+        questionVersion: 'v1',
+        moduleId: 'diagnostik'
+      }, currentUser?.uid)
+
+      if (currentUser) {
+        syncQuizToFirestore(currentUser, saved).catch((err) => {
+          console.warn('Gagal sinkronisasi kuis diagnostik ke cloud:', err)
+        })
+      }
     } catch (e) {
       console.warn(e)
     }
