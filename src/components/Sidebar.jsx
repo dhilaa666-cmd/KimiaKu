@@ -11,6 +11,7 @@ import {
   Sparkles
 } from 'lucide-react'
 import { checkIsTeacher } from '../lib/authConfig'
+import PetunjukPenggunaan from './PetunjukPenggunaan'
 
 export default function Sidebar({
   currentView,
@@ -133,6 +134,9 @@ export default function Sidebar({
           <span className="progress-percent-text">{percent}%</span>
         </div>
       </div>
+
+      {/* 3b. Kartu Ringkas Petunjuk Penggunaan di Sidebar */}
+      <PetunjukPenggunaan onNavigate={onNavigate} isTeacher={verifiedTeacher} />
 
       {/* 4. Bagian Profil Pengguna & Logout di Bawah Sidebar */}
       <div className="sidebar-footer-user">

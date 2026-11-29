@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
   Compass,
   ClipboardCheck,
@@ -6,33 +6,31 @@ import {
   HelpCircle,
   Bookmark,
   GraduationCap,
+  ChevronDown,
   ChevronRight
 } from 'lucide-react'
 
-const PANDUAN_LANGKAH = [
+const SIDEBAR_GUIDE_ITEMS = [
   {
     nomor: 1,
     judul: 'Kuis Diagnostik',
-    deskripsi:
-      'Kerjakan 5 soal awal untuk mengukur pemahaman konsep dasar Laju Reaksi.',
+    deskripsi: '5 soal awal konsep dasar Laju Reaksi.',
     icon: ClipboardCheck,
     tone: 'coral',
     targetView: 'diagnostik'
   },
   {
     nomor: 2,
-    judul: 'Materi & Eksplorasi (POE)',
-    deskripsi:
-      'Pelajari konsep laju reaksi dan lakukan simulasi interaktif (Predict-Observe-Explain).',
+    judul: 'Modul POE',
+    deskripsi: 'Pelajari materi & simulasi Predict-Observe-Explain.',
     icon: Layers,
     tone: 'teal',
     targetView: 'modul'
   },
   {
     nomor: 3,
-    judul: 'Soal Evaluasi',
-    deskripsi:
-      'Uji pemahaman akhir melalui latihan soal bertahap dan lihat pembahasannya.',
+    judul: 'Kuis Evaluasi',
+    deskripsi: 'Latihan soal bertahap & pembahasannya.',
     icon: HelpCircle,
     tone: 'indigo',
     targetView: 'kuis'
@@ -40,8 +38,7 @@ const PANDUAN_LANGKAH = [
   {
     nomor: 4,
     judul: 'Referensi & Pustaka',
-    deskripsi:
-      'Akses sumber buku resmi Kemendikdasmen dan literatur pendukung.',
+    deskripsi: 'Sumber resmi Kemendikdasmen & literatur.',
     icon: Bookmark,
     tone: 'amber',
     targetView: 'referensi'
@@ -49,8 +46,7 @@ const PANDUAN_LANGKAH = [
   {
     nomor: 5,
     judul: 'Panel Guru',
-    deskripsi:
-      'Fitur khusus pendidik untuk memantau perkembangan belajar siswa.',
+    deskripsi: 'Pantau perkembangan belajar siswa.',
     icon: GraduationCap,
     tone: 'purple',
     targetView: 'guru',
@@ -59,56 +55,70 @@ const PANDUAN_LANGKAH = [
 ]
 
 export default function PetunjukPenggunaan({ onNavigate, isTeacher = false }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  const visibleItems = SIDEBAR_GUIDE_ITEMS.filter(
+    (item) => !item.teacherOnly || isTeacher
+  )
+
   return (
-    <section className="petunjuk-card" aria-labelledby="petunjuk-heading">
-      <div className="petunjuk-card-header">
-        <div className="petunjuk-badge">
-          <Compass size={14} />
-          <span>Alur Belajar KimiaKu</span>
+    <section className="sidebar-petunjuk-card" aria-label="Petunjuk Penggunaan">
+      <button
+        type="button"
+        className="sidebar-petunjuk-toggle"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+      >
+        <div className="sidebar-petunjuk-title-wrap">
+          <Compass size={15} className="text-teal" />
+          <strong>Petunjuk Penggunaan</strong>
         </div>
-        <h2 id="petunjuk-heading" className="petunjuk-title">
-          Petunjuk Penggunaan
-        </h2>
-        <p className="petunjuk-subtitle">
-          Ikuti langkah berurutan berikut untuk memaksimalkan pemahaman materi Laju Reaksi Fase F:
+        <span className="sidebar-petunjuk-action">
+          <span>{isOpen ? 'Tutup' : 'Lihat Detail'}</span>
+          <ChevronDown
+            size={14}
+            className={`sidebar-petunjuk-chevron ${isOpen ? 'is-open' : ''}`}
+          />
+        </span>
+      </button>
+
+      {!isOpen && (
+        <p className="sidebar-petunjuk-hint">
+          Klik <strong>Lihat Detail</strong> untuk panduan alur belajar cepat.
         </p>
-      </div>
+      )}
 
-      <ol className="petunjuk-steps-list">
-        {PANDUAN_LANGKAH.map((step) => {
-          const IconComponent = step.icon
-          const canNavigate = Boolean(onNavigate && (!step.teacherOnly || isTeacher))
-
-          return (
-            <li key={step.nomor} className="petunjuk-step-item">
-              <div className={`petunjuk-step-num tone-${step.tone}`} aria-hidden="true">
-                {step.nomor}
-              </div>
-
-              <div className="petunjuk-step-body">
-                <div className="petunjuk-step-title-row">
-                  <span className={`petunjuk-step-icon tone-${step.tone}`}>
-                    <IconComponent size={15} />
+      {isOpen && (
+        <ol className="sidebar-petunjuk-list">
+          {visibleItems.map((item) => {
+            const IconComponent = item.icon
+            return (
+              <li key={item.nomor}>
+                <button
+                  type="button"
+                  className="sidebar-petunjuk-item"
+                  onClick={() => onNavigate && onNavigate(item.targetView)}
+                  title={`Buka ${item.judul}`}
+                >
+                  <span className={`sidebar-petunjuk-num tone-${item.tone}`}>
+                    {item.nomor}
                   </span>
-                  <h3 className="petunjuk-step-title">{step.judul}</h3>
-                </div>
-                <p className="petunjuk-step-desc">{step.deskripsi}</p>
-
-                {canNavigate && (
-                  <button
-                    type="button"
-                    className="petunjuk-step-link"
-                    onClick={() => onNavigate(step.targetView)}
-                  >
-                    <span>Buka {step.judul}</span>
-                    <ChevronRight size={13} />
-                  </button>
-                )}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+                  <div className="sidebar-petunjuk-item-text">
+                    <span className="sidebar-petunjuk-item-title">
+                      <IconComponent size={12} />
+                      <span>{item.judul}</span>
+                    </span>
+                    <small className="sidebar-petunjuk-item-desc">
+                      {item.deskripsi}
+                    </small>
+                  </div>
+                  <ChevronRight size={13} className="sidebar-petunjuk-arrow" />
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      )}
     </section>
   )
 }
