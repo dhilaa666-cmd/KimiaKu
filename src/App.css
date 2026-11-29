@@ -10196,6 +10196,49 @@ button.badge-chip.clickable:hover {
   color: #115E59;
 }
 
+.diag-score-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(240, 253, 250, 0.95));
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(45, 55, 72, 0.05);
+}
+
+.diag-review-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(248, 250, 252, 0.9);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.btn-next-module {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #0D9488, #0F766E);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+  transition: all 0.2s ease;
+}
+
+.btn-next-module:hover {
+  background: linear-gradient(135deg, #0F766E, #115E59);
+  transform: translateY(-1px);
+}
+
 .diag-warning-inline {
   display: inline-flex;
   align-items: center;
