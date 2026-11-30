@@ -50,7 +50,7 @@ function getInitialProgression(accId = 'guest') {
     const diagFlag = localStorage.getItem(`kimiaku-diagnostik-completed-${accId}`)
     const diagData = localStorage.getItem(`kimiaku-diagnostik-data-${accId}`)
     diagDone = diagFlag === 'true' || Boolean(diagData && JSON.parse(diagData)?.isSubmitted)
-  } catch {}
+  } catch { }
 
   let mod1Done = false
   let mod2Done = false
@@ -65,7 +65,7 @@ function getInitialProgression(accId = 'guest') {
       mod2Done = topics.includes('teori-tumbukan')
       mod3Done = topics.includes('makroskopis-fenomena')
     }
-  } catch {}
+  } catch { }
 
   let evalDone = false
   try {
@@ -76,7 +76,7 @@ function getInitialProgression(accId = 'guest') {
       const scores = JSON.parse(quizRaw)
       evalDone = typeof scores['faktor-laju'] === 'number' && scores['faktor-laju'] > 0
     }
-  } catch {}
+  } catch { }
 
   return {
     diagnostikDone: diagDone,
@@ -927,6 +927,54 @@ export default function App() {
                 <X size={15} />
               </button>
             </div>
+          </aside>
+        )}
+
+        {/* Peringatan Mode Siswa Tamu: Data tidak terkirim ke Panel Guru */}
+        {isGuest && !currentUser && (
+          <aside
+            role="status"
+            aria-label="Peringatan Mode Siswa Tamu"
+            style={{
+              margin: '0 0 16px 0',
+              padding: '12px 16px',
+              borderRadius: '12px',
+              background: '#fffbeb',
+              border: '1px solid #fde68a',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: '1 1 280px' }}>
+              <ShieldAlert size={20} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
+              <div style={{ fontSize: '0.85rem', lineHeight: 1.45, color: '#78350f' }}>
+                <strong style={{ display: 'block', color: '#92400e', marginBottom: '2px' }}>
+                  Mode Siswa Tamu (Latihan Mandiri)
+                </strong>
+                Jawaban kuis dan tugas POE pada mode ini hanya tersimpan di perangkatmu dan{' '}
+                <strong>tidak masuk ke Panel Guru</strong>. Masuk dengan akun siswa agar nilaimu terekam untuk dinilai guru.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '9px',
+                border: 'none',
+                background: '#d97706',
+                color: '#ffffff',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              Login Akun Siswa →
+            </button>
           </aside>
         )}
 
