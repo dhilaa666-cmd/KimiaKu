@@ -41,12 +41,14 @@ function isGuestRecord(rec) {
   if (!rec) return true
   if (rec.isGuest === true) return true
   const owner = String(rec.ownerId || rec.uid || rec.userId || '').toLowerCase()
-  const email = String(rec.email || rec.studentEmail || '').toLowerCase()
-  const name = String(rec.studentName || rec.displayName || rec.name || '').trim().toLowerCase()
-
   if (owner === 'guest' || owner === 'guest-user' || owner.startsWith('guest')) return true
+
+  const identity = getStudentIdentity(rec) || {}
+  const name = String(identity.name || '').trim().toLowerCase()
+  const email = String(identity.email || '').trim().toLowerCase()
+
   if (name === 'siswa tamu' || name === 'tamu') return true
-  if (!email && (!name || name === 'anonim')) return true
+  if (email.includes('mode tamu') || email === 'guest' || email === 'tamu') return true
   return false
 }
 
