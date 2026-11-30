@@ -404,8 +404,37 @@ export default function PanelGuru({
     URL.revokeObjectURL(url)
   }
 
+  const resolveQuestionBankForAttempt = (attempt, defaultBank) => {
+    if (!attempt || !attempt.answers || typeof attempt.answers !== 'object') {
+      return defaultBank
+    }
+    const answerKeys = Object.keys(attempt.answers)
+    if (answerKeys.length === 0) return defaultBank
+
+    // 1. Cek kecocokan langsung dengan bank soal bawaan (diag-1..5 atau kuis-1..10)
+    const hasMatchInDefault = defaultBank.some((s) => answerKeys.includes(String(s.id)))
+    if (hasMatchInDefault) return defaultBank
+
+    // 2. Fallback untuk rekaman diagnostik lama (23/11/26) yang memakai ID kuis-1..kuis-5
+    const matchedEvalQuestions = evalBank.filter((s) => answerKeys.includes(String(s.id)))
+    if (matchedEvalQuestions.length > 0) return matchedEvalQuestions
+
+    // 3. Fallback jika kunci tersimpan sebagai indeks angka ('0'..'4' atau '1'..'5')
+    if (answerKeys.every((k) => /^\d+$/.test(String(k)))) {
+      const targetPool = answerKeys.length <= 5 ? evalBank.slice(0, 5) : evalBank
+      return targetPool.map((s, i) => ({
+        ...s,
+        _fallbackKey: answerKeys.includes('0') ? String(i) : String(i + 1)
+      }))
+    }
+
+    return defaultBank
+  }
+
   const renderQuizSection = (items, selectedAttempt, onSelect, questionBank, label, emptyMsg) => {
-    const pts = questionBank.length > 0 ? Math.round(100 / questionBank.length) : 10
+    const activeBank = resolveQuestionBankForAttempt(selectedAttempt, questionBank)
+    const pts = activeBank.length > 0 ? Math.round(100 / activeBank.length) : 10
+
     return (
       <div className="panel-guru-card-wrap">
         <div className="card-section-header">
@@ -530,8 +559,12 @@ export default function PanelGuru({
             </div>
 
             <div className="guru-answers-grid">
-              {questionBank.map((soal, idx) => {
-                const choice = selectedAttempt.answers?.[soal.id]
+              {activeBank.map((soal, idx) => {
+                const choice =
+                  selectedAttempt.answers?.[soal.id] ??
+                  (soal._fallbackKey !== undefined
+                    ? selectedAttempt.answers?.[soal._fallbackKey]
+                    : undefined)
                 const targetKey = soal.jawabanBenar || soal.kunci
                 const ok = choice === targetKey
                 return (
