@@ -21,6 +21,7 @@ import {
   SYNC_STATUS
 } from '../utils/storage'
 import PoeSimulation from './PoeSimulation'
+import { checkIsTeacher } from '../lib/authConfig'
 
 export default function PoeInteractiveSection({
   module,
@@ -39,6 +40,7 @@ export default function PoeInteractiveSection({
   const poeScenario = module.poeScenario
 
   const currentUid = currentUser?.uid || 'guest'
+  const isTeacher = checkIsTeacher(currentUser)
 
   // State Input Form Siswa POE diinisialisasi langsung dari data tersimpan terisolasi per akun
   const [predictChoiceId, setPredictChoiceId] = useState(() => {
@@ -161,36 +163,38 @@ export default function PoeInteractiveSection({
   const MIN_CHARS = 20
 
   const goToStep = (targetStep) => {
-    // Validasi saat berpindah maju antar-tahap
-    if (poeStep === 'predict' && (targetStep === 'observe' || targetStep === 'explain')) {
-      if (!predictText || predictText.trim().length < MIN_CHARS) {
-        alert(`Harap tuliskan dugaan awal dan alasanmu minimal ${MIN_CHARS} karakter terlebih dahulu sebelum melanjutkan ke tahap ${targetStep === 'observe' ? 'Observe' : 'Explain'}.`)
-        return
+    // Guru bebas berpindah antar-tahap POE untuk meninjau simulasi & materi tanpa wajib mengisi teks
+    if (!isTeacher) {
+      if (poeStep === 'predict' && (targetStep === 'observe' || targetStep === 'explain')) {
+        if (!predictText || predictText.trim().length < MIN_CHARS) {
+          alert(`Harap tuliskan dugaan awal dan alasanmu minimal ${MIN_CHARS} karakter terlebih dahulu sebelum melanjutkan ke tahap ${targetStep === 'observe' ? 'Observe' : 'Explain'}.`)
+          return
+        }
       }
+
+      if (poeStep === 'observe' && targetStep === 'explain') {
+        if (!observeNotes || observeNotes.trim().length < MIN_CHARS) {
+          alert(`Harap tuliskan catatan hasil pengamatan simulasi minimal ${MIN_CHARS} karakter terlebih dahulu sebelum melanjutkan ke tahap Explain.`)
+          return
+        }
+      }
+
+      if (targetStep === 'explain') {
+        if (!predictText || predictText.trim().length < MIN_CHARS) {
+          alert(`Harap lengkapi tahap Predict (minimal ${MIN_CHARS} karakter) terlebih dahulu.`)
+          setPoeStep('predict')
+          return
+        }
+        if (!observeNotes || observeNotes.trim().length < MIN_CHARS) {
+          alert(`Harap lengkapi tahap Observe (minimal ${MIN_CHARS} karakter) terlebih dahulu.`)
+          setPoeStep('observe')
+          return
+        }
+      }
+
+      handleSaveDraft()
     }
 
-    if (poeStep === 'observe' && targetStep === 'explain') {
-      if (!observeNotes || observeNotes.trim().length < MIN_CHARS) {
-        alert(`Harap tuliskan catatan hasil pengamatan simulasi minimal ${MIN_CHARS} karakter terlebih dahulu sebelum melanjutkan ke tahap Explain.`)
-        return
-      }
-    }
-
-    // Jika langsung klik step Explain dari stepper navigasi
-    if (targetStep === 'explain') {
-      if (!predictText || predictText.trim().length < MIN_CHARS) {
-        alert(`Harap lengkapi tahap Predict (minimal ${MIN_CHARS} karakter) terlebih dahulu.`)
-        setPoeStep('predict')
-        return
-      }
-      if (!observeNotes || observeNotes.trim().length < MIN_CHARS) {
-        alert(`Harap lengkapi tahap Observe (minimal ${MIN_CHARS} karakter) terlebih dahulu.`)
-        setPoeStep('observe')
-        return
-      }
-    }
-
-    handleSaveDraft()
     setPoeStep(targetStep)
     window.scrollTo({ top: 0, behavior: 'instant' })
     const scrollContainer = document.querySelector('.main-content-scroll-area')
@@ -547,7 +551,7 @@ export default function PoeInteractiveSection({
               module={module}
               initialStage="observe"
               hideStepper={true}
-              onCompletePoe={() => {}}
+              onCompletePoe={() => { }}
               isCompleted={false}
             />
           </div>
@@ -643,7 +647,7 @@ export default function PoeInteractiveSection({
           )}
 
           {/* SETELAH SUBMIT: Evaluasi Kebenaran Prediksi Awal & Mekanisme Sains Resmi (disembunyikan sebelum siswa submit jawaban Explain) */}
-          {isSubmitted && (
+          {(isSubmitted || isTeacher) && (
             <>
               <div className="prediction-recap-box" style={{ background: '#F0F9FF', borderLeftColor: '#0EA5E9' }}>
                 <div className="recap-header">

@@ -522,15 +522,17 @@ export default function App() {
   }
 
   // Default Guru juga mengikuti alur berurutan KECUALI jika sakelar "Buka Semua Kunci (Mode Preview)" diaktifkan
-  const isModulLocked = !isDemoUnlocked && !progression.diagnostikDone
+  // Akun Guru otomatis memiliki akses penuh ke seluruh modul & kuis tanpa penguncian berantai
+  const hasFullAccess = isTeacher || isDemoUnlocked
+  const isModulLocked = !hasFullAccess && !progression.diagnostikDone
   const isEvaluasiLocked =
-    !isDemoUnlocked &&
+    !hasFullAccess &&
     (!progression.diagnostikDone || !progression.modul1Done || !progression.modul2Done || !progression.modul3Done)
 
   // Pengecekan Akses Penguncian Berantai (Strict Sequential Gating)
   const checkStepAccess = (stepId) => {
-    // Mode Preview / Demo bypass (hanya aktif jika tombol Buka Semua Kunci diaktifkan)
-    if (isDemoUnlocked) {
+    // Guru atau Mode Preview otomatis melewati penguncian berantai
+    if (hasFullAccess) {
       return { allowed: true }
     }
 
