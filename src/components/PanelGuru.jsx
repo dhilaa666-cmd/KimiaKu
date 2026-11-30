@@ -29,12 +29,13 @@ const MODULE_SLOTS = (Array.isArray(MODULES_DATA) && MODULES_DATA.length >= 3
   : [
     { id: 'faktor-laju', title: 'Faktor-Faktor Laju Reaksi' },
     { id: 'teori-tumbukan', title: 'Teori Tumbukan & Energi Aktivasi' },
-    { id: 'tampilan-makroskopis', title: 'Tampilan Makroskopis & Fenomena Laju' }
+    { id: 'makroskopis-fenomena', title: 'Tampilan Makroskopis & Fenomena Laju' }
   ]
 ).map((m, idx) => ({
   id: m.id,
   shortLabel: `Modul ${idx + 1}`,
-  title: m.title
+  title: m.title,
+  poeScenario: m.poeScenario || null
 }))
 
 function isGuestRecord(rec) {
@@ -776,7 +777,7 @@ export default function PanelGuru({
               <Atom size={18} className="text-coral" />
               <h2 className="section-title">Penilaian Tugas Sintaks POE Per Siswa</h2>
             </div>
-            <span className="header-tag">Pilih Siswa $\rightarrow$ Pilih Modul 1 / 2 / 3</span>
+            <span className="header-tag">Pilih Siswa → Pilih Modul 1 / 2 / 3</span>
           </div>
 
           {poeStudentsList.length === 0 ? (
@@ -954,9 +955,99 @@ export default function PanelGuru({
                             <span className="step-badge predict">1. PREDICT (Dugaan Awal)</span>
                           </div>
                           <div className="review-step-content">
-                            <p className="student-written-text">
-                              {currentPoeRecord.predictText || '(Kosong)'}
-                            </p>
+                            {(() => {
+                              const choiceId =
+                                currentPoeRecord.predictChoiceId ||
+                                currentPoeRecord.predictChoice ||
+                                ''
+                              const predictions =
+                                currentModuleSlot?.poeScenario?.predictions || []
+                              const matchedOpt = choiceId
+                                ? predictions.find((p) => String(p.id) === String(choiceId))
+                                : null
+                              const choiceLabel = matchedOpt
+                                ? matchedOpt.text
+                                : choiceId || '(Siswa tidak memilih opsi hipotesis)'
+                              const rawCorrect =
+                                matchedOpt?.isCorrect ??
+                                matchedOpt?.correct ??
+                                matchedOpt?.benar
+                              const hasCorrectFlag = typeof rawCorrect === 'boolean'
+
+                              return (
+                                <div
+                                  style={{
+                                    marginBottom: '10px',
+                                    padding: '10px 12px',
+                                    borderRadius: '8px',
+                                    background: '#fffbeb',
+                                    border: '1px solid #fde68a'
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      justifyContent: 'space-between',
+                                      alignItems: 'center',
+                                      gap: '8px',
+                                      marginBottom: '4px',
+                                      flexWrap: 'wrap'
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontSize: '0.76rem',
+                                        fontWeight: 700,
+                                        color: '#92400e'
+                                      }}
+                                    >
+                                      Pilihan Hipotesis Awal:
+                                    </span>
+                                    {matchedOpt && hasCorrectFlag && (
+                                      <span
+                                        style={{
+                                          fontSize: '0.72rem',
+                                          fontWeight: 700,
+                                          padding: '2px 8px',
+                                          borderRadius: '999px',
+                                          background: rawCorrect ? '#dcfce7' : '#fee2e2',
+                                          color: rawCorrect ? '#166534' : '#991b1b'
+                                        }}
+                                      >
+                                        {rawCorrect ? 'Hipotesis Tepat' : 'Hipotesis Kurang Tepat'}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p
+                                    style={{
+                                      margin: 0,
+                                      fontSize: '0.86rem',
+                                      fontWeight: 600,
+                                      color: '#1e293b'
+                                    }}
+                                  >
+                                    {choiceLabel}
+                                  </p>
+                                </div>
+                              )
+                            })()}
+
+                            <div>
+                              <span
+                                style={{
+                                  display: 'block',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 700,
+                                  color: '#64748b',
+                                  marginBottom: '4px'
+                                }}
+                              >
+                                Alasan / Dugaan Tertulis Siswa:
+                              </span>
+                              <p className="student-written-text">
+                                {currentPoeRecord.predictText || '(Kosong)'}
+                              </p>
+                            </div>
                           </div>
                         </div>
 
